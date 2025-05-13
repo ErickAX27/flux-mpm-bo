@@ -40,6 +40,8 @@
           </div>
           <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Blanditiis, vero praesentium itaque iure ullam exercitationem provident aliquid sint laborum totam iste molestiae quam voluptatibus error repellendus voluptatem nisi. Facere, quam?
+            
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Pariatur, dolore, quis cumque quae amet minima provident reiciendis totam voluptatum modi possimus sit iusto beatae optio labore perspiciatis ab perferendis dignissimos.
           </p>
         </div>
       </div>
