@@ -1,0 +1,18 @@
+@import '~/src/shared/domain/styles/main';
+
+.login-page-wrapper {
+  .custom-style-element {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius);
+    background-color: var(--index-custom-bg);
+
+    .icon {
+      width: 100px;
+      height: 100px;
+      background-color: var(--color-primary);
+    }
+  }
+}

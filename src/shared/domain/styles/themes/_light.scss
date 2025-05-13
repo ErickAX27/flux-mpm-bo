@@ -1,0 +1,24 @@
+@import 'variables';
+
+:root[data-theme="light"],
+:root:not([data-theme="dark"]) {
+  // Colors
+  --color-primary: #{$primary-light};
+  --color-secondary: #{$secondary-light};
+  --color-accent: #{$accent-light};
+  
+  // Text
+  --text-color: #{$text-light};
+  --text-color-subtle: rgba(51, 51, 51, 0.7);
+  
+  // Background
+  --bg-color: #{$bg-light};
+  --bg-color-secondary: #{$bg-light-secondary};
+  
+  // Borders
+  --border-color: #{$border-light};
+  --border-standard: 1px solid var(--border-color);
+  
+  // Shadows
+  --shadow: #{$shadow};
+}

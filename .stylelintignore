@@ -1,0 +1,13 @@
+# Ignorar node_modules y otros directorios
+node_modules/
+dist/
+.nuxt/
+.output/
+
+# Solo procesar archivos SCSS en pages y components
+# Todos los demás archivos se ignoran por defecto
+
+# Ignorar todo excepto los archivos SCSS en pages y components
+**/*
+!components/**/*.scss
+!pages/**/*.scss 

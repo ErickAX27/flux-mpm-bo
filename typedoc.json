@@ -1,0 +1,19 @@
+{
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "out": "docs",
+  "exclude": ["node_modules", ".nuxt", ".output"],
+  "includeVersion": true,
+  "theme": "default",
+  "name": "Documentación API de Nuxt Hexagonal",
+  "excludePrivate": true,
+  "excludeProtected": false,
+  "excludeExternals": true,
+  "readme": "README.md",
+  "categorizeByGroup": true,
+  "categoryOrder": ["Domain", "Application", "Infrastructure", "*"],
+  // "navigationLinks": {
+  //   "Guía de Documentación": "JSDOC.html"
+  // },
+  "hideGenerator": true
+}

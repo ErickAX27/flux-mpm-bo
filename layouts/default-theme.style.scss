@@ -1,0 +1,12 @@
+@import '~/src/shared/domain/styles/main';
+
+.layout-wrapper {
+  
+  .header {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1rem;
+    background-color: var(--color-primary);
+  }
+}
+

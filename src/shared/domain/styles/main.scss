@@ -1,0 +1,26 @@
+// Import themes
+@import 'themes/variables';
+@import 'themes/light';
+@import 'themes/dark';
+
+// Import component styles
+@import 'components/fonts';
+@import 'components/buttons';
+@import 'components/forms';
+
+// Base styles
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--text-color);
+  background-color: var(--bg-color);
+  transition: background-color $transition-normal, color $transition-normal;
+}
+
+// Utility classes
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
