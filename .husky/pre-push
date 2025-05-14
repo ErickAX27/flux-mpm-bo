@@ -1,11 +1,11 @@
 # #!/usr/bin/env sh
 # . "$(dirname -- "$0")/_/husky.sh"
 
+echo "Verificando build antes de push..."
+
 # Ejecutar build y capturar salida
 output=$(npm run build 2>&1)
 build_status=$?
-
-echo "Verificando build antes de push..."
 
 # Verificar si hay errores (código de salida distinto a 0)
 if [ $build_status -ne 0 ]; then
