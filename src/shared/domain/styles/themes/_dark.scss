@@ -1,21 +1,21 @@
-@import 'variables';
+@use 'variables' as v;
 
 :root[data-theme="dark"] {
   // Colors
-  --color-primary: #{$primary-dark};
-  --color-secondary: #{$secondary-dark};
-  --color-accent: #{$accent-dark};
+  --color-primary: #{v.$primary-dark};
+  --color-secondary: #{v.$secondary-dark};
+  --color-accent: #{v.$accent-dark};
   
   // Text
-  --text-color: #{$text-dark};
+  --text-color: #{v.$text-dark};
   --text-color-subtle: rgba(245, 245, 245, 0.7);
   
   // Background
-  --bg-color: #{$bg-dark};
-  --bg-color-secondary: #{$bg-dark-secondary};
+  --bg-color: #{v.$bg-dark};
+  --bg-color-secondary: #{v.$bg-dark-secondary};
   
   // Borders
-  --border-color: #{$border-dark};
+  --border-color: #{v.$border-dark};
   --border-standard: 1px solid var(--border-color);
   
   // Shadows

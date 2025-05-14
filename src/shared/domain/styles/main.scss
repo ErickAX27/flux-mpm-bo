@@ -1,11 +1,11 @@
 // Import themes
-@import 'themes/variables';
-@import 'themes/light';
-@import 'themes/dark';
+@use 'themes/variables' as v;
+@use 'themes/light';
+@use 'themes/dark';
 
 // Import component styles
-@import 'components/fonts';
-@import 'components/buttons';
+@use 'components/fonts';
+@use 'components/buttons';
 @import 'components/forms';
 
 // Base styles
@@ -14,7 +14,7 @@ html, body {
   padding: 0;
   color: var(--text-color);
   background-color: var(--bg-color);
-  transition: background-color $transition-normal, color $transition-normal;
+  transition: background-color v.$transition-normal, color v.$transition-normal;
 }
 
 // Utility classes
