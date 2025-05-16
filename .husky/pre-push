@@ -1,23 +1,56 @@
 # #!/usr/bin/env sh
 # . "$(dirname -- "$0")/_/husky.sh"
 
-echo "Verificando build antes de push..."
+echo "🔍 Verificando código antes de push..."
 
-# Ejecutar build y capturar salida
+# Ejecutar linter primero
+echo "🧹 Ejecutando linter..."
+echo " - En caso de que falle, se detendrá el push"
+echo " - Ejecuta 'npm run lint' para ver la salida completa"
+echo ""
+lint_output=$(npm run lint:all 2>&1)
+lint_status=$?
+
+if [ $lint_status -ne 0 ]; then
+  echo ""
+  echo "❌ ERROR: El linter encontró problemas con código de salida $lint_status"
+  echo "Por favor, corrija los errores de linting antes de hacer push."
+  exit 1
+fi
+
+echo "✅ Linter pasó correctamente!"
+
+# Ejecutar build y capturar la salida
+echo ""
+echo "⚙️  Ejecutando build..."
+echo " - En caso de que falle, se detendrá el push"
+echo " - Ejecuta 'npm run build' para ver la salida"
+echo ""
 output=$(npm run build 2>&1)
 build_status=$?
 
+echo "Estado del build: $build_status"
+
 # Verificar si hay errores (código de salida distinto a 0)
 if [ $build_status -ne 0 ]; then
-  echo "❌ El build falló. Por favor, corrija los errores antes de hacer push."
+  echo ""
+  echo "❌ ERROR: El build falló con código de salida $build_status"
+  echo "Por favor, corrija los errores antes de hacer push."
   exit 1
 fi
 
-# Verificar si hay warnings en la salida
-if echo "$output" | grep -i "warning" > /dev/null; then
-  echo "❌ El build contiene warnings. Por favor, corrija los warnings antes de hacer push."
+# Filtrar warnings experimentales y verificar otros warnings
+filtered_output=$(echo "$output" | grep -v "ExperimentalWarning" | grep -v "Use \`node --trace-warnings")
+if echo "$filtered_output" | grep -i "warning" > /dev/null; then
+  echo ""
+  echo "⚠️ ADVERTENCIA: El build contiene warnings que deben ser corregidos"
+  echo "Los warnings experimentales de Node.js son ignorados."
   exit 1
 fi
 
-echo "✅ Build exitoso sin warnings!"
+echo ""
+echo "✅ Build exitoso!"
+echo ""
+echo "Procediendo con el push..."
+echo ""
 exit 0

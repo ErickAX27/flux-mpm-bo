@@ -1,4 +1,4 @@
 {
     "**/*.{js,ts,vue}": ["eslint"],
-    "**/*.{scss}": ["prettier"],
+    "**/*.{scss}": ["prettier"]
 }
