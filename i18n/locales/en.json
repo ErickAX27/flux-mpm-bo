@@ -1,7 +1,25 @@
 {
-  "welcome": "Welcome to the application",
-  "language_selection": "Select the language",
+  "welcome": "Welcome",
+  "user": "User",
+  "language_selection": "Language",
+  "change_theme": "Change theme",
+  "personal_info": "Personal Info",
+  "logout": "Logout",
+  "settings": "Settings",
   "language": "Language",
   "spanish": "Spanish",
-  "english": "English"
+  "english": "English",
+  "asana_login": "Link with Asana",
+  "notification": "Notification",
+  "profile": "Profile",
+  "invalid_credentials":"invalid Credentials",
+  "login":"Log in",
+  "welcome_back":"Welcome back",
+  "email":"Email",
+  "password":"Password",
+  "forget_password":"Forget password?",
+  "password_recovery":"Password Recovery",
+  "insert_email":"Insert your email",
+  "email_sent":"Email sent",
+  "email_failure":"Email sending failed"
 }

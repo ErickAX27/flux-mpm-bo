@@ -1,28 +1,22 @@
 import type { AuthEntity } from '../../domain/entities/auth.entity'
-import type { AuthPorts } from '../../domain/ports/auth.ports'
+import type { MePort } from '../../domain/ports/auth.ports'
 
 /**
- * Caso de uso para obtener el usuario actualmente autenticado
- * Maneja la lógica para recuperar la información del usuario en sesión
+ * Caso de uso para obtener el usuario actual
+ * Coordina la lógica de negocio para obtener el usuario autenticado
  */
 export class AuthCurrentUserUseCase {
   /**
-   * Constructor del caso de uso para obtener el usuario actual
-   * @param {AuthPorts} authPorts Puertos de autenticación necesarios para realizar operaciones de autenticación
+   * Constructor del caso de uso
+   * @param {MePort} repository Repositorio que implementa las operaciones de obtención del usuario actual
    */
-  constructor(private readonly authPorts: AuthPorts) {}
+  constructor(private readonly repository: MePort) {}
 
   /**
-   * Ejecuta el proceso para obtener el usuario actual
+   * Ejecuta el caso de uso de obtención del usuario actual
    * @returns {Promise<AuthEntity | null>} Promesa con la entidad de autenticación del usuario actual o null si no hay usuario autenticado
-   * @throws {Error} Si ocurre algún problema durante la obtención del usuario
    */
   async run(): Promise<AuthEntity | null> {
-    try {
-      const currentUser = await this.authPorts.getCurrentUser()
-      return currentUser
-    } catch (error) {
-      throw error
-    }
+    return await this.repository.getCurrentUser()
   }
 }

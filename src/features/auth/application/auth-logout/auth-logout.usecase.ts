@@ -1,26 +1,21 @@
-import type { AuthPorts } from '../../domain/ports/auth.ports'
+import type { LogoutPort } from '../../domain/ports/auth.ports'
 
 /**
- * Caso de uso para cerrar la sesión del usuario
- * Maneja la lógica para finalizar la sesión del usuario autenticado
+ * Caso de uso para el cierre de sesión
+ * Coordina la lógica de negocio para el proceso de cierre de sesión
  */
 export class AuthLogoutUseCase {
   /**
-   * Constructor del caso de uso para cerrar sesión
-   * @param {AuthPorts} authPorts Puertos de autenticación necesarios para realizar operaciones de autenticación
+   * Constructor del caso de uso
+   * @param {LogoutPort} repository Repositorio que implementa las operaciones de cierre de sesión
    */
-  constructor(private readonly authPorts: AuthPorts) {}
+  constructor(private readonly repository: LogoutPort) {}
 
   /**
-   * Ejecuta el proceso de cierre de sesión
+   * Ejecuta el caso de uso de cierre de sesión
    * @returns {Promise<void>} Promesa que se resuelve cuando el cierre de sesión se completa
-   * @throws {Error} Si ocurre algún problema durante el cierre de sesión
    */
   async run(): Promise<void> {
-    try {
-      await this.authPorts.logout()
-    } catch (error) {
-      throw error
-    }
+    await this.repository.logout()
   }
 }

@@ -11,4 +11,10 @@ export interface IAuth {
    * Credenciales de inicio de sesión del usuario
    */
   readonly credentials?: AuthLoginCredentialsVO
+  readonly user?: {
+    email: string;
+    [key: string]: unknown;
+  }
+  readonly token?: string
+  readonly isAuthenticated?: boolean
 }

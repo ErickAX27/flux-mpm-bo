@@ -26,8 +26,18 @@ export default defineNuxtConfig({
     },
   },
 
+  // Agregamos las configuraciones que faltan del archivo nuxt.config.js
+  plugins: [
+    '~/plugins/axios.ts',
+    '~/plugins/bootstrap.client.ts'
+  ],
+
+  css: [
+    'bootstrap/dist/css/bootstrap.min.css'
+  ],
+
   modules: [
-    '@nuxt/eslint', 
+    '@nuxt/eslint',
     '@nuxt/image',
     '@nuxtjs/i18n'
   ],
@@ -53,7 +63,7 @@ export default defineNuxtConfig({
     langDir: 'locales/',
     detectBrowserLanguage: {
       useCookie: true,
-      cookieKey: process.env.TRANSLATION_COOKIE,
+      cookieKey: process.env.TRANSLATION_COOKIE || 'i18n_redirected',
       redirectOn: 'root',
       cookieSecure: process.env.ENVIRONMENT === 'production',
       cookieDomain: null,
@@ -72,7 +82,7 @@ export default defineNuxtConfig({
       HOST: process.env.HOST,
       PORT: process.env.PORT,
       ENVIRONMENT: process.env.ENVIRONMENT,
-      BASE_API_URL: process.env.BASE_API_URL,
+      NUXT_BASE_API_URL: process.env.BASE_API_URL,
       TRANSLATION_COOKIE: process.env.TRANSLATION_COOKIE,
     },
   },
