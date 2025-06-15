@@ -1,100 +1,392 @@
 <template>
-  <nav class="navbar">
-    <div class="dropdown user-dropdown">
-      <button
-        id="userDropdown"
-        class="btn user-btn rounded-circle d-flex align-items-center justify-content-center"
-        type="button"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-      >
-        <span class="user-initial">{{ userInitial }}</span>
-      </button>
-      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-        <li>
-          <button class="dropdown-item">{{ t('profile') }}</button>
+  <div
+    id="offcanvasWithBothOptions"
+    class="offcanvas offcanvas-start custom-offcanvas"
+    data-bs-scroll="true"
+    tabindex="-1"
+    aria-labelledby="offcanvasWithBothOptionsLabel"
+  >
+    <div class="offcanvas-header">
+      <h5 id="offcanvasWithBothOptionsLabel" class="offcanvas-title">Menú</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
+    </div>
+    <div class="offcanvas-body">
+      <ul class="navbar-nav flex-column gap-2">
+        <li class="nav-item">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/dashboard' }"
+            to="/dashboard"
+            aria-current="page"
+          >
+            {{ t('dashboard') }}
+          </NuxtLink>
         </li>
-        <li><hr class="dropdown-divider"></li>
-        <li>
-          <button class="dropdown-item text-danger" @click="$emit('logout')">{{ t('logout') }}</button>
+        <li class="nav-item">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/projects' }"
+            to="/projects"
+            aria-current="page"
+          >
+            {{ t('projects') }}
+          </NuxtLink>
+        </li>
+        <li class="nav-item">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/categories' }"
+            to="/categories"
+          >
+            {{ t('categories') }}
+          </NuxtLink>
+        </li>
+        <li class="nav-item">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/developers' }"
+            to="/developers"
+          >
+            {{ t('developers') }}
+          </NuxtLink>
         </li>
       </ul>
     </div>
-    <div class="dropdown ajustes-dropdown">
+  </div>
+  <nav class="navbar navbar-expand-lg bg-body-tertiary custom-navbar">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+      <a class="navbar-brand d-flex align-items-center logo-link" href="/dashboard">
+        <span class="logo-text"><NuxtLink class="logo-text" to="/dashboard" aria-current="page">FLUX</NuxtLink></span>
+      </a>
       <button
-        id="ajustesDropdown"
-        class="btn btn-secondary dropdown-toggle"
+        class="btn menu-btn"
         type="button"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#offcanvasWithBothOptions"
+        aria-controls="offcanvasWithBothOptions"
       >
-        {{ t('settings') }}
+        <i class="bi bi-list" /> Menu
       </button>
-      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="ajustesDropdown" style="min-width: 220px;">
-        <li class="px-3 py-2">
-          <LanguageSwitcher />
-        </li>
-        <li><hr class="dropdown-divider"></li>
-        <li class="px-3 py-2">
-          <div class="d-flex flex-column gap-2">
-            <button class="btn w-100" :class="{'btn-dark': currentTheme === 'dark', 'btn-outline-dark': currentTheme !== 'dark'}" @click="changeTheme('dark')">🌙 Oscuro</button>
-            <button class="btn w-100" :class="{'btn-light': currentTheme === 'light', 'btn-outline-light': currentTheme !== 'light'}" @click="changeTheme('light')">☀️ Claro</button>
-            <button class="btn w-100" :class="{'btn-secondary': currentTheme === 'system', 'btn-outline-secondary': currentTheme !== 'system'}" @click="changeTheme('system')">🖥️ Sistema</button>
-          </div>
-        </li>
-      </ul>
+      <div class="d-flex align-items-center">
+        <div class="dropdown user-dropdown">
+          <button
+            id="userDropdown"
+            class="btn user-btn rounded-circle d-flex align-items-center justify-content-center"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <span class="user-initial">{{ userInitial }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li>
+              <button class="dropdown-item" @click="openProfileModal">{{ t('profile') }}</button>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <button class="dropdown-item text-danger" @click="handleLogout">
+                {{ t('logout') }}
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="dropdown ajustes-dropdown">
+          <button
+            id="ajustesDropdown"
+            class="btn btn-secondary dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            {{ t('settings') }}
+          </button>
+          <ul
+            class="dropdown-menu dropdown-menu-end"
+            aria-labelledby="ajustesDropdown"
+            style="min-width: 220px"
+          >
+            <li class="px-3 py-2">
+              <LanguageSwitcher />
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li class="px-3 py-2">
+              <div class="d-flex flex-column gap-2">
+                <button
+                  class="btn w-100"
+                  :class="{
+                    'btn-dark': currentTheme === 'dark',
+                    'btn-outline-dark': currentTheme !== 'dark',
+                  }"
+                  @click="changeTheme('dark')"
+                >
+                  🌙 Oscuro
+                </button>
+                <button
+                  class="btn w-100"
+                  :class="{
+                    'btn-light': currentTheme === 'light',
+                    'btn-outline-light': currentTheme !== 'light',
+                  }"
+                  @click="changeTheme('light')"
+                >
+                  ☀️ Claro
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
   </nav>
+  <!-- Profile Modal Integrated -->
+  <div
+    class="modal fade"
+    :class="{ show: showProfileModal }"
+    tabindex="-1"
+    :style="{ display: showProfileModal ? 'block' : 'none' }"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Perfil de Usuario</h5>
+          <button type="button" class="btn-close" aria-label="Close" @click="closeProfileModal" />
+        </div>
+        <div class="modal-body">
+          <div
+            v-if="loadingPerson"
+            class="d-flex justify-content-center align-items-center"
+            style="min-height: 200px"
+          >
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+          <div v-else-if="person">
+            <div class="mb-3">
+              <h6 class="fw-bold">Nombre Completo</h6>
+              <p class="mb-0">
+                {{ `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` }}
+              </p>
+            </div>
+
+            <div class="mb-3">
+              <h6 class="fw-bold">Información de Contacto</h6>
+              <p class="mb-1">Email: {{ person.personalEmail }}</p>
+              <p class="mb-0">Teléfono: {{ person.phone }}</p>
+            </div>
+
+            <div class="mb-3">
+              <h6 class="fw-bold">Fecha de Nacimiento</h6>
+              <p class="mb-0">{{ formatDate(person.birthDate) }}</p>
+            </div>
+
+            <div class="mb-3">
+              <h6 class="fw-bold">Tiempo de Sesión</h6>
+              <div
+                class="d-flex flex-wrap"
+                style="
+                  gap: 2px;
+                  height: 20px;
+                  width: 100%;
+                  border: 1px solid #dee2e6;
+                  border-radius: 0.25rem;
+                  overflow: hidden;
+                "
+              >
+                <div
+                  v-for="n in 24"
+                  :key="n"
+                  class="flex-grow-1 h-100"
+                  :class="{
+                    'bg-success': n <= remainingHours,
+                    'bg-danger': n <= remainingHours && remainingHours <= 4,
+                    'bg-secondary': n > remainingHours,
+                  }"
+                  :title="`Hora ${n}: ${n <= remainingHours ? 'Activa' : 'Pasada'}`"
+                  style="flex-basis: calc(100% / 24 - 2px)"
+                />
+              </div>
+              <small class="text-muted d-block mt-2">
+                {{ `Quedan ${remainingHours} horas de sesión` }}
+              </small>
+            </div>
+          </div>
+          <div v-else class="alert alert-danger">No se pudo cargar la información del perfil</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div v-if="showProfileModal" class="modal-backdrop fade show" />
 </template>
 
 <script setup lang="ts">
 import LanguageSwitcher from '@/components/language-switcher/language-switcher.vue'
 import { setTheme, getCurrentTheme } from '@/src/shared/domain/styles/theme-switcher'
 import { useI18n } from 'vue-i18n'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { MeController } from '@/src/features/auth/infrastructure/controllers/me.controller'
+import {
+  PersonRepository,
+  type Person
+} from '@/src/features/auth/infrastructure/repositories/person.repository'
+import { useRoute } from 'vue-router'
+import { format } from 'date-fns'
+import { es } from 'date-fns/locale'
+import { LogoutController } from '@/src/features/auth/infrastructure/controllers/logout.controller'
+import { navigateTo } from '#app'
 
-defineOptions({
- 
-})
-
-defineEmits<{
-  (e: 'logout'): void
-}>()
+defineOptions({})
 
 const { t } = useI18n()
 const meController = new MeController()
+const logoutController = new LogoutController()
 const email = ref('')
+const route = useRoute()
+const showProfileModal = ref(false)
+const personId = ref<number>(0)
+const loginTime = ref(new Date())
+const isMenuOpen = ref(false)
+
+// Profile Modal specific state
+const person = ref<Person | null>(null)
+const loadingPerson = ref(true)
+const remainingHours = ref(24) // Initial remaining hours
+
+const fetchPerson = async (): Promise<void> => {
+  try {
+    const personRepository = new PersonRepository()
+    const personData = await personRepository.getPersonById(personId.value)
+    if (personData) {
+      person.value = personData
+    } else {
+      console.error('No se encontró la información de la persona')
+    }
+  } catch (error) {
+    console.error('Error al obtener datos de la persona:', error)
+  } finally {
+    loadingPerson.value = false
+  }
+}
+
+// Watch for modal open state to fetch person data
+watch(
+  showProfileModal,
+  (newValue: boolean) => {
+    if (newValue && personId.value) {
+      loadingPerson.value = true
+      fetchPerson()
+    }
+  },
+  { immediate: true }
+)
+
+const formatDate = (dateString: string): string => {
+  return format(new Date(dateString), 'PPP', { locale: es })
+}
 
 onMounted(async () => {
   try {
-    const currentUser = await meController.getCurrentUser()
-    if (currentUser?.props?.user?.email) {
-      email.value = currentUser.props.user.email
+    const currentUser = await meController.me()
+    if (currentUser?.props?.user) {
+      const user = currentUser.props.user
+      email.value = user.email
+      personId.value = Number(user.personId) || 0
+
+      // Obtener el tiempo de inicio de sesión del localStorage o establecer el actual
+      const savedLoginTime = localStorage.getItem('loginTime')
+      loginTime.value = savedLoginTime ? new Date(savedLoginTime) : new Date()
+      if (!savedLoginTime) {
+        localStorage.setItem('loginTime', loginTime.value.toISOString())
+      }
     }
   } catch (error) {
-    console.error('Error al obtener usuario:', error)
+    console.error('Error al obtener datos del usuario:', error)
   }
+
+  // Initialize session timer (now using a more direct hour-based decrement for display)
+  const updateRemainingHours = (): void => {
+    const now = new Date()
+    const elapsedMilliseconds = now.getTime() - loginTime.value.getTime()
+    const elapsedHours = Math.floor(elapsedMilliseconds / 3600000) // Convert ms to hours
+    remainingHours.value = Math.max(0, 24 - elapsedHours)
+  }
+
+  // Update immediately and then every minute
+  updateRemainingHours()
+  const interval = setInterval(updateRemainingHours, 60 * 1000) // Update every minute for better precision than hourly
+
+  onUnmounted(() => clearInterval(interval))
 })
 
-const userInitial = computed(() => email.value ? email.value.charAt(0).toUpperCase() : 'U')
+const userInitial = computed((): string =>
+  email.value ? email.value.charAt(0).toUpperCase() : 'U'
+)
 
 const currentTheme = ref(import.meta.client ? getCurrentTheme() : 'light')
-const changeTheme = (theme: string): void => {
+const changeTheme = (theme: 'light' | 'dark' | 'system'): void => {
   if (import.meta.client) {
     setTheme(theme)
     currentTheme.value = getCurrentTheme()
   }
 }
+
+const openProfileModal = (): void => {
+  showProfileModal.value = true
+}
+
+const closeProfileModal = (): void => {
+  showProfileModal.value = false
+  person.value = null // Clear person data on close
+  loadingPerson.value = true // Reset loading state
+}
+
+const handleLogout = async (): Promise<void> => {
+  try {
+    await logoutController.logout()
+    navigateTo('/login')
+  } catch (error) {
+    console.error('Error during logout:', error)
+    // Manejar error silenciosamente
+  }
+}
+
+const closeMenu = (): void => {
+  isMenuOpen.value = false
+}
+
+const handleClickOutside = (event: MouseEvent): void => {
+  const target = event.target as HTMLElement
+  if (!target.closest('.menu-container')) {
+    closeMenu()
+  }
+}
+
+const handleKeyDown = (event: KeyboardEvent): void => {
+  if (event.key === 'Escape') {
+    closeMenu()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+  document.addEventListener('keydown', handleKeyDown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+  document.removeEventListener('keydown', handleKeyDown)
+})
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
+
 .navbar {
   display: flex;
   gap: 1rem;
   justify-content: flex-end;
   align-items: center;
-  padding: 1rem 2rem;
+  padding: 0.5rem 1rem;
   background: #f5f5f5;
   border-bottom: 1px solid #ddd;
   position: fixed;
@@ -102,7 +394,7 @@ const changeTheme = (theme: string): void => {
   left: 0;
   width: 100vw;
   z-index: 3000;
-  min-height: 64px;
+  min-height: 50px;
   box-sizing: border-box;
 }
 .ajustes-dropdown {
@@ -114,16 +406,134 @@ const changeTheme = (theme: string): void => {
 .user-btn {
   width: 40px;
   height: 40px;
-  background: #FC6C4C;
+  background: #fc6c4c;
   color: #fff;
   font-weight: bold;
   font-size: 1.2rem;
   border: none;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 .user-initial {
   color: #fff;
   font-weight: bold;
   font-size: 1.2rem;
 }
-</style> 
+.logo-link {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+.logo-img {
+  width: 60px;
+  height: 40px;
+  object-fit: contain;
+  margin-right: 0.5rem;
+}
+.logo-text {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #fc6c4c;
+  letter-spacing: 2px;
+  font-family: 'Bungee', cursive;
+  text-decoration: none;
+}
+.menu-btn {
+  background: #fc6c4c;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.6rem 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(252, 108, 76, 0.15);
+  transition:
+    background 0.2s,
+    transform 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.menu-btn:hover,
+.menu-btn:focus {
+  background: #ff7f50;
+  color: #fff;
+  transform: translateY(-2px) scale(1.04);
+}
+.custom-navbar {
+  background: #fff !important;
+  border-bottom: 2px solid #fc6c4c;
+  box-shadow: 0 2px 8px rgba(252, 108, 76, 0.05);
+}
+.nav-link {
+  color: #333;
+  font-weight: 500;
+  font-size: 1.1rem;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.nav-link.active,
+.nav-link.router-link-exact-active {
+  background: #fc6c4c;
+  color: #fff !important;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(252, 108, 76, 0.1);
+}
+.nav-link:hover {
+  background: #ffe5de;
+  color: #fc6c4c;
+}
+.custom-offcanvas {
+  background: #fff3ed;
+  border-right: 2px solid #fc6c4c;
+  min-width: 260px;
+  box-shadow: 2px 0 16px rgba(252, 108, 76, 0.1);
+}
+.custom-offcanvas .offcanvas-title {
+  color: #fc6c4c;
+  font-weight: bold;
+  font-size: 1.3rem;
+}
+.custom-offcanvas .navbar-nav {
+  margin-top: 1rem;
+}
+.custom-offcanvas .nav-link {
+  font-size: 1.15rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+}
+.custom-offcanvas .nav-link.active {
+  background: #fc6c4c;
+  color: #fff !important;
+}
+
+/* Modal styles */
+.modal {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+}
+
+.modal-dialog {
+  z-index: 1050;
+}
+
+.progress {
+  background-color: #e9ecef;
+  border-radius: 0.25rem;
+}
+
+.progress-bar {
+  transition: width 0.6s ease;
+}
+</style>

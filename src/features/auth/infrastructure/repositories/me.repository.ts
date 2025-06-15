@@ -1,44 +1,39 @@
-import axios from 'axios'
+import { createAxiosInstance } from '../../../../shared/infrastructure/config/axios.config'
+import type { AxiosError } from 'axios'
 import { AuthEntity } from '../../domain/entities/auth.entity'
-import type { MePort } from '../../domain/ports/auth.ports'
+import type { IAuth } from '../../domain/types/auth.interface'
 
-const api = axios.create({
-  baseURL: 'http://localhost:3333/api/v1',
-  headers: {
-    contentType: 'application/json',
-    accept: 'application/json'
-  }
-})
+const api = createAxiosInstance('auth')
 
-api.interceptors.request.use(config => {
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-  }
-  return config
-})
+interface ApiErrorResponse {
+  message?: string;
+}
 
 /**
- * Repositorio específico para operaciones de obtención del usuario actual
- * Implementa la comunicación con la API para obtener el usuario autenticado
+ * Repositorio para obtener información del usuario autenticado
  */
-export class MeRepository implements MePort {
+export class MeRepository {
   /**
-   * Obtiene el usuario actualmente autenticado mediante una llamada a la API
-   * @returns {Promise<AuthEntity | null>} Promesa con la entidad de autenticación del usuario actual o null si no hay usuario autenticado
-   * @throws {Error} Si ocurre algún error durante la comunicación con la API
+   * Obtiene la información del usuario autenticado
+   * @returns {Promise<AuthEntity | null>} Datos del usuario
+   * @throws {Error} Si hay un error al obtener los datos del usuario
    */
   async getCurrentUser(): Promise<AuthEntity | null> {
     try {
-      const response = await api.get('/auth/me')
-      if (!response.data) {
+      const response = await api.get('/me')
+      if (response.data && response.data.properties && response.data.properties.authState) {
+        return new AuthEntity(response.data.properties.authState as IAuth)
+      } else {
         return null
       }
-      return new AuthEntity(response.data.properties)
-    } catch (error) {
-      throw error
+    } catch (err) {
+      const axiosError = err as AxiosError
+      if (axiosError.response && axiosError.response.status === 401) {
+        // Manejar el caso de no autenticado, devolver null o lanzar un error específico
+        return null
+      }
+      const errorData = axiosError.response?.data as ApiErrorResponse
+      throw new Error(errorData.message || 'Error al obtener datos del usuario')
     }
   }
-} 
+}

@@ -15,7 +15,11 @@ export default defineNuxtConfig({
         lang: 'es',
       },
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: 'https://supernovaapps.com.mx/supernova-apps-isotipo-color.svg' },
+        {
+          rel: 'icon',
+          type: 'image/x-icon',
+          href: 'https://supernovaapps.com.mx/supernova-apps-isotipo-color.svg',
+        },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com' },
         {
@@ -26,21 +30,11 @@ export default defineNuxtConfig({
     },
   },
 
-  // Agregamos las configuraciones que faltan del archivo nuxt.config.js
-  plugins: [
-    '~/plugins/axios.ts',
-    '~/plugins/bootstrap.client.ts'
-  ],
+  plugins: ['~/plugins/axios.ts', '~/plugins/bootstrap.client.ts'],
 
-  css: [
-    'bootstrap/dist/css/bootstrap.min.css'
-  ],
+  css: ['bootstrap/dist/css/bootstrap.min.css', 'bootstrap-icons/font/bootstrap-icons.css'],
 
-  modules: [
-    '@nuxt/eslint',
-    '@nuxt/image',
-    '@nuxtjs/i18n'
-  ],
+  modules: ['@nuxt/eslint', '@nuxt/image', '@nuxtjs/i18n'],
 
   i18n: {
     locales: [
@@ -48,14 +42,14 @@ export default defineNuxtConfig({
         code: 'es',
         iso: 'es-ES',
         name: 'Español',
-        file: 'es.json'
+        file: 'es.json',
       },
       {
         code: 'en',
         iso: 'en-US',
         name: 'English',
-        file: 'en.json'
-      }
+        file: 'en.json',
+      },
     ],
     defaultLocale: 'es',
     strategy: 'no_prefix',
@@ -68,8 +62,8 @@ export default defineNuxtConfig({
       cookieSecure: process.env.ENVIRONMENT === 'production',
       cookieDomain: null,
       alwaysRedirect: true,
-      fallbackLocale: 'es'
-    }
+      fallbackLocale: 'es',
+    },
   },
 
   devServer: {

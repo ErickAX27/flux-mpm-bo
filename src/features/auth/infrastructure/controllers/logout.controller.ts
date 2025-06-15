@@ -24,5 +24,8 @@ export class LogoutController {
    */
   public async logout(): Promise<void> {
     await this.authLogoutUseCase.run()
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('loginTime')
+    }
   }
-} 
+}

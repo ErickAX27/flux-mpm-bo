@@ -23,4 +23,4 @@ export class PassRecoveryController {
   public async requestPassRecovery(email: string): Promise<void> {
     await this.repository.passRecovery(email)
   }
-} 
+}

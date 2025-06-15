@@ -1,13 +1,7 @@
-import axios from 'axios'
 import type { PassRecoveryPort } from '../../domain/ports/auth.ports'
+import { createAxiosInstance } from '../../../../shared/infrastructure/config/axios.config'
 
-const api = axios.create({
-  baseURL: 'http://localhost:3333/api/v1',
-  headers: {
-    contentType: 'application/json',
-    accept: 'application/json'
-  }
-})
+const api = createAxiosInstance('auth')
 
 /**
  * Repositorio específico para operaciones de recuperación de contraseña
@@ -22,9 +16,9 @@ export class PassRecoveryRepository implements PassRecoveryPort {
    */
   async passRecovery(email: string): Promise<void> {
     try {
-      await api.post('/auth/pass-recovery', { email })
+      await api.post('/password-recovery', { email })
     } catch (error) {
       throw error
     }
   }
-} 
+}

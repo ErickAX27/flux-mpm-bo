@@ -52,4 +52,4 @@ Para extender o modificar los estilos:
 1. Añade nuevas variables en `_variables.scss`
 2. Actualiza los temas en `_light.scss` y `_dark.scss`
 3. Crea nuevos archivos de componentes en la carpeta `components/`
-4. Importa los nuevos archivos en `main.scss` 
+4. Importa los nuevos archivos en `main.scss`

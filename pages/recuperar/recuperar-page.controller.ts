@@ -1,13 +1,12 @@
 import { ref } from 'vue'
 import { PassRecoveryController } from '@/src/features/auth/infrastructure/controllers/pass-recovery.controller'
 
-
 interface RecuperarController {
-  t: (key: string) => string
-  email: Ref<string>
-  error: Ref<string>
-  success: Ref<string>
-  requestPassRecovery: () => Promise<void>
+  t: (key: string) => string;
+  email: Ref<string>;
+  error: Ref<string>;
+  success: Ref<string>;
+  requestPassRecovery: () => Promise<void>;
 }
 
 export const useRecuperarController = (): RecuperarController => {

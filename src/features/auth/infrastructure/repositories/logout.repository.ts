@@ -1,23 +1,7 @@
-import axios from 'axios'
 import type { LogoutPort } from '../../domain/ports/auth.ports'
+import { createAxiosInstance } from '../../../../shared/infrastructure/config/axios.config'
 
-const api = axios.create({
-  baseURL: 'http://localhost:3333/api/v1',
-  headers: {
-    contentType: 'application/json',
-    accept: 'application/json'
-  }
-})
-
-api.interceptors.request.use(config => {
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-  }
-  return config
-})
+const api = createAxiosInstance('auth')
 
 /**
  * Repositorio específico para operaciones de cierre de sesión
@@ -31,9 +15,12 @@ export class LogoutRepository implements LogoutPort {
    */
   async logout(): Promise<void> {
     try {
-      await api.delete('/auth/logout')
+      await api.delete('/logout')
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('token')
+      }
     } catch (error) {
       throw error
     }
   }
-} 
+}

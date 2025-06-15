@@ -24,9 +24,11 @@ $border-dark: #333333;
 $border-radius: 0.35rem;
 
 // Box shadows
-$shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+$shadow:
+  0 1px 3px rgba(0, 0, 0, 0.12),
+  0 1px 2px rgba(0, 0, 0, 0.24);
 
 // Transitions
 $transition-fast: 0.2s ease;
 $transition-normal: 0.3s ease;
-$transition-slow: 0.5s ease; 
+$transition-slow: 0.5s ease;

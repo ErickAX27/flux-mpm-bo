@@ -4,11 +4,11 @@
 .btn-primary {
   background-color: var(--color-primary);
   color: white;
-  
+
   &:hover:not(:disabled) {
     filter: brightness(1.1);
   }
-  
+
   &:active:not(:disabled) {
     filter: brightness(0.9);
   }
@@ -18,11 +18,11 @@
 .btn-secondary {
   background-color: var(--color-secondary);
   color: white;
-  
+
   &:hover:not(:disabled) {
     filter: brightness(1.1);
   }
-  
+
   &:active:not(:disabled) {
     filter: brightness(0.9);
   }
@@ -33,7 +33,7 @@
   background-color: transparent;
   border: 1px solid var(--color-primary);
   color: var(--color-primary);
-  
+
   &:hover:not(:disabled) {
     background-color: var(--color-primary);
     color: white;

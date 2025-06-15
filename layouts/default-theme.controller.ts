@@ -1,4 +1,9 @@
-import { initTheme, toggleTheme, getCurrentTheme, setTheme } from '~/src/shared/domain/styles/theme-switcher'
+import {
+  initTheme,
+  toggleTheme,
+  getCurrentTheme,
+  setTheme
+} from '~/src/shared/domain/styles/theme-switcher'
 
 export default defineComponent({
   name: 'DefaultLayout',

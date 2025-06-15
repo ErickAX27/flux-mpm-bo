@@ -5,7 +5,7 @@ export default defineComponent({
     const currentLocale = ref(locale.value)
 
     const availableLocales = computed(() => {
-      return locales.value.map(l => ({
+      return locales.value.map((l) => ({
         code: l.code,
         name: l.name
       }))

@@ -1,35 +1,37 @@
 .dashboard-wrapper {
-    position: relative;
-    min-height: 100vh;
-    background: var(--bg-color);
-  }
-  
-  .dashboard-navbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    z-index: 2100;
-    min-height: 64px;
-    box-sizing: border-box;
-    background: var(--bg-color-secondary);
-  }
-  
-  .dashboard-content {
-    padding-top: 7rem;
-  }
-  
-  .card {
-    background: var(--bg-color-secondary);
-    color: var(--text-color);
-    border-radius: 1.2rem;
-    transition: background 0.3s, color 0.3s;
-  }
-  
-  .user-orange {
-    background-color: #FC6C4C !important;
-  }
-  
-  .toast-orange {
-    background-color: #FC6C4C !important;
-  }
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg-color);
+}
+
+.dashboard-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 2100;
+  min-height: 64px;
+  box-sizing: border-box;
+  background: var(--bg-color-secondary);
+}
+
+.dashboard-content {
+  padding-top: 7rem;
+}
+
+.card {
+  background: var(--bg-color-secondary);
+  color: var(--text-color);
+  border-radius: 1.2rem;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.user-orange {
+  background-color: #fc6c4c !important;
+}
+
+.toast-orange {
+  background-color: #fc6c4c !important;
+}

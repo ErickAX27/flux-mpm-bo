@@ -1,7 +1,6 @@
-
 .form-control:focus {
-  border-color: #FC6C4C;
-  box-shadow: 0 0 0 0.2rem rgba(252, 108, 76, 0.25);
+  border-color: #fc6c4c;
+  box-shadow: 0 0 0 0.2rem rgb(252 108 76 / 25%);
 }
 
 .btn:hover {
@@ -12,3 +11,10 @@
   border-radius: 1.2rem;
 }
 
+.dashboard-wrapper {
+  padding: 2rem;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  margin-top: 60px;
+  box-shadow: 0 4px 6px rgb(0 0 0 / 25%);
+}

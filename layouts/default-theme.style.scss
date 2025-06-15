@@ -1,7 +1,6 @@
 @use '~/src/shared/domain/styles/main' as *;
 
 .layout-wrapper {
-  
   .header {
     display: flex;
     justify-content: flex-end;
@@ -9,4 +8,3 @@
     background-color: var(--color-primary);
   }
 }
-

@@ -1,6 +1,6 @@
 /**
  * Utilidad para cambiar de tema
- * 
+ *
  * Maneja el cambio entre temas claro y oscuro y persiste la preferencia del usuario.
  */
 
@@ -17,15 +17,18 @@ const THEME_STORAGE_KEY = 'APP-THEME-PREFERENCE-004044FF-8BEB-477D-984A-0C8DB4CE
  */
 export function initTheme(): void {
   const savedTheme = localStorage.getItem(THEME_STORAGE_KEY)
-  
+
   if (savedTheme === EThemes.light || savedTheme === EThemes.dark) {
     setTheme(savedTheme)
   } else {
     setThemeBasedOnSystemPreference()
   }
-  
+
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (localStorage.getItem(THEME_STORAGE_KEY) === EThemes.system || !localStorage.getItem(THEME_STORAGE_KEY)) {
+    if (
+      localStorage.getItem(THEME_STORAGE_KEY) === EThemes.system ||
+      !localStorage.getItem(THEME_STORAGE_KEY)
+    ) {
       setTheme(e.matches ? EThemes.dark : EThemes.light)
     }
   })
@@ -67,5 +70,6 @@ export function toggleTheme(): keyof typeof EThemes {
  * @returns {EThemes} El tema actual
  */
 export function getCurrentTheme(): keyof typeof EThemes {
-  return (document.documentElement.getAttribute('data-theme') || EThemes.light) as keyof typeof EThemes
+  return (document.documentElement.getAttribute('data-theme') ||
+    EThemes.light) as keyof typeof EThemes
 }

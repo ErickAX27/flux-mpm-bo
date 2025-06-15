@@ -8,7 +8,7 @@ export default defineComponent({
     const config = useRuntimeConfig()
     // Aseguramos que cookieKey sea string usando una aserción de tipo
     const cookieKey = (config.public.TRANSLATION_COOKIE as string) || 'i18n_locale'
-    
+
     // Tipo explícito con generic y opciones seguras
     const savedLocale = useCookie<string>(cookieKey, {
       maxAge: 60 * 60 * 24 * 365,
@@ -24,7 +24,7 @@ export default defineComponent({
           locale.value = savedLocale.value as 'es' | 'en'
         }
       } catch (error) {
-        return {mensaje: 'falla de sistema de idiomas', error: error}
+        return { mensaje: 'falla de sistema de idiomas', error: error }
       }
     })
 

@@ -1,0 +1,24 @@
+.dashboard-wrapper {
+  padding-top: 140px; // Altura de la Navbar ajustada para evitar solapamiento
+}
+
+.dashboard-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 2100;
+  min-height: 64px;
+  box-sizing: border-box;
+  background: var(--bg-color-secondary);
+}
+
+.btn-primary {
+  background: #fc6c4c;
+  color: #fff;
+  border: none;
+}
+
+.modal {
+  z-index: 9999; // Asegura que los modales aparezcan por encima de la Navbar
+}

@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { LoginController } from '@/src/features/auth/infrastructure/controllers/login.controller'
 
 interface LoginControllerState {
-  t: (key: string) => string
-  email: Ref<string>
-  password: Ref<string>
-  error: Ref<string>
-  handleLogin: () => Promise<void>
+  t: (key: string) => string;
+  email: Ref<string>;
+  password: Ref<string>;
+  error: Ref<string>;
+  handleLogin: () => Promise<void>;
 }
 
 export const useLoginController = (): LoginControllerState => {
@@ -49,7 +49,7 @@ export default defineComponent({
   name: 'LoginPage',
   setup() {
     const { t, email, password, error, handleLogin } = useLoginController()
-    
+
     return {
       t,
       email,
@@ -59,4 +59,3 @@ export default defineComponent({
     }
   }
 })
-

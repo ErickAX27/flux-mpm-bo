@@ -31,4 +31,4 @@ export class LoginController {
     const newAuthEntity = await this.authLoginUseCase.run(authEntity)
     return newAuthEntity
   }
-} 
+}

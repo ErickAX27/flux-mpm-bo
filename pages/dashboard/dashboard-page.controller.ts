@@ -3,14 +3,14 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 interface User {
-  email: string
+  email: string;
 }
 
 interface DashboardController {
-  t: (key: string) => string
-  user: Ref<User | null>
-  toastEmail: Ref<string>
-  handleLogout: () => void
+  t: (key: string) => string;
+  user: Ref<User | null>;
+  toastEmail: Ref<string>;
+  handleLogout: () => void;
 }
 
 export const useDashboardController = (): DashboardController => {

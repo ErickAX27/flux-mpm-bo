@@ -1,0 +1,480 @@
+<template>
+  <div>
+    <Navbar @logout="handleLogout" />
+    <div class="dashboard-wrapper container">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>
+          {{ t('objectives_for_project') }} <span class="fw-bold">{{ project?.name }}</span>
+        </h2>
+        <button class="btn btn-primary" @click="openCreateModal">{{ t('new_objective') }}</button>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">{{ t('project_details') }}</h5>
+          <p class="card-text mb-1">
+            {{ t('project_name') }}: <span class="fw-bold">{{ project?.name }}</span>
+          </p>
+          <p class="card-text mb-1">{{ t('project_description') }}: {{ project?.description }}</p>
+          <p class="card-text mb-1">{{ t('project_code') }}: {{ project?.code }}</p>
+          <p class="card-text mb-1">{{ t('project_status') }}: {{ project?.status }}</p>
+          <p class="card-text mb-1">
+            {{ t('project_manager') }}:
+            {{ project?.personId ? getPersonName(project.personId) : 'N/A' }}
+          </p>
+          <p class="card-text mb-1">
+            {{ t('category') }}:
+            {{ project?.categoryId ? getCategoryName(project.categoryId) : 'N/A' }}
+          </p>
+          <button class="btn btn-secondary btn-sm mt-3" @click="goBackToProjects">
+            {{ t('back_to_projects') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div v-for="objective in objectives" :key="objective.id" class="col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ objective.name }}</h5>
+              <p class="card-text mb-1">
+                {{ t('objective_description') }}: {{ objective.objective }}
+              </p>
+              <p v-if="objective.code" class="card-text mb-1">
+                {{ t('objective_code') }}: {{ objective.code }}
+              </p>
+              <p class="card-text">
+                <small class="text-muted">{{ t('created_at') }}:
+                  {{
+                    objective.createdAt ? new Date(objective.createdAt).toLocaleDateString() : 'N/A'
+                  }}</small>
+              </p>
+              <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(objective)">
+                  <i class="bi bi-pencil" />
+                </button>
+                <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(objective)">
+                  <i class="bi bi-trash" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-if="!objectives.length" class="alert alert-info mt-3" role="alert">
+        {{ t('no_objectives_found') }}
+      </div>
+
+      <!-- Create Objective Modal -->
+      <div
+        id="createObjectiveModal"
+        class="modal fade"
+        tabindex="-1"
+        aria-labelledby="createObjectiveModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 id="createObjectiveModalLabel" class="modal-title">
+                {{ t('create_new_objective') }}
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            </div>
+            <div class="modal-body">
+              <form @submit.prevent="saveNewObjective">
+                <div class="mb-3">
+                  <label for="objectiveName" class="form-label">{{ t('objective_name') }}</label>
+                  <input
+                    id="objectiveName"
+                    v-model="newObjective.name"
+                    type="text"
+                    class="form-control"
+                    required
+                  >
+                </div>
+                <div class="mb-3">
+                  <label for="objectiveDescription" class="form-label">{{
+                    t('objective_description')
+                  }}</label>
+                  <textarea
+                    id="objectiveDescription"
+                    v-model="newObjective.objective"
+                    class="form-control"
+                    rows="3"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary">{{ t('save') }}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Objective Modal -->
+      <div
+        id="editObjectiveModal"
+        class="modal fade"
+        tabindex="-1"
+        aria-labelledby="editObjectiveModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 id="editObjectiveModalLabel" class="modal-title">{{ t('edit_objective') }}</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            </div>
+            <div class="modal-body">
+              <form @submit.prevent="saveEditedObjective">
+                <div class="mb-3">
+                  <label for="editObjectiveName" class="form-label">{{
+                    t('objective_name')
+                  }}</label>
+                  <input
+                    id="editObjectiveName"
+                    v-model="editedObjective.name"
+                    type="text"
+                    class="form-control"
+                    required
+                  >
+                </div>
+                <div class="mb-3">
+                  <label for="editObjectiveDescription" class="form-label">{{
+                    t('objective_description')
+                  }}</label>
+                  <textarea
+                    id="editObjectiveDescription"
+                    v-model="editedObjective.objective"
+                    class="form-control"
+                    rows="3"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="editObjectiveCode" class="form-label">{{
+                    t('objective_code')
+                  }}</label>
+                  <input
+                    id="editObjectiveCode"
+                    v-model="editedObjective.code"
+                    type="text"
+                    class="form-control"
+                    disabled
+                  >
+                </div>
+                <button type="submit" class="btn btn-primary">{{ t('save_changes') }}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete Objective Confirmation Modal -->
+      <div
+        id="deleteObjectiveModal"
+        class="modal fade"
+        tabindex="-1"
+        aria-labelledby="deleteObjectiveModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+              <h5 id="deleteObjectiveModalLabel" class="modal-title">
+                {{ t('confirm_deletion') }}
+              </h5>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              />
+            </div>
+            <div class="modal-body">
+              {{ t('confirm_delete_objective_part1')
+              }}<span class="fw-bold">{{ selectedObjectiveToDelete?.name }}</span>{{ t('confirm_delete_objective_part2') }}
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                {{ t('cancel') }}
+              </button>
+              <button type="button" class="btn btn-danger" @click="confirmDelete">
+                {{ t('delete') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Container -->
+      <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div
+          ref="liveToast"
+          class="toast align-items-center text-white border-0"
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+        >
+          <div class="d-flex">
+            <div class="toast-body" />
+            <button
+              type="button"
+              class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast"
+              aria-label="Close"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import Navbar from '@/components/nav-bar.vue'
+import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Modal, Toast } from 'bootstrap'
+import { useI18n } from 'vue-i18n'
+import { LogoutController } from '@/src/features/auth/infrastructure/controllers/logout.controller'
+import { ObjectivesPageController } from '../objectives-page.controller'
+import type { ProjectEntity } from '@/src/features/projects/domain/entities/project.entity'
+import { GetProjectByIdController } from '@/src/features/projects/infrastructure/controllers/get-project-by-id.controller'
+import type { ObjectiveEntity } from '@/src/features/objectives/domain/entities/objective.entity'
+import { DevelopersPageController } from '@/pages/developers/developers-page.controller'
+import { ReadCategoryController } from '@/src/features/categories/infrastructure/controllers/read-category.controller'
+import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
+import type { CategoryEntity } from '@/src/features/categories/domain/entities/category.entity'
+
+const route = useRoute()
+const router = useRouter()
+const { t } = useI18n()
+
+const objectivesPageController = new ObjectivesPageController()
+const logoutController = new LogoutController()
+const getProjectByIdController = new GetProjectByIdController()
+const developersPageController = new DevelopersPageController()
+const readCategoryController = new ReadCategoryController()
+
+const projectId = ref<number>(Number(route.params.projectId))
+const objectives = ref<ObjectiveEntity[]>([])
+const project = ref<ProjectEntity | null>(null)
+
+const people = ref<Person[]>([])
+const categories = ref<CategoryEntity[]>([])
+
+const page = ref(1)
+const limit = ref(6)
+const search = ref('')
+const total = ref(0)
+const totalPages = ref(1)
+
+const newObjective = ref<
+  Omit<ObjectiveEntity, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'code'>
+>({ projectId: projectId.value, name: '', objective: '' })
+let createObjectiveModal: Modal | null = null
+
+const editedObjective = ref<Partial<ObjectiveEntity> & { id: number }>({
+  id: 0,
+  projectId: projectId.value,
+  name: '',
+  objective: '',
+  code: ''
+})
+let editObjectiveModal: Modal | null = null
+
+const selectedObjectiveToDelete = ref<ObjectiveEntity | null>(null)
+let deleteObjectiveModal: Modal | null = null
+
+const liveToast = ref<HTMLElement | null>(null)
+let toastInstance: Toast | null = null
+
+const fetchProjectDetails = async (): Promise<void> => {
+  try {
+    project.value = await getProjectByIdController.getProjectById(projectId.value)
+  } catch (error) {
+    console.error('Error loading project details:', error)
+    showToast(t('error_loading_project_details'), 'bg-danger')
+  }
+}
+
+const fetchPeople = async (): Promise<void> => {
+  try {
+    people.value = await developersPageController.getPeople()
+  } catch (error) {
+    console.error('Error loading people:', error)
+    showToast(t('error_loading_people'), 'bg-danger')
+  }
+}
+
+const fetchCategories = async (): Promise<void> => {
+  try {
+    const res = await readCategoryController.getCategories(1, 100)
+    categories.value = res.data
+  } catch (error) {
+    console.error('Error loading categories:', error)
+    showToast(t('error_loading_categories'), 'bg-danger')
+  }
+}
+
+const getPersonName = (personId: number): string => {
+  const person = people.value.find((p) => p.id === personId)
+  return person ? `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` : 'N/A'
+}
+
+const getCategoryName = (categoryId: number): string => {
+  const category = categories.value.find((c) => String(c.id) === String(categoryId))
+  return category ? category.categoryName : 'N/A'
+}
+
+const fetchObjectives = async (): Promise<void> => {
+  try {
+    const res = await objectivesPageController.getObjectives(page.value, limit.value, search.value)
+    objectives.value = res.data.filter(
+      (objective: ObjectiveEntity) => objective.projectId === projectId.value
+    )
+    total.value = res.total
+    totalPages.value = Math.ceil(objectives.value.length / limit.value)
+  } catch (error) {
+    console.error('Error loading objectives:', error)
+    showToast(t('error_loading_objectives'), 'bg-danger')
+  }
+}
+
+const openCreateModal = (): void => {
+  newObjective.value = { projectId: projectId.value, name: '', objective: '' }
+  if (createObjectiveModal) {
+    createObjectiveModal.show()
+  }
+}
+
+const saveNewObjective = async (): Promise<void> => {
+  try {
+    await objectivesPageController.createObjective({
+      projectId: newObjective.value.projectId,
+      name: newObjective.value.name,
+      objective: newObjective.value.objective
+    })
+    if (createObjectiveModal) {
+      createObjectiveModal.hide()
+    }
+    showToast(t('operation_successful'), 'bg-success')
+    fetchObjectives()
+  } catch (error) {
+    console.error('Error creating objective:', error)
+    showToast(t('operation_failed'), 'bg-danger')
+  }
+}
+
+const openEditModal = (objective: ObjectiveEntity): void => {
+  editedObjective.value = { ...objective }
+  if (editObjectiveModal) {
+    editObjectiveModal.show()
+  }
+}
+
+const saveEditedObjective = async (): Promise<void> => {
+  try {
+    if (editedObjective.value.id) {
+      await objectivesPageController.updateObjective(
+        editedObjective.value.id,
+        editedObjective.value
+      )
+      if (editObjectiveModal) {
+        editObjectiveModal.hide()
+      }
+      showToast(t('operation_successful'), 'bg-success')
+      fetchObjectives()
+    }
+  } catch (error) {
+    console.error('Error updating objective:', error)
+    showToast(t('operation_failed'), 'bg-danger')
+  }
+}
+
+const openDeleteModal = (objective: ObjectiveEntity): void => {
+  selectedObjectiveToDelete.value = objective
+  if (deleteObjectiveModal) {
+    deleteObjectiveModal.show()
+  }
+}
+
+const confirmDelete = async (): Promise<void> => {
+  try {
+    if (selectedObjectiveToDelete.value) {
+      await objectivesPageController.deleteObjective(selectedObjectiveToDelete.value.id)
+      if (deleteObjectiveModal) {
+        deleteObjectiveModal.hide()
+      }
+      showToast(t('operation_successful'), 'bg-success')
+      fetchObjectives()
+    }
+  } catch (error) {
+    console.error('Error deleting objective:', error)
+    showToast(t('operation_failed'), 'bg-danger')
+  }
+}
+
+const showToast = (message: string, bgClass: string): void => {
+  if (liveToast.value) {
+    const toastElement = liveToast.value
+    toastElement.classList.add(bgClass)
+    const toastBody = toastElement.querySelector('.toast-body')
+    if (toastBody) {
+      toastBody.textContent = message
+    }
+    if (toastInstance) {
+      toastInstance.show()
+    }
+  }
+}
+
+const goBackToProjects = (): void => {
+  router.push('/projects')
+}
+
+const handleLogout = async (): Promise<void> => {
+  try {
+    await logoutController.logout()
+    router.push('/login')
+  } catch (error) {
+    console.error('Error during logout:', error)
+    // Manejar error silenciosamente
+  }
+}
+
+onMounted(() => {
+  fetchProjectDetails()
+  fetchObjectives()
+  fetchPeople()
+  fetchCategories()
+
+  // Inicializar modales
+  const createModalElement = document.getElementById('createObjectiveModal')
+  if (createModalElement) {
+    createObjectiveModal = new Modal(createModalElement)
+  }
+
+  const editModalElement = document.getElementById('editObjectiveModal')
+  if (editModalElement) {
+    editObjectiveModal = new Modal(editModalElement)
+  }
+
+  const deleteModalElement = document.getElementById('deleteObjectiveModal')
+  if (deleteModalElement) {
+    deleteObjectiveModal = new Modal(deleteModalElement)
+  }
+
+  // Inicializar toast
+  const toastElement = document.querySelector('.toast')
+  if (toastElement) {
+    toastInstance = new Toast(toastElement)
+  }
+})
+</script>
+
+<style lang="scss" scoped>
+@import '../objectives-page.style.scss';
+</style>

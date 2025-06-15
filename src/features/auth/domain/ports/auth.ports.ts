@@ -10,7 +10,7 @@ export interface LoginPort {
    * @returns {Promise<AuthEntity>} Una promesa que se resuelve con el usuario autenticado
    * @throws {Error} Si las credenciales son inválidas
    */
-  login(credentials: AuthEntity): Promise<AuthEntity>
+  login(credentials: AuthEntity): Promise<AuthEntity>;
 }
 
 /**
@@ -21,7 +21,7 @@ export interface LogoutPort {
    * Cierra la sesión del usuario actual
    * @returns {Promise<void>} Una promesa que se resuelve cuando el cierre de sesión se completa
    */
-  logout(): Promise<void>
+  logout(): Promise<void>;
 }
 
 /**
@@ -32,7 +32,7 @@ export interface MePort {
    * Obtiene el usuario actualmente autenticado
    * @returns {Promise<AuthEntity | null>} Una promesa que se resuelve con el usuario actual o null si no está autenticado
    */
-  getCurrentUser(): Promise<AuthEntity | null>
+  getCurrentUser(): Promise<AuthEntity | null>;
 }
 
 /**
@@ -44,7 +44,7 @@ export interface PassRecoveryPort {
    * @param {string} email Correo electrónico del usuario
    * @returns {Promise<void>} Una promesa que se resuelve cuando la solicitud se completa
    */
-  passRecovery(email: string): Promise<void>
+  passRecovery(email: string): Promise<void>;
 }
 
 /**

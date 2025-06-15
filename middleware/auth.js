@@ -1,4 +1,3 @@
-/*
 export default defineNuxtRouteMiddleware((to) => {
   if (import.meta.client) {
     const token = localStorage.getItem('token')
@@ -6,5 +5,4 @@ export default defineNuxtRouteMiddleware((to) => {
       return navigateTo('/login')
     }
   }
-}) 
-  */
+})

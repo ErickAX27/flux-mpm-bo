@@ -5,34 +5,30 @@
         <div class="card shadow-lg border-0">
           <div class="card-body p-4">
             <div class="text-center mb-4">
-              <h2 class="fw-bold" style="color: #FC6C4C;">{{ t('password_recovery') }}</h2>
+              <h2 class="fw-bold" style="color: #fc6c4c">{{ t('password_recovery') }}</h2>
               <p class="text-muted">{{ t('insert_email') }}</p>
             </div>
             <form @submit.prevent="requestPassRecovery">
               <div class="mb-3">
-                <input 
-                  v-model="email" 
-                  type="email" 
-                  class="form-control form-control-lg" 
-                  placeholder="email" 
+                <input
+                  v-model="email"
+                  type="email"
+                  class="form-control form-control-lg"
+                  placeholder="email"
                   required
                 >
               </div>
-              <button 
-                type="submit" 
-                class="btn btn-lg w-100 text-white mb-3" 
-                style="background-color: #FC6C4C; border: none;"
+              <button
+                type="submit"
+                class="btn btn-lg w-100 text-white mb-3"
+                style="background-color: #fc6c4c; border: none"
               >
                 {{ t('password_recovery') }}
               </button>
               <div v-if="success" class="alert alert-success mt-3">{{ success }}</div>
               <div v-if="error" class="alert alert-danger mt-3">{{ error }}</div>
               <div class="text-center">
-                <nuxt-link 
-                  to="/login" 
-                  class="text-decoration-none" 
-                  style="color: #FC6C4C;"
-                >
+                <nuxt-link to="/login" class="text-decoration-none" style="color: #fc6c4c">
                   login
                 </nuxt-link>
               </div>
@@ -53,4 +49,4 @@ const { email, error, success, requestPassRecovery } = useRecuperarController()
 
 <style lang="scss" scoped>
 @import './recuperar-page.style.scss';
-</style> 
+</style>

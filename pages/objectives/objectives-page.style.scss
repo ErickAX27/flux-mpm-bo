@@ -1,0 +1,118 @@
+.dashboard-wrapper {
+  padding: 2rem;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  margin-top: 60px;
+
+  .card {
+    transition: transform 0.2s ease-in-out;
+    border: none;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+
+    &:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      color: #2c3e50;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .card-text {
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+
+    .btn-group {
+      margin-top: 1rem;
+    }
+
+    .project-image {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      background-color: #f0f0f0;
+      border-bottom: 1px solid #e9ecef;
+    }
+  }
+
+  .pagination {
+    margin-top: 2rem;
+
+    .page-link {
+      color: #2c3e50;
+      border: none;
+      margin: 0 0.2rem;
+      border-radius: 4px;
+
+      &:hover {
+        background-color: #e9ecef;
+      }
+    }
+
+    .page-item.active .page-link {
+      background-color: #2c3e50;
+      border-color: #2c3e50;
+    }
+  }
+
+  .modal-content {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+    z-index: 9999;
+
+    .modal-header {
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .form-label {
+      color: #2c3e50;
+      font-weight: 500;
+    }
+
+    .form-control {
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      padding: 0.5rem;
+
+      &:focus {
+        border-color: #2c3e50;
+        box-shadow: 0 0 0 0.2rem rgb(44 62 80 / 25%);
+      }
+    }
+  }
+
+  .toast {
+    background-color: #2c3e50;
+    color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+    z-index: 10000;
+  }
+}
+
+.btn-primary {
+  background: #fc6c4c;
+  color: #fff;
+  border: none;
+
+  &:hover {
+    background: #e65c3c;
+  }
+}
+
+.modal {
+  z-index: 9999;
+}

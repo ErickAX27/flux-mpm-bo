@@ -1,23 +1,23 @@
 @use 'variables' as v;
 
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   // Colors
-  --color-primary: #FC6C4C;
+  --color-primary: #fc6c4c;
   --color-secondary: #232323;
   --color-accent: #ffb347;
-  
+
   // Text
   --text-color: #f5f5f5;
   --text-color-subtle: rgba(245, 245, 245, 0.7);
-  
+
   // Background
   --bg-color: #181818;
   --bg-color-secondary: #232323;
-  
+
   // Borders
-  --border-color: #FC6C4C;
+  --border-color: #fc6c4c;
   --border-standard: 1px solid var(--border-color);
-  
+
   // Shadows
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 3px 6px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);

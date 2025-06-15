@@ -3,9 +3,7 @@
     <div class="header">
       <language-switcher />
 
-      <button @click="toggleThemeHandler">
-        Cambiar tema
-      </button>
+      <button @click="toggleThemeHandler">Cambiar tema</button>
     </div>
 
     <div class="page-wrapper">

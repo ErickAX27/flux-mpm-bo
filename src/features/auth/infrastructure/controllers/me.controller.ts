@@ -23,8 +23,8 @@ export class MeController {
    * Obtiene el usuario actualmente autenticado
    * @returns {Promise<AuthEntity | null>} Promesa con la entidad de autenticación del usuario actual o null si no hay usuario autenticado
    */
-  public async getCurrentUser(): Promise<AuthEntity | null> {
+  public async me(): Promise<AuthEntity | null> {
     const currentUser = await this.authCurrentUserUseCase.run()
     return currentUser
   }
-} 
+}

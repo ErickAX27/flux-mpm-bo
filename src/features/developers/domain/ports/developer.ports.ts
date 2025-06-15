@@ -1,0 +1,56 @@
+import type { DeveloperEntity } from '../entities/developer.entity'
+
+/**
+ * Puerto para obtener desarrolladores (con paginación y búsqueda)
+ */
+export interface ReadDeveloperPort {
+  /**
+   * Obtiene una lista de desarrolladores con paginación y filtro por nombre
+   * @param {number} page Página actual
+   * @param {number} limit Cantidad por página
+   * @param {string} [search] Filtro por nombre
+   * @returns {Promise<{ data: DeveloperEntity[]; total: number; }>} Desarrolladores y total
+   */
+  getDevelopers(
+    page: number,
+    limit: number,
+    search?: string
+  ): Promise<{ data: DeveloperEntity[]; total: number }>;
+}
+
+/**
+ * Puerto para crear un desarrollador
+ */
+export interface CreateDeveloperPort {
+  /**
+   * Crea un nuevo desarrollador
+   * @param {Omit<DeveloperEntity, 'id'>} data Datos del desarrollador
+   * @returns {Promise<DeveloperEntity>} Desarrollador creado
+   */
+  createDeveloper(data: Omit<DeveloperEntity, 'id'>): Promise<DeveloperEntity>;
+}
+
+/**
+ * Puerto para actualizar un desarrollador
+ */
+export interface UpdateDeveloperPort {
+  /**
+   * Actualiza un desarrollador existente
+   * @param {number} id ID del desarrollador
+   * @param {Partial<Omit<DeveloperEntity, 'id'>>} data Datos a actualizar
+   * @returns {Promise<DeveloperEntity>} Desarrollador actualizado
+   */
+  updateDeveloper(id: number, data: Partial<Omit<DeveloperEntity, 'id'>>): Promise<DeveloperEntity>;
+}
+
+/**
+ * Puerto para eliminar un desarrollador
+ */
+export interface DeleteDeveloperPort {
+  /**
+   * Elimina un desarrollador por ID
+   * @param {number} id ID del desarrollador
+   * @returns {Promise<void>} Sin retorno
+   */
+  deleteDeveloper(id: number): Promise<void>;
+}

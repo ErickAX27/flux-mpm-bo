@@ -9,12 +9,15 @@
 @use 'components/forms';
 
 // Base styles
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   color: var(--text-color);
   background-color: var(--bg-color);
-  transition: background-color v.$transition-normal, color v.$transition-normal;
+  transition:
+    background-color v.$transition-normal,
+    color v.$transition-normal;
 }
 
 // Utility classes

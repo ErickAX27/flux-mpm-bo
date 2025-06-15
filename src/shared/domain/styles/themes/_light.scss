@@ -1,24 +1,24 @@
 @use 'variables' as v;
 
-:root[data-theme="light"],
-:root:not([data-theme="dark"]) {
+:root[data-theme='light'],
+:root:not([data-theme='dark']) {
   // Colors
   --color-primary: #{v.$primary-light};
   --color-secondary: #{v.$secondary-light};
   --color-accent: #{v.$accent-light};
-  
+
   // Text
   --text-color: #{v.$text-light};
   --text-color-subtle: rgba(51, 51, 51, 0.7);
-  
+
   // Background
   --bg-color: #{v.$bg-light};
   --bg-color-secondary: #{v.$bg-light-secondary};
-  
+
   // Borders
   --border-color: #{v.$border-light};
   --border-standard: 1px solid var(--border-color);
-  
+
   // Shadows
   --shadow: #{v.$shadow};
 }

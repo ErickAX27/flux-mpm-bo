@@ -1,18 +1,8 @@
-import axios from 'axios'
 import { AuthEntity } from '../../domain/entities/auth.entity'
 import type { LoginPort } from '../../domain/ports/auth.ports'
+import { createAxiosInstance } from '../../../../shared/infrastructure/config/axios.config'
 
-const config = useRuntimeConfig()
-
-const baseApiUrl = config.public.NUXT_BASE_API_URL
-
-const api = axios.create({
-  baseURL: baseApiUrl as string,
-  headers: {
-    contentType: 'application/json',
-    accept: 'application/json'
-  }
-})
+const api = createAxiosInstance('auth')
 
 /**
  * Repositorio específico para operaciones de inicio de sesión
@@ -31,7 +21,7 @@ export class LoginRepository implements LoginPort {
         email: authEntity.props.credentials?.email,
         password: authEntity.props.credentials?.password
       }
-      const response = await api.post('/auth/login', payload)
+      const response = await api.post('/login', payload)
       const { authState, loginCredentials } = response.data.properties
       return new AuthEntity({
         credentials: loginCredentials,
@@ -43,4 +33,4 @@ export class LoginRepository implements LoginPort {
       throw error
     }
   }
-} 
+}
