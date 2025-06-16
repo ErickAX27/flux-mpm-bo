@@ -1,6 +1,7 @@
 <template>
   <div>
     <Navbar @logout="handleLogout" />
+    <hr>
     <div class="dashboard-wrapper container">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>
@@ -32,28 +33,55 @@
         </div>
       </div>
 
-      <div class="row g-3">
-        <div v-for="objective in objectives" :key="objective.id" class="col-md-6">
-          <div class="card h-100">
-            <div class="card-body">
-              <h5 class="card-title">{{ objective.name }}</h5>
-              <p class="card-text mb-1">
-                {{ t('objective_description') }}: {{ objective.objective }}
-              </p>
-              <p v-if="objective.code" class="card-text mb-1">
-                {{ t('objective_code') }}: {{ objective.code }}
-              </p>
-              <p class="card-text">
-                <small class="text-muted">{{ t('created_at') }}:
-                  {{
-                    objective.createdAt ? new Date(objective.createdAt).toLocaleDateString() : 'N/A'
-                  }}</small>
-              </p>
-              <div class="d-flex justify-content-end gap-2">
-                <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(objective)">
+      <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
+        <input
+          v-model="search"
+          type="text"
+          class="form-control me-2"
+          :placeholder="t('search_objective_placeholder')"
+          @keyup.enter="onSearch"
+        >
+        <button class="btn btn-primary" @click="onSearch">
+          <i class="bi bi-search" />
+        </button>
+      </div>
+
+      <div class="row g-4">
+        <div
+          v-for="objective in filteredAndSortedObjectives"
+          :key="objective.id"
+          class="col-12 col-md-6 d-flex"
+        >
+          <div class="card h-100 w-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+              <div>
+                <h5 class="card-title">{{ objective.name }}</h5>
+                <p class="card-text mb-1">
+                  {{ t('objective_description') }}: {{ objective.objective }}
+                </p>
+                <p v-if="objective.code" class="card-text mb-1">
+                  {{ t('objective_code') }}: {{ objective.code }}
+                </p>
+                <p class="card-text">
+                  <small class="text-secondary">{{ t('created_at') }}:
+                    {{
+                      objective.createdAt
+                        ? new Date(objective.createdAt).toLocaleDateString()
+                        : 'N/A'
+                    }}</small>
+                </p>
+              </div>
+              <div class="d-flex justify-content-between gap-2 mt-3">
+                <button
+                  class="btn btn-outline-secondary btn-sm flex-fill"
+                  @click="openEditModal(objective)"
+                >
                   <i class="bi bi-pencil" />
                 </button>
-                <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(objective)">
+                <button
+                  class="btn btn-outline-danger btn-sm flex-fill"
+                  @click="openDeleteModal(objective)"
+                >
                   <i class="bi bi-trash" />
                 </button>
               </div>
@@ -61,7 +89,7 @@
           </div>
         </div>
       </div>
-      <div v-if="!objectives.length" class="alert alert-info mt-3" role="alert">
+      <div v-if="!filteredAndSortedObjectives.length" class="alert alert-info mt-3" role="alert">
         {{ t('no_objectives_found') }}
       </div>
 
@@ -234,7 +262,7 @@
 
 <script setup lang="ts">
 import Navbar from '@/components/nav-bar.vue'
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Modal, Toast } from 'bootstrap'
 import { useI18n } from 'vue-i18n'
@@ -270,6 +298,14 @@ const limit = ref(6)
 const search = ref('')
 const total = ref(0)
 const totalPages = ref(1)
+
+const filteredAndSortedObjectives = computed(() => {
+  if (!search.value.trim()) return objectives.value
+  const term = search.value.toLowerCase()
+  return objectives.value.filter(
+    (obj) => obj.name.toLowerCase().includes(term) || obj.objective.toLowerCase().includes(term)
+  )
+})
 
 const newObjective = ref<
   Omit<ObjectiveEntity, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'code'>
@@ -415,6 +451,11 @@ const confirmDelete = async (): Promise<void> => {
     console.error('Error deleting objective:', error)
     showToast(t('operation_failed'), 'bg-danger')
   }
+}
+
+const onSearch = async (): Promise<void> => {
+  page.value = 1
+  await fetchObjectives()
 }
 
 const showToast = (message: string, bgClass: string): void => {

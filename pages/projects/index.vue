@@ -6,65 +6,63 @@
         <h2>{{ t('projects') }}</h2>
         <button class="btn btn-primary" @click="openCreateModal">{{ t('new_project') }}</button>
       </div>
-      <div class="mb-3">
+      <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
         <input
           v-model="search"
           type="text"
-          class="form-control"
+          class="form-control me-2"
           :placeholder="t('search_project_placeholder')"
-          @input="onSearch"
+          @keyup.enter="onSearch"
         >
+        <button class="btn btn-primary" @click="onSearch">
+          <i class="bi bi-search" />
+        </button>
       </div>
-      <div class="row g-3">
-        <div v-for="proj in projects" :key="proj.id" class="col-md-4">
-          <div class="card h-100">
-            <img
-              :src="proj.photo || '/missing.png'"
-              class="card-img-top project-image"
-              alt="Project Image"
-            >
-            <div class="card-body">
-              <h5 class="card-title">{{ proj.name }}</h5>
-              <p class="card-text mb-1">{{ t('description') }}: {{ proj.description }}</p>
-              <p class="card-text mb-1">{{ t('status') }}: {{ t(proj.status) }}</p>
-              <p class="card-text mb-1">
-                {{ t('project_manager') }}: {{ getPersonName(proj.personId) }}
-              </p>
-              <p class="card-text mb-1">
-                {{ t('category') }}: {{ getCategoryName(proj.categoryId) }}
-              </p>
-              <div class="d-flex justify-content-end gap-2">
-                <button class="btn btn-info btn-sm" @click="viewProjectDetails(proj.id)">
-                  {{ t('details') }}
-                </button>
-                <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(proj)">
-                  <i class="bi bi-pencil" />
-                </button>
-                <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(proj)">
-                  <i class="bi bi-trash" />
-                </button>
+      <div class="row g-4">
+        <div
+          v-for="proj in filteredAndSortedProjects"
+          :key="proj.id"
+          class="col-12 col-sm-6 col-lg-4 d-flex"
+        >
+          <div class="card h-100 w-100 d-flex flex-column justify-content-between p-3">
+            <div class="d-flex align-items-center mb-3" style="gap: 1rem">
+              <img
+                :src="proj.photo || '/missing.png'"
+                alt="Project Image"
+                style="
+                  width: 64px;
+                  height: 64px;
+                  object-fit: cover;
+                  border-radius: 0.7rem;
+                  background: #f0f0f0;
+                  border: 1px solid #eee;
+                "
+              >
+              <div class="flex-grow-1">
+                <h5 class="card-title mb-1">{{ proj.name }}</h5>
+                <div class="text-secondary" style="font-size: 0.95rem">
+                  {{ t('status') }}: <span class="fw-bold">{{ t(proj.status) }}</span>
+                </div>
+                <div class="text-secondary" style="font-size: 0.95rem">
+                  {{ t('project_manager') }}:
+                  <span class="fw-bold">{{ getPersonName(proj.personId) }}</span>
+                </div>
               </div>
+            </div>
+            <div class="btn-group mt-2">
+              <button class="btn btn-outline-info btn-sm" @click="viewProjectDetails(proj.id)">
+                <i class="bi bi-eye" />
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(proj)">
+                <i class="bi bi-pencil" />
+              </button>
+              <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(proj)">
+                <i class="bi bi-trash" />
+              </button>
             </div>
           </div>
         </div>
       </div>
-      <nav class="mt-4">
-        <ul class="pagination justify-content-center">
-          <li class="page-item" :class="{ disabled: page === 1 }">
-            <button class="page-link" :disabled="page === 1" @click="changePage(page - 1)">
-              {{ t('previous') }}
-            </button>
-          </li>
-          <li v-for="p in totalPages" :key="p" class="page-item" :class="{ active: p === page }">
-            <button class="page-link" @click="changePage(p)">{{ p }}</button>
-          </li>
-          <li class="page-item" :class="{ disabled: page === totalPages }">
-            <button class="page-link" :disabled="page === totalPages" @click="changePage(page + 1)">
-              {{ t('next') }}
-            </button>
-          </li>
-        </ul>
-      </nav>
 
       <!-- Create Project Modal -->
       <div
@@ -296,7 +294,7 @@
 
 <script setup lang="ts">
 import Navbar from '@/components/nav-bar.vue'
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
 import { ProjectsPageController } from './projects-page.controller'
 import { Modal, Toast } from 'bootstrap'
 import { useI18n } from 'vue-i18n'
@@ -317,11 +315,7 @@ const developersPageController = new DevelopersPageController()
 const readCategoryController = new ReadCategoryController()
 
 const projects = ref<ProjectEntity[]>([])
-const total = ref(0)
-const page = ref(1)
-const limit = ref(6)
 const search = ref('')
-const totalPages = ref(1)
 
 const people = ref<Person[]>([])
 const categories = ref<CategoryEntity[]>([])
@@ -357,10 +351,8 @@ interface ApiError {
 
 const fetchProjects = async (): Promise<void> => {
   try {
-    const res = await controller.getProjects(page.value, limit.value, search.value)
+    const res = await controller.getProjects(1, 1000, search.value)
     projects.value = res.data
-    total.value = res.total
-    totalPages.value = Math.ceil(total.value / limit.value)
   } catch (error) {
     console.error('Error loading projects:', error)
     showToast(t('error_loading_projects'), 'bg-danger')
@@ -391,18 +383,7 @@ const getPersonName = (personId: number): string => {
   return person ? `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` : 'N/A'
 }
 
-const getCategoryName = (categoryId: number): string => {
-  const category = (categories.value ?? []).find((c) => String(c.id) === String(categoryId))
-  return category ? category.categoryName : 'N/A'
-}
-
-const changePage = (newPage: number): void => {
-  page.value = newPage
-  fetchProjects()
-}
-
 const onSearch = (): void => {
-  page.value = 1
   fetchProjects()
 }
 
@@ -526,6 +507,20 @@ const handleLogout = async (): Promise<void> => {
 const viewProjectDetails = (id: number): void => {
   router.push(`/objectives/${id}`)
 }
+
+const filteredAndSortedProjects = computed(() => {
+  if (!search.value.trim()) return projects.value
+  const term = search.value.toLowerCase()
+  return [
+    ...projects.value.filter(
+      (p) => p.name.toLowerCase().includes(term) || (p.code && p.code.toLowerCase().includes(term))
+    ),
+    ...projects.value.filter(
+      (p) =>
+        !p.name.toLowerCase().includes(term) && !(p.code && p.code.toLowerCase().includes(term))
+    )
+  ]
+})
 
 onMounted(() => {
   fetchProjects()

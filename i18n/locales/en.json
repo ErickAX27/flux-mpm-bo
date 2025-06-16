@@ -88,6 +88,14 @@
   "confirm_delete_project_part1": "Are you sure you want to delete the project \"",
   "confirm_delete_project_part2": "\"? This action is permanent.",
   "new_project": "Create New Project",
-  "search_project_placeholder": "Search by project name...",
-  "select_status": "Select Status"
+  "search_project_placeholder": "Search by project name or code",
+  "select_status": "Select Status",
+  "search_objective_placeholder": "Search by name or description",
+  "session_time": "Active time remaining",
+  "full_name": "Full Name",
+  "birth_date": "Birth Date",
+  "phone": "Phone",
+  "personal_email": "Personal Email",
+  "contact_information": "Contact Information",
+  "remaining_hours": "Remaining hours"
 }

@@ -1,44 +1,64 @@
 <template>
   <div>
     <Navbar @logout="handleLogout" />
+    <hr>
     <div class="dashboard-wrapper container">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>{{ t('developers') }}</h2>
         <button class="btn btn-primary" @click="openCreateModal">{{ t('new_developer') }}</button>
       </div>
-      <div class="mb-3">
+      <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
         <input
           v-model="search"
           type="text"
-          class="form-control"
+          class="form-control me-2"
           :placeholder="t('search_developer_placeholder')"
-          @input="onSearch"
+          @keyup.enter="onSearch"
         >
+        <button class="btn btn-primary" @click="onSearch">
+          <i class="bi bi-search" />
+        </button>
       </div>
-      <div class="row g-3">
-        <div v-for="dev in developers" :key="dev.id" class="col-md-4">
-          <div class="card h-100">
-            <div class="card-body">
-              <h5 class="card-title">{{ getPersonName(dev.personId) }}</h5>
-              <p class="card-text mb-1">{{ t('asana_id') }}: {{ dev.asanaId }}</p>
-              <p class="card-text mb-1">{{ t('gitlab_id') }}: {{ dev.gitlabId }}</p>
-              <p class="card-text mb-1">
-                {{ t('development_category') }}:
-                {{ getDevelopmentCategoryName(dev.developmentCategoryId) }}
-              </p>
-              <p class="card-text mb-1">
-                <small class="text-muted">{{ t('created_at') }}:
-                  {{ dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A' }}</small>
-              </p>
-              <p class="card-text">
-                <small class="text-muted">{{ t('updated_at') }}:
-                  {{ dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A' }}</small>
-              </p>
-              <div class="d-flex justify-content-end gap-2">
-                <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(dev)">
+      <div class="row g-4">
+        <div
+          v-for="dev in filteredAndSortedDevelopers"
+          :key="dev.id"
+          class="col-12 col-sm-6 col-lg-4 d-flex"
+        >
+          <div class="card h-100 w-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+              <div>
+                <h5 class="card-title">{{ getPersonName(dev.personId) }}</h5>
+                <p class="card-text mb-1">{{ t('asana_id') }}: {{ dev.asanaId }}</p>
+                <p class="card-text mb-1">{{ t('gitlab_id') }}: {{ dev.gitlabId }}</p>
+                <p class="card-text mb-1">
+                  {{ t('development_category') }}:
+                  {{ getDevelopmentCategoryName(dev.developmentCategoryId) }}
+                </p>
+                <p class="card-text mb-1">
+                  <small class="text-secondary">{{ t('created_at') }}:
+                    {{
+                      dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A'
+                    }}</small>
+                </p>
+                <p class="card-text">
+                  <small class="text-secondary">{{ t('updated_at') }}:
+                    {{
+                      dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A'
+                    }}</small>
+                </p>
+              </div>
+              <div class="d-flex justify-content-between gap-2 mt-3">
+                <button
+                  class="btn btn-outline-secondary btn-sm flex-fill"
+                  @click="openEditModal(dev)"
+                >
                   <i class="bi bi-pencil" />
                 </button>
-                <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(dev)">
+                <button
+                  class="btn btn-outline-danger btn-sm flex-fill"
+                  @click="openDeleteModal(dev)"
+                >
                   <i class="bi bi-trash" />
                 </button>
               </div>
@@ -46,23 +66,6 @@
           </div>
         </div>
       </div>
-      <nav class="mt-4">
-        <ul class="pagination justify-content-center">
-          <li class="page-item" :class="{ disabled: page === 1 }">
-            <button class="page-link" :disabled="page === 1" @click="changePage(page - 1)">
-              {{ t('previous') }}
-            </button>
-          </li>
-          <li v-for="p in totalPages" :key="p" class="page-item" :class="{ active: p === page }">
-            <button class="page-link" @click="changePage(p)">{{ p }}</button>
-          </li>
-          <li class="page-item" :class="{ disabled: page === totalPages }">
-            <button class="page-link" :disabled="page === totalPages" @click="changePage(page + 1)">
-              {{ t('next') }}
-            </button>
-          </li>
-        </ul>
-      </nav>
 
       <!-- Create Developer Modal -->
       <div
@@ -268,7 +271,7 @@
 
 <script setup lang="ts">
 import Navbar from '@/components/nav-bar.vue'
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { DevelopersPageController } from './developers-page.controller'
 import { Modal, Toast } from 'bootstrap'
 import { useI18n } from 'vue-i18n'
@@ -285,11 +288,7 @@ const controller = new DevelopersPageController()
 const logoutController = new LogoutController()
 
 const developers = ref<DeveloperEntity[]>([])
-const total = ref(0)
-const page = ref(1)
-const limit = ref(6)
 const search = ref('')
-const totalPages = ref(1)
 
 const people = ref<Person[]>([])
 const developmentCategories = ref<DevelopmentCategoryEntity[]>([])
@@ -315,10 +314,8 @@ const selectedDeveloperToDelete = ref<DeveloperEntity | null>(null)
 
 const fetchDevelopers = async (): Promise<void> => {
   try {
-    const res = await controller.getDevelopers(page.value, limit.value, search.value)
+    const res = await controller.getDevelopers(1, 1000, search.value)
     developers.value = res.data
-    total.value = res.total
-    totalPages.value = Math.ceil(total.value / limit.value)
   } catch (error) {
     console.error('Error loading developers:', error)
     showToast(t('error_loading_developers'), 'bg-danger')
@@ -357,16 +354,18 @@ const getDevelopmentCategoryName = (categoryId: number | null): string => {
   return category ? category.name : ''
 }
 
-const changePage = (p: number): void => {
-  if (p < 1 || p > totalPages.value) return
-  page.value = p
+const onSearch = (): void => {
   fetchDevelopers()
 }
 
-const onSearch = (): void => {
-  page.value = 1
-  fetchDevelopers()
-}
+const filteredAndSortedDevelopers = computed(() => {
+  if (!search.value.trim()) return developers.value
+  const term = search.value.toLowerCase()
+  return [
+    ...developers.value.filter((d) => getPersonName(d.personId).toLowerCase().includes(term)),
+    ...developers.value.filter((d) => !getPersonName(d.personId).toLowerCase().includes(term))
+  ]
+})
 
 const openCreateModal = (): void => {
   newDeveloper.value = { personId: 0, asanaId: '', gitlabId: '', developmentCategoryId: null }

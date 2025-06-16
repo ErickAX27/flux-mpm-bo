@@ -19,6 +19,7 @@
             to="/dashboard"
             aria-current="page"
           >
+            <i class="bi bi-collection" />
             {{ t('dashboard') }}
           </NuxtLink>
         </li>
@@ -29,6 +30,7 @@
             to="/projects"
             aria-current="page"
           >
+            <i class="bi bi-tools" />
             {{ t('projects') }}
           </NuxtLink>
         </li>
@@ -38,6 +40,7 @@
             :class="{ active: route.path === '/categories' }"
             to="/categories"
           >
+            <i class="bi bi-folder" />
             {{ t('categories') }}
           </NuxtLink>
         </li>
@@ -47,7 +50,7 @@
             :class="{ active: route.path === '/developers' }"
             to="/developers"
           >
-            {{ t('developers') }}
+            <i class="bi bi-code-slash" /> {{ t('developers') }}
           </NuxtLink>
         </li>
       </ul>
@@ -55,20 +58,23 @@
   </div>
   <nav class="navbar navbar-expand-lg bg-body-tertiary custom-navbar">
     <div class="container-fluid d-flex align-items-center justify-content-between">
-      <a class="navbar-brand d-flex align-items-center logo-link" href="/dashboard">
-        <span class="logo-text"><NuxtLink class="logo-text" to="/dashboard" aria-current="page">FLUX</NuxtLink></span>
-      </a>
-      <button
-        class="btn menu-btn"
-        type="button"
-        data-bs-toggle="offcanvas"
-        data-bs-target="#offcanvasWithBothOptions"
-        aria-controls="offcanvasWithBothOptions"
-      >
-        <i class="bi bi-list" /> Menu
-      </button>
       <div class="d-flex align-items-center">
-        <div class="dropdown user-dropdown">
+        <a class="navbar-brand d-flex align-items-center logo-link" href="/dashboard">
+          <span class="logo-text"><NuxtLink class="logo-text" to="/dashboard" aria-current="page">FLUX</NuxtLink></span>
+        </a>
+        <button
+          class="btn menu-btn ms-3"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#offcanvasWithBothOptions"
+          aria-controls="offcanvasWithBothOptions"
+        >
+          <i class="bi bi-list" />
+        </button>
+      </div>
+      <div class="d-flex align-items-center ms-auto">
+        <div class="dropdown user-dropdown d-flex align-items-center">
+          <span class="user-email me-2">{{ truncatedEmail }}</span>
           <button
             id="userDropdown"
             class="btn user-btn rounded-circle d-flex align-items-center justify-content-center"
@@ -80,7 +86,9 @@
           </button>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
             <li>
-              <button class="dropdown-item" @click="openProfileModal">{{ t('profile') }}</button>
+              <button class="dropdown-item profile-drop" @click="openProfileModal">
+                {{ t('profile') }}
+              </button>
             </li>
             <li><hr class="dropdown-divider"></li>
             <li>
@@ -98,7 +106,7 @@
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {{ t('settings') }}
+            <i class="bi bi-nut" />
           </button>
           <ul
             class="dropdown-menu dropdown-menu-end"
@@ -110,28 +118,14 @@
             </li>
             <li><hr class="dropdown-divider"></li>
             <li class="px-3 py-2">
-              <div class="d-flex flex-column gap-2">
-                <button
-                  class="btn w-100"
-                  :class="{
-                    'btn-dark': currentTheme === 'dark',
-                    'btn-outline-dark': currentTheme !== 'dark',
-                  }"
-                  @click="changeTheme('dark')"
-                >
-                  🌙 Oscuro
-                </button>
-                <button
-                  class="btn w-100"
-                  :class="{
-                    'btn-light': currentTheme === 'light',
-                    'btn-outline-light': currentTheme !== 'light',
-                  }"
-                  @click="changeTheme('light')"
-                >
-                  ☀️ Claro
-                </button>
-              </div>
+              <button
+                class="btn w-100"
+                :class="currentTheme === 'light' ? 'btn-dark' : 'btn-light'"
+                @click="toggleThemeHandler"
+              >
+                <i :class="currentTheme === 'light' ? 'bi bi-moon' : 'bi bi-sun'" />
+                {{ currentTheme === 'light' ? 'Oscuro' : 'Claro' }}
+              </button>
             </li>
           </ul>
         </div>
@@ -163,25 +157,25 @@
           </div>
           <div v-else-if="person">
             <div class="mb-3">
-              <h6 class="fw-bold">Nombre Completo</h6>
+              <h6 class="fw-bold">{{ t('full_name') }}</h6>
               <p class="mb-0">
                 {{ `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` }}
               </p>
             </div>
 
             <div class="mb-3">
-              <h6 class="fw-bold">Información de Contacto</h6>
-              <p class="mb-1">Email: {{ person.personalEmail }}</p>
-              <p class="mb-0">Teléfono: {{ person.phone }}</p>
+              <h6 class="fw-bold">{{ t('contact_information') }}</h6>
+              <p class="mb-1">{{ t('personal_email') }}: {{ person.personalEmail }}</p>
+              <p class="mb-0">{{ t('phone') }}: {{ person.phone }}</p>
             </div>
 
             <div class="mb-3">
-              <h6 class="fw-bold">Fecha de Nacimiento</h6>
+              <h6 class="fw-bold">{{ t('birth_date') }}</h6>
               <p class="mb-0">{{ formatDate(person.birthDate) }}</p>
             </div>
 
             <div class="mb-3">
-              <h6 class="fw-bold">Tiempo de Sesión</h6>
+              <h6 class="fw-bold">{{ t('session_time') }}</h6>
               <div
                 class="d-flex flex-wrap"
                 style="
@@ -199,6 +193,7 @@
                   class="flex-grow-1 h-100"
                   :class="{
                     'bg-success': n <= remainingHours,
+                    'bg-warning': n <= remainingHours && remainingHours <= 12,
                     'bg-danger': n <= remainingHours && remainingHours <= 4,
                     'bg-secondary': n > remainingHours,
                   }"
@@ -206,8 +201,8 @@
                   style="flex-basis: calc(100% / 24 - 2px)"
                 />
               </div>
-              <small class="text-muted d-block mt-2">
-                {{ `Quedan ${remainingHours} horas de sesión` }}
+              <small class="fw-bold d-block mt-2">
+                {{ t('remaining_hours') }}: {{ remainingHours }}
               </small>
             </div>
           </div>
@@ -221,7 +216,7 @@
 
 <script setup lang="ts">
 import LanguageSwitcher from '@/components/language-switcher/language-switcher.vue'
-import { setTheme, getCurrentTheme } from '@/src/shared/domain/styles/theme-switcher'
+import { initTheme, toggleTheme, getCurrentTheme } from '@/src/shared/domain/styles/theme-switcher'
 import { useI18n } from 'vue-i18n'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { MeController } from '@/src/features/auth/infrastructure/controllers/me.controller'
@@ -247,10 +242,9 @@ const personId = ref<number>(0)
 const loginTime = ref(new Date())
 const isMenuOpen = ref(false)
 
-// Profile Modal specific state
 const person = ref<Person | null>(null)
 const loadingPerson = ref(true)
-const remainingHours = ref(24) // Initial remaining hours
+const remainingHours = ref(24)
 
 const fetchPerson = async (): Promise<void> => {
   try {
@@ -284,7 +278,11 @@ const formatDate = (dateString: string): string => {
   return format(new Date(dateString), 'PPP', { locale: es })
 }
 
+const currentTheme = ref<string>('')
+
 onMounted(async () => {
+  initTheme()
+  currentTheme.value = getCurrentTheme()
   try {
     const currentUser = await meController.me()
     if (currentUser?.props?.user) {
@@ -292,7 +290,6 @@ onMounted(async () => {
       email.value = user.email
       personId.value = Number(user.personId) || 0
 
-      // Obtener el tiempo de inicio de sesión del localStorage o establecer el actual
       const savedLoginTime = localStorage.getItem('loginTime')
       loginTime.value = savedLoginTime ? new Date(savedLoginTime) : new Date()
       if (!savedLoginTime) {
@@ -303,17 +300,15 @@ onMounted(async () => {
     console.error('Error al obtener datos del usuario:', error)
   }
 
-  // Initialize session timer (now using a more direct hour-based decrement for display)
   const updateRemainingHours = (): void => {
     const now = new Date()
     const elapsedMilliseconds = now.getTime() - loginTime.value.getTime()
-    const elapsedHours = Math.floor(elapsedMilliseconds / 3600000) // Convert ms to hours
+    const elapsedHours = Math.floor(elapsedMilliseconds / 3600000)
     remainingHours.value = Math.max(0, 24 - elapsedHours)
   }
 
-  // Update immediately and then every minute
   updateRemainingHours()
-  const interval = setInterval(updateRemainingHours, 60 * 1000) // Update every minute for better precision than hourly
+  const interval = setInterval(updateRemainingHours, 60 * 1000)
 
   onUnmounted(() => clearInterval(interval))
 })
@@ -322,13 +317,13 @@ const userInitial = computed((): string =>
   email.value ? email.value.charAt(0).toUpperCase() : 'U'
 )
 
-const currentTheme = ref(import.meta.client ? getCurrentTheme() : 'light')
-const changeTheme = (theme: 'light' | 'dark' | 'system'): void => {
-  if (import.meta.client) {
-    setTheme(theme)
-    currentTheme.value = getCurrentTheme()
-  }
-}
+const truncatedEmail = computed((): string => {
+  const currentEmail = email.value || ''
+  const maxLength = 20
+  return currentEmail.length > maxLength
+    ? `${currentEmail.substring(0, maxLength)}...`
+    : currentEmail
+})
 
 const openProfileModal = (): void => {
   showProfileModal.value = true
@@ -376,9 +371,21 @@ onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeyDown)
 })
+
+const toggleThemeHandler = (): void => {
+  toggleTheme()
+  currentTheme.value = getCurrentTheme()
+}
 </script>
 
+<style lang="scss">
+@use './themes/index-light.theme';
+@use './themes/index-dark.theme';
+</style>
+
 <style scoped>
+@import '~/src/shared/domain/styles/main.scss';
+
 @import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
 
 .navbar {
@@ -387,14 +394,14 @@ onUnmounted(() => {
   justify-content: flex-end;
   align-items: center;
   padding: 0.5rem 1rem;
-  background: #f5f5f5;
+  background: var(--bg-card);
   border-bottom: 1px solid #ddd;
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   z-index: 3000;
-  min-height: 50px;
+  height: 10vh;
   box-sizing: border-box;
 }
 .ajustes-dropdown {
@@ -460,12 +467,12 @@ onUnmounted(() => {
   transform: translateY(-2px) scale(1.04);
 }
 .custom-navbar {
-  background: #fff !important;
+  background: var(--bg-card) !important;
   border-bottom: 2px solid #fc6c4c;
   box-shadow: 0 2px 8px rgba(252, 108, 76, 0.05);
 }
 .nav-link {
-  color: #333;
+  color: #ff5500;
   font-weight: 500;
   font-size: 1.1rem;
   border-radius: 8px;
@@ -486,10 +493,12 @@ onUnmounted(() => {
   color: #fc6c4c;
 }
 .custom-offcanvas {
-  background: #fff3ed;
-  border-right: 2px solid #fc6c4c;
+  background: var(--bg-card);
+  color: var(--text-color);
+  border-right: 2px solid var(--primary);
   min-width: 260px;
   box-shadow: 2px 0 16px rgba(252, 108, 76, 0.1);
+  width: 20vw;
 }
 .custom-offcanvas .offcanvas-title {
   color: #fc6c4c;
@@ -535,5 +544,42 @@ onUnmounted(() => {
 
 .progress-bar {
   transition: width 0.6s ease;
+}
+
+.user-email {
+  color: #666;
+  font-size: 0.9rem;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Modals adaptados a tema */
+.modal-content {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--border-color);
+}
+.modal-header {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+  border-bottom: 1px solid var(--border-color);
+}
+.modal-body {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+}
+
+.user-email {
+  color: var(--text-color) !important;
+}
+
+.dropdown-menu {
+  background: var(--bg-card) !important;
+}
+
+.profile-drop {
+  color: var(--text-color) !important;
 }
 </style>

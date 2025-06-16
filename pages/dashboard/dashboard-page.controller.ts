@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { initTheme } from '~/src/shared/domain/styles/theme-switcher'
 
 interface User {
   email: string;
@@ -18,6 +19,10 @@ export const useDashboardController = (): DashboardController => {
   const router = useRouter()
   const user = ref<User | null>(null)
   const toastEmail = ref('')
+
+  onMounted(() => {
+    initTheme()
+  })
 
   // Obtener usuario del localStorage (ya lo guarda login.vue)
   if (typeof window !== 'undefined') {

@@ -1,7 +1,10 @@
+@import '~/src/shared/domain/styles/main';
+
 .dashboard-wrapper {
   position: relative;
   min-height: 100vh;
   background: var(--bg-color);
+  box-shadow: 2px 0 16px rgb(252 108 76 / 10%);
 }
 
 .dashboard-navbar {
@@ -20,9 +23,11 @@
 }
 
 .card {
-  background: var(--bg-color-secondary);
-  color: var(--text-color);
+  background: var(--bg-card);
+  color: #2c3e50;
   border-radius: 1.2rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  border: none;
   transition:
     background 0.3s,
     color 0.3s;
@@ -34,4 +39,8 @@
 
 .toast-orange {
   background-color: #fc6c4c !important;
+}
+
+.card-title {
+  color: var(--text-color) !important;
 }

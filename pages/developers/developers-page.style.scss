@@ -1,16 +1,59 @@
+@import '~/src/shared/domain/styles/main';
+
+/* Selectores base */
+.modal-content {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--border-color);
+}
+
+.modal-header {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-body {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+}
+
+.form-control {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--border-color);
+}
+
+.form-label {
+  color: var(--text-color) !important;
+}
+
+.card-title {
+  color: var(--text-color) !important;
+}
+
+/* Selectores específicos */
 .dashboard-wrapper {
-  padding: 2rem;
-  min-height: 100vh;
-  background-color: #f8f9fa;
-  margin-top: 60px;
+  padding: 3rem;
+  min-height: 100dvh;
+  background: var(--bg-color);
+  margin-top: 0;
+  color: var(--text-color);
 
   .card {
-    transition: transform 0.2s ease-in-out;
-    border: none;
-    box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+    background: var(--bg-card);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 1.2rem;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+    transition: transform 0.2s;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 
     &:hover {
-      transform: translateY(-5px);
+      transform: translateY(-4px) scale(1.01);
     }
 
     .card-body {
@@ -24,7 +67,7 @@
     }
 
     .card-text {
-      color: #6c757d;
+      color: var(--text-muted);
       font-size: 0.9rem;
     }
 
@@ -96,7 +139,7 @@
 }
 
 .modal {
-  z-index: 9999; // Asegura que los modales aparezcan por encima de la Navbar
+  z-index: 9999;
 }
 
 .btn-primary {
@@ -105,6 +148,10 @@
   border: none;
 
   &:hover {
-    background: #e65c3c; // Un poco más oscuro al pasar el ratón
+    background: #e65c3c;
   }
+}
+
+.form-control::placeholder {
+  color: var(--text-muted) !important;
 }

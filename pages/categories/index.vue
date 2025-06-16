@@ -1,39 +1,52 @@
 <template>
   <div class="dashboard-wrapper container">
     <Navbar @logout="handleLogout" />
+    <hr>
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h2>{{ t('categories') }}</h2>
       <button class="btn btn-primary" @click="openCreateModal">{{ t('new_category') }}</button>
     </div>
-    <div class="mb-3">
+    <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
       <input
         v-model="search"
         type="text"
-        class="form-control"
+        class="form-control me-2"
         :placeholder="t('search_category_placeholder')"
-        @input="onSearch"
+        @keyup.enter="onSearch"
       >
+      <button class="btn btn-primary" @click="onSearch">
+        <i class="bi bi-search" />
+      </button>
     </div>
-    <div class="row g-3">
-      <div v-for="cat in categories" :key="cat.id" class="col-md-4">
-        <div class="card h-100">
-          <div class="card-body">
-            <h5 class="card-title">{{ cat.categoryName }}</h5>
-            <p class="card-text mb-1">{{ t('value') }}: {{ cat.categoryValue }}</p>
-            <p class="card-text mb-1">{{ t('code') }}: {{ cat.code }}</p>
-            <p class="card-text mb-1">
-              <small class="text-muted">{{ t('created_at') }}:
-                {{ cat.createdAt ? new Date(cat.createdAt).toLocaleDateString() : 'N/A' }}</small>
-            </p>
-            <p class="card-text">
-              <small class="text-muted">{{ t('updated_at') }}:
-                {{ cat.updatedAt ? new Date(cat.updatedAt).toLocaleDateString() : 'N/A' }}</small>
-            </p>
-            <div class="d-flex justify-content-end gap-2">
-              <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(cat)">
+    <div class="row g-4">
+      <div
+        v-for="cat in filteredAndSortedCategories"
+        :key="cat.id"
+        class="col-12 col-sm-6 col-lg-4 d-flex"
+      >
+        <div class="card h-100 w-100">
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <h5 class="card-title">{{ cat.categoryName }}</h5>
+              <p class="card-text mb-1">{{ t('value') }}: {{ cat.categoryValue }}</p>
+              <p class="card-text mb-1">{{ t('code') }}: {{ cat.code }}</p>
+              <p class="card-text mb-1">
+                <small class="text-secondary">{{ t('created_at') }}:
+                  {{ cat.createdAt ? new Date(cat.createdAt).toLocaleDateString() : 'N/A' }}</small>
+              </p>
+              <p class="card-text">
+                <small class="text-secondary">{{ t('updated_at') }}:
+                  {{ cat.updatedAt ? new Date(cat.updatedAt).toLocaleDateString() : 'N/A' }}</small>
+              </p>
+            </div>
+            <div class="d-flex justify-content-between gap-2 mt-3">
+              <button
+                class="btn btn-outline-secondary btn-sm flex-fill"
+                @click="openEditModal(cat)"
+              >
                 <i class="bi bi-pencil" />
               </button>
-              <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(cat)">
+              <button class="btn btn-outline-danger btn-sm flex-fill" @click="openDeleteModal(cat)">
                 <i class="bi bi-trash" />
               </button>
             </div>
@@ -41,23 +54,6 @@
         </div>
       </div>
     </div>
-    <nav class="mt-4">
-      <ul class="pagination justify-content-center">
-        <li class="page-item" :class="{ disabled: page === 1 }">
-          <button class="page-link" :disabled="page === 1" @click="changePage(page - 1)">
-            {{ t('previous') }}
-          </button>
-        </li>
-        <li v-for="p in totalPages" :key="p" class="page-item" :class="{ active: p === page }">
-          <button class="page-link" @click="changePage(p)">{{ p }}</button>
-        </li>
-        <li class="page-item" :class="{ disabled: page === totalPages }">
-          <button class="page-link" :disabled="page === totalPages" @click="changePage(page + 1)">
-            {{ t('next') }}
-          </button>
-        </li>
-      </ul>
-    </nav>
 
     <!-- Create Category Modal -->
     <div
@@ -207,7 +203,7 @@
 
 <script setup lang="ts">
 import Navbar from '@/components/nav-bar.vue'
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { CategoriesPageController } from './categories-page.controller'
 import { Modal, Toast } from 'bootstrap'
 import { useI18n } from 'vue-i18n'
@@ -228,11 +224,7 @@ interface CategoryFormData {
 }
 
 const categories = ref<CategoryEntity[]>([])
-const total = ref(0)
-const page = ref(1)
-const limit = ref(6)
 const search = ref('')
-const totalPages = ref(1)
 
 const newCategory = ref<CategoryFormData>({ categoryName: '', categoryValue: '', code: '' })
 let createCategoryModal: Modal | null = null
@@ -254,27 +246,35 @@ let deleteCategoryModal: Modal | null = null
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
 
+const filteredAndSortedCategories = computed(() => {
+  if (!search.value.trim()) return categories.value
+  const term = search.value.toLowerCase()
+  return [
+    ...categories.value.filter(
+      (c) =>
+        c.categoryName.toLowerCase().includes(term) ||
+        (c.code && c.code.toLowerCase().includes(term))
+    ),
+    ...categories.value.filter(
+      (c) =>
+        !c.categoryName.toLowerCase().includes(term) &&
+        !(c.code && c.code.toLowerCase().includes(term))
+    )
+  ]
+})
+
 const fetchCategories = async (): Promise<void> => {
   try {
-    const res = await controller.getCategories(page.value, limit.value, search.value)
+    const res = await controller.getCategories(1, 1000, search.value)
     categories.value = res.data
-    total.value = res.total
-    totalPages.value = Math.ceil(total.value / limit.value)
   } catch (error) {
     console.error('Error loading categories:', error)
     showToast(t('error_loading_categories'), 'bg-danger')
   }
 }
 
-const changePage = (p: number): void => {
-  if (p < 1 || p > totalPages.value) return
-  page.value = p
-  fetchCategories()
-}
-
 const onSearch = (): void => {
-  page.value = 1
-  fetchCategories()
+  // Ya no hace falta llamar a fetchCategories ni ordenar, el filtro es reactivo
 }
 
 const openCreateModal = (): void => {
@@ -390,7 +390,6 @@ onMounted(() => {
     toastInstance = new Toast(liveToast.value)
   }
 })
-watch(limit, fetchCategories)
 </script>
 
 <style lang="scss" scoped>

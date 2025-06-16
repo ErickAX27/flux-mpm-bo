@@ -1,4 +1,5 @@
 @use '~/src/shared/domain/styles/main' as *;
+@import '~/src/shared/domain/styles/main';
 
 .login-page-wrapper {
   .custom-style-element {
@@ -14,4 +15,15 @@
       height: 100px;
     }
   }
+}
+
+.dashboard-wrapper {
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+.card {
+  background: var(--bg-card);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
 }

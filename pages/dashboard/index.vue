@@ -1,70 +1,71 @@
 <template>
   <div class="dashboard-wrapper">
-    <Navbar class="dashboard-navbar" @logout="handleLogout" />
-    <!-- Toast Bootstrap -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-      <div
-        id="liveToast"
-        class="toast"
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
-      >
-        <div class="toast-header toast-orange text-white">
-          <strong class="me-auto">{{ t('notification') }}</strong>
-          <button
-            type="button"
-            class="btn-close btn-close-white"
-            data-bs-dismiss="toast"
-            aria-label="Close"
-          />
+    <NuxtLayout>
+      <Navbar class="dashboard-navbar" @logout="handleLogout" />
+      <!-- Toast Bootstrap -->
+      <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div
+          id="liveToast"
+          class="toast"
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+        >
+          <div class="toast-header toast-orange text-white">
+            <strong class="me-auto">{{ t('notification') }}</strong>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="toast"
+              aria-label="Close"
+            />
+          </div>
+          <div class="toast-body">{{ t('user') }}: {{ toastEmail || 'Sin email' }}</div>
         </div>
-        <div class="toast-body">{{ t('user') }}: {{ toastEmail || 'Sin email' }}</div>
       </div>
-    </div>
-    <!-- Fin Toast -->
-    <div
-      class="dashboard-content d-flex flex-column align-items-center justify-content-center min-vh-100"
-    >
-      <div class="container py-5">
-        <div v-if="user" class="row justify-content-center">
-          <div class="col-12 col-md-10 col-lg-8">
-            <div class="card shadow-sm border-0">
-              <div class="card-body p-4">
-                <div
-                  class="d-flex align-items-center mb-4 flex-column flex-sm-row text-center text-sm-start"
-                >
+      <!-- Fin Toast -->
+      <div
+        class="dashboard-content d-flex flex-column align-items-center justify-content-center min-vh-100"
+      >
+        <div class="container py-5">
+          <div v-if="user" class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
+              <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
                   <div
-                    class="rounded-circle user-orange d-flex align-items-center justify-content-center mx-auto mx-sm-0"
-                    style="width: 60px; height: 60px"
+                    class="d-flex align-items-center mb-4 flex-column flex-sm-row text-center text-sm-start"
                   >
-                    <span class="text-white fw-bold fs-4">
-                      {{ user?.email ? user.email.charAt(0).toUpperCase() : '' }}
-                    </span>
+                    <div
+                      class="rounded-circle user-orange d-flex align-items-center justify-content-center mx-auto mx-sm-0"
+                      style="width: 60px; height: 60px"
+                    >
+                      <span class="text-white fw-bold fs-4">
+                        {{ user?.email ? user.email.charAt(0).toUpperCase() : '' }}
+                      </span>
+                    </div>
+                    <div class="ms-sm-3 mt-3 mt-sm-0">
+                      <h2 class="mb-1" style="color: #fc6c4c">
+                        {{ t('welcome') }}, {{ user?.email || t('user') }}
+                      </h2>
+                      <p class="text-muted mb-0">{{ user?.email }}</p>
+                    </div>
                   </div>
-                  <div class="ms-sm-3 mt-3 mt-sm-0">
-                    <h2 class="mb-1" style="color: #fc6c4c">
-                      {{ t('welcome') }}, {{ user?.email || t('user') }}
-                    </h2>
-                    <p class="text-muted mb-0">{{ user?.email }}</p>
-                  </div>
-                </div>
-                <div class="row g-4 justify-content-center">
-                  <div class="col-12 col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                      <div class="card-body">
-                        <h5 class="card-title" style="color: #fc6c4c">{{ t('asana_login') }}</h5>
+                  <div class="row g-4 justify-content-center">
+                    <div class="col-12 col-md-6 col-lg-4">
+                      <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                          <h5 class="card-title" style="color: #fc6c4c">{{ t('asana_login') }}</h5>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <!-- Aquí puedes agregar más tarjetas para mostrar información adicional -->
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </NuxtLayout>
   </div>
 </template>
 

@@ -6,7 +6,7 @@
           <div class="card-body p-4">
             <div class="text-center mb-4">
               <h2 class="fw-bold" style="color: #fc6c4c">{{ t('password_recovery') }}</h2>
-              <p class="text-muted">{{ t('insert_email') }}</p>
+              <p class="text-secondary">{{ t('insert_email') }}</p>
             </div>
             <form @submit.prevent="requestPassRecovery">
               <div class="mb-3">

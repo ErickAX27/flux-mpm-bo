@@ -85,12 +85,20 @@
   "confirm_delete_project_part1": "Estas seguro que quieres eliminar este proyecto? \"",
   "confirm_delete_project_part2": "\"? Esta accion es permanente.",
   "new_project": "Crear Nuevo Proyecto",
-  "search_project_placeholder": "Buscar por nombre de proyecto...",
+  "search_project_placeholder": "Buscar por nombre o código",
   "select_status": "Seleccionar Estado",
   "analysis": "Análisis",
   "active": "Activo",
   "pause": "Pausado",
   "finished": "Finalizado",
   "cancelled": "Cancelado",
-  "details": "Detalles"
+  "details": "Detalles",
+  "search_objective_placeholder": "Buscar por nombre o descripción",
+  "session_time": "Tiempo activo restante",
+  "full_name": "Nombre Completo",
+  "birth_date": "Fecha de Nacimiento",
+  "phone": "Teléfono",
+  "personal_email": "Correo Personal",
+  "contact_information": "Información de Contacto",
+  "remaining_hours": "Horas restantes"
 }
