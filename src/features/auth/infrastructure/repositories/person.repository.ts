@@ -24,7 +24,7 @@ export interface Person {
   /** Correo electrónico personal de la persona */
   personalEmail: string;
   /** Fecha de nacimiento de la persona */
-  birthDate: string;
+  birthdate: string;
   /** Fecha de creación del registro */
   createdAt: string;
   /** Fecha de última actualización del registro */
@@ -52,6 +52,35 @@ export class PersonRepository {
         throw new Error(`Persona con ID ${id} no encontrada`)
       }
       return response.data
+    } catch (error) {
+      throw error
+    }
+  }
+
+  /**
+   * Crea una nueva persona
+   * @param {Omit<Person, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>} data - Datos de la persona a crear
+   * @returns {Promise<Person>} Promesa que se resuelve con la persona creada
+   */
+  async createPerson(
+    data: Omit<Person, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+  ): Promise<Person> {
+    try {
+      const response = await api.post('/', data)
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  }
+
+  /**
+   * Elimina una persona por su ID
+   * @param {number} id - ID de la persona a eliminar
+   * @returns {Promise<void>} Promesa que se resuelve cuando la persona es eliminada
+   */
+  async deletePerson(id: number): Promise<void> {
+    try {
+      await api.delete(`/${id}`)
     } catch (error) {
       throw error
     }

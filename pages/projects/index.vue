@@ -1,294 +1,347 @@
 <template>
   <div>
-    <Navbar @logout="handleLogout" />
-    <div class="dashboard-wrapper container">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>{{ t('projects') }}</h2>
-        <button class="btn btn-primary" @click="openCreateModal">{{ t('new_project') }}</button>
-      </div>
-      <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
-        <input
-          v-model="search"
-          type="text"
-          class="form-control me-2"
-          :placeholder="t('search_project_placeholder')"
-          @keyup.enter="onSearch"
-        >
-        <button class="btn btn-primary" @click="onSearch">
-          <i class="bi bi-search" />
-        </button>
-      </div>
-      <div class="row g-4">
-        <div
-          v-for="proj in filteredAndSortedProjects"
-          :key="proj.id"
-          class="col-12 col-sm-6 col-lg-4 d-flex"
-        >
-          <div class="card h-100 w-100 d-flex flex-column justify-content-between p-3">
-            <div class="d-flex align-items-center mb-3" style="gap: 1rem">
-              <img
-                :src="proj.photo || '/missing.png'"
-                alt="Project Image"
-                style="
-                  width: 64px;
-                  height: 64px;
-                  object-fit: cover;
-                  border-radius: 0.7rem;
-                  background: #f0f0f0;
-                  border: 1px solid #eee;
-                "
-              >
-              <div class="flex-grow-1">
-                <h5 class="card-title mb-1">{{ proj.name }}</h5>
-                <div class="text-secondary" style="font-size: 0.95rem">
-                  {{ t('status') }}: <span class="fw-bold">{{ t(proj.status) }}</span>
+    <NuxtLayout>
+      <Navbar @logout="handleLogout" />
+      <div class="dashboard-wrapper container">
+        <!-- Tarjeta de encabezado -->
+        <div class="header-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>{{ t('projects') }}</h2>
+            <button class="btn btn-primary" @click="openCreateModal">{{ t('new_project') }}</button>
+          </div>
+          <div class="d-flex align-items-center" style="max-width: 400px">
+            <input
+              v-model="search"
+              type="text"
+              class="form-control me-2"
+              :placeholder="t('search_project_placeholder')"
+              @keyup.enter="onSearch"
+            >
+            <button class="btn btn-primary" @click="onSearch">
+              <i class="bi bi-search" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor de tarjetas de proyectos -->
+        <div class="cards-container">
+          <div class="row g-2">
+            <div
+              v-for="proj in filteredAndSortedProjects"
+              :key="proj.id"
+              class="col-12 col-sm-6 col-lg-4 d-flex"
+            >
+              <div class="card h-100 w-100 d-flex flex-column justify-content-between p-3">
+                <div class="d-flex align-items-center mb-3" style="gap: 1rem">
+                  <img
+                    :src="proj.photo || '/missing.png'"
+                    alt="Project Image"
+                    style="
+                      width: 64px;
+                      height: 64px;
+                      object-fit: cover;
+                      border-radius: 0.7rem;
+                      background: #f0f0f0;
+                      border: 1px solid #eee;
+                    "
+                  >
+                  <div class="flex-grow-1">
+                    <h5 class="card-title mb-1">{{ proj.name }}</h5>
+                    <div class="text-secondary" style="font-size: 0.95rem">
+                      {{ t('status') }}: <span class="fw-bold">{{ t(proj.status) }}</span>
+                    </div>
+                    <div class="text-secondary" style="font-size: 0.95rem">
+                      {{ t('project_manager') }}:
+                      <span class="fw-bold">{{ getPersonName(proj.personId) }}</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="text-secondary" style="font-size: 0.95rem">
-                  {{ t('project_manager') }}:
-                  <span class="fw-bold">{{ getPersonName(proj.personId) }}</span>
+                <div class="btn-group mt-2">
+                  <button class="btn btn-outline-info btn-sm" @click="viewProjectDetails(proj.id)">
+                    <i class="bi bi-eye" />
+                  </button>
+                  <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(proj)">
+                    <i class="bi bi-pencil" />
+                  </button>
+                  <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(proj)">
+                    <i class="bi bi-trash" />
+                  </button>
                 </div>
               </div>
             </div>
-            <div class="btn-group mt-2">
-              <button class="btn btn-outline-info btn-sm" @click="viewProjectDetails(proj.id)">
-                <i class="bi bi-eye" />
-              </button>
-              <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(proj)">
-                <i class="bi bi-pencil" />
-              </button>
-              <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(proj)">
-                <i class="bi bi-trash" />
-              </button>
+          </div>
+        </div>
+
+        <!-- Create Project Modal -->
+        <div
+          id="createProjectModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="createProjectModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="createProjectModalLabel" class="modal-title">{{ t('new_project') }}</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="saveNewProject">
+                  <div class="mb-3">
+                    <label for="projectName" class="form-label">{{ t('project_name') }}</label>
+                    <input
+                      id="projectName"
+                      v-model="newProject.name"
+                      type="text"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="projectDescription" class="form-label">{{
+                      t('description')
+                    }}</label>
+                    <textarea
+                      id="projectDescription"
+                      v-model="newProject.description"
+                      class="form-control"
+                      rows="3"
+                      required
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="projectPhoto" class="form-label">{{
+                      t('project_photo_url')
+                    }}</label>
+                    <input
+                      id="projectPhoto"
+                      v-model="newProject.photo"
+                      type="url"
+                      class="form-control"
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="projectStatus" class="form-label">{{ t('project_status') }}</label>
+                    <select
+                      id="projectStatus"
+                      v-model="newProject.status"
+                      class="form-select"
+                      required
+                    >
+                      <option value="">{{ t('select_status') }}</option>
+                      <option value="analysis">{{ t('analysis') }}</option>
+                      <option value="active">{{ t('active') }}</option>
+                      <option value="pause">{{ t('pause') }}</option>
+                      <option value="finished">{{ t('finished') }}</option>
+                      <option value="cancelled">{{ t('cancelled') }}</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="projectPerson" class="form-label">{{ t('project_manager') }}</label>
+                    <select
+                      id="projectPerson"
+                      v-model.number="newProject.personId"
+                      class="form-select"
+                      required
+                    >
+                      <option v-for="person in people" :key="person.id" :value="person.id">
+                        {{ person.firstName }} {{ person.lastName }} {{ person.secondLastName }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="projectCategory" class="form-label">{{ t('category') }}</label>
+                    <select
+                      id="projectCategory"
+                      v-model.number="newProject.categoryId"
+                      class="form-select"
+                      required
+                    >
+                      <option
+                        v-for="category in categories"
+                        :key="category.id"
+                        :value="category.id"
+                      >
+                        {{ category.categoryName }}
+                      </option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary" :disabled="isCreating">
+                    <span
+                      v-if="isCreating"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                    />
+                    {{ isCreating ? t('saving') : t('save') }}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Create Project Modal -->
-      <div
-        id="createProjectModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="createProjectModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 id="createProjectModalLabel" class="modal-title">{{ t('new_project') }}</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+        <!-- Edit Project Modal (similar structure to Create, but for updates) -->
+        <div
+          id="editProjectModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="editProjectModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="editProjectModalLabel" class="modal-title">{{ t('edit_project') }}</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="saveEditedProject">
+                  <div class="mb-3">
+                    <label for="editProjectName" class="form-label">{{ t('project_name') }}</label>
+                    <input
+                      id="editProjectName"
+                      v-model="editedProject.name"
+                      type="text"
+                      class="form-control"
+                      required
+                      disabled
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="editProjectDescription" class="form-label">{{
+                      t('description')
+                    }}</label>
+                    <textarea
+                      id="editProjectDescription"
+                      v-model="editedProject.description"
+                      class="form-control"
+                      rows="3"
+                      required
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="editProjectPhoto" class="form-label">{{
+                      t('project_photo_url')
+                    }}</label>
+                    <input
+                      id="editProjectPhoto"
+                      v-model="editedProject.photo"
+                      type="url"
+                      class="form-control"
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="editProjectStatus" class="form-label">{{
+                      t('project_status')
+                    }}</label>
+                    <select
+                      id="editProjectStatus"
+                      v-model="editedProject.status"
+                      class="form-select"
+                      required
+                    >
+                      <option value="">{{ t('select_status') }}</option>
+                      <option value="analysis">{{ t('analysis') }}</option>
+                      <option value="active">{{ t('active') }}</option>
+                      <option value="pause">{{ t('pause') }}</option>
+                      <option value="finished">{{ t('finished') }}</option>
+                      <option value="cancelled">{{ t('cancelled') }}</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary" :disabled="isUpdating">
+                    <span
+                      v-if="isUpdating"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                    />
+                    {{ isUpdating ? t('saving') : t('save_changes') }}
+                  </button>
+                </form>
+              </div>
             </div>
-            <div class="modal-body">
-              <form @submit.prevent="saveNewProject">
-                <div class="mb-3">
-                  <label for="projectName" class="form-label">{{ t('project_name') }}</label>
-                  <input
-                    id="projectName"
-                    v-model="newProject.name"
-                    type="text"
-                    class="form-control"
-                    required
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="projectDescription" class="form-label">{{ t('description') }}</label>
-                  <textarea
-                    id="projectDescription"
-                    v-model="newProject.description"
-                    class="form-control"
-                    rows="3"
-                    required
+          </div>
+        </div>
+
+        <!-- Delete Project Confirmation Modal -->
+        <div
+          id="deleteProjectModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="deleteProjectModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header bg-danger text-white">
+                <h5 id="deleteProjectModalLabel" class="modal-title">
+                  {{ t('confirm_deletion') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close btn-close-white"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                {{ t('confirm_delete_project_part1')
+                }}<span class="fw-bold">{{ selectedProjectToDelete?.name }}</span>{{ t('confirm_delete_project_part2') }}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  :disabled="isDeleting"
+                  @click="confirmDelete"
+                >
+                  <span
+                    v-if="isDeleting"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
                   />
-                </div>
-                <div class="mb-3">
-                  <label for="projectPhoto" class="form-label">{{ t('project_photo_url') }}</label>
-                  <input
-                    id="projectPhoto"
-                    v-model="newProject.photo"
-                    type="url"
-                    class="form-control"
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="projectStatus" class="form-label">{{ t('project_status') }}</label>
-                  <select
-                    id="projectStatus"
-                    v-model="newProject.status"
-                    class="form-select"
-                    required
-                  >
-                    <option value="">{{ t('select_status') }}</option>
-                    <option value="analysis">{{ t('analysis') }}</option>
-                    <option value="active">{{ t('active') }}</option>
-                    <option value="pause">{{ t('pause') }}</option>
-                    <option value="finished">{{ t('finished') }}</option>
-                    <option value="cancelled">{{ t('cancelled') }}</option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label for="projectPerson" class="form-label">{{ t('project_manager') }}</label>
-                  <select
-                    id="projectPerson"
-                    v-model.number="newProject.personId"
-                    class="form-select"
-                    required
-                  >
-                    <option v-for="person in people" :key="person.id" :value="person.id">
-                      {{ person.firstName }} {{ person.lastName }} {{ person.secondLastName }}
-                    </option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label for="projectCategory" class="form-label">{{ t('category') }}</label>
-                  <select
-                    id="projectCategory"
-                    v-model.number="newProject.categoryId"
-                    class="form-select"
-                    required
-                  >
-                    <option v-for="category in categories" :key="category.id" :value="category.id">
-                      {{ category.categoryName }}
-                    </option>
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-primary">{{ t('save') }}</button>
-              </form>
+                  {{ isDeleting ? t('deleting') : t('delete') }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Edit Project Modal (similar structure to Create, but for updates) -->
-      <div
-        id="editProjectModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="editProjectModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 id="editProjectModalLabel" class="modal-title">{{ t('edit_project') }}</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
-            </div>
-            <div class="modal-body">
-              <form @submit.prevent="saveEditedProject">
-                <div class="mb-3">
-                  <label for="editProjectName" class="form-label">{{ t('project_name') }}</label>
-                  <input
-                    id="editProjectName"
-                    v-model="editedProject.name"
-                    type="text"
-                    class="form-control"
-                    required
-                    disabled
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="editProjectDescription" class="form-label">{{
-                    t('description')
-                  }}</label>
-                  <textarea
-                    id="editProjectDescription"
-                    v-model="editedProject.description"
-                    class="form-control"
-                    rows="3"
-                    required
-                  />
-                </div>
-                <div class="mb-3">
-                  <label for="editProjectPhoto" class="form-label">{{
-                    t('project_photo_url')
-                  }}</label>
-                  <input
-                    id="editProjectPhoto"
-                    v-model="editedProject.photo"
-                    type="url"
-                    class="form-control"
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="editProjectStatus" class="form-label">{{
-                    t('project_status')
-                  }}</label>
-                  <select
-                    id="editProjectStatus"
-                    v-model="editedProject.status"
-                    class="form-select"
-                    required
-                  >
-                    <option value="">{{ t('select_status') }}</option>
-                    <option value="analysis">{{ t('analysis') }}</option>
-                    <option value="active">{{ t('active') }}</option>
-                    <option value="pause">{{ t('pause') }}</option>
-                    <option value="finished">{{ t('finished') }}</option>
-                    <option value="cancelled">{{ t('cancelled') }}</option>
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-primary">{{ t('save_changes') }}</button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Delete Project Confirmation Modal -->
-      <div
-        id="deleteProjectModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="deleteProjectModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-              <h5 id="deleteProjectModalLabel" class="modal-title">{{ t('confirm_deletion') }}</h5>
+        <!-- Toast Container -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+          <div
+            ref="liveToast"
+            class="toast align-items-center text-white border-0"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          >
+            <div class="d-flex">
+              <div class="toast-body" />
               <button
                 type="button"
-                class="btn-close btn-close-white"
-                data-bs-dismiss="modal"
+                class="btn-close btn-close-white me-2 m-auto"
+                data-bs-dismiss="toast"
                 aria-label="Close"
               />
             </div>
-            <div class="modal-body">
-              {{ t('confirm_delete_project_part1')
-              }}<span class="fw-bold">{{ selectedProjectToDelete?.name }}</span>{{ t('confirm_delete_project_part2') }}
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                {{ t('cancel') }}
-              </button>
-              <button type="button" class="btn btn-danger" @click="confirmDelete">
-                {{ t('delete') }}
-              </button>
-            </div>
           </div>
         </div>
       </div>
-
-      <!-- Toast Container -->
-      <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div
-          ref="liveToast"
-          class="toast align-items-center text-white border-0"
-          role="alert"
-          aria-live="assertive"
-          aria-atomic="true"
-        >
-          <div class="d-flex">
-            <div class="toast-body" />
-            <button
-              type="button"
-              class="btn-close btn-close-white me-2 m-auto"
-              data-bs-dismiss="toast"
-              aria-label="Close"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+    </NuxtLayout>
   </div>
 </template>
 
@@ -338,6 +391,11 @@ let editProjectModal: Modal | null = null
 
 const selectedProjectToDelete = ref<ProjectEntity | null>(null)
 let deleteProjectModal: Modal | null = null
+
+// Estados de carga para los botones
+const isCreating = ref(false)
+const isUpdating = ref(false)
+const isDeleting = ref(false)
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
@@ -403,6 +461,7 @@ const openCreateModal = (): void => {
 
 const saveNewProject = async (): Promise<void> => {
   try {
+    isCreating.value = true
     await controller.createProject(newProject.value)
     if (createProjectModal) {
       createProjectModal.hide()
@@ -416,6 +475,8 @@ const saveNewProject = async (): Promise<void> => {
     } else {
       showToast(t('operation_failed'), 'bg-danger')
     }
+  } finally {
+    isCreating.value = false
   }
 }
 
@@ -428,6 +489,7 @@ const openEditModal = (project: ProjectEntity): void => {
 
 const saveEditedProject = async (): Promise<void> => {
   try {
+    isUpdating.value = true
     if (editedProject.value.id) {
       const dataToUpdate = {
         description: editedProject.value.description,
@@ -450,6 +512,8 @@ const saveEditedProject = async (): Promise<void> => {
     } else {
       showToast(t('operation_failed'), 'bg-danger')
     }
+  } finally {
+    isUpdating.value = false
   }
 }
 
@@ -463,6 +527,7 @@ const openDeleteModal = (project: ProjectEntity): void => {
 const confirmDelete = async (): Promise<void> => {
   try {
     if (selectedProjectToDelete.value) {
+      isDeleting.value = true
       await controller.deleteProject(selectedProjectToDelete.value.id)
       if (deleteProjectModal) {
         deleteProjectModal.hide()
@@ -477,6 +542,8 @@ const confirmDelete = async (): Promise<void> => {
     } else {
       showToast(t('operation_failed'), 'bg-danger')
     }
+  } finally {
+    isDeleting.value = false
   }
 }
 

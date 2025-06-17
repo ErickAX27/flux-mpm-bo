@@ -17,6 +17,7 @@
   // Borders
   --border-color: #fc6c4c;
   --border-standard: 1px solid var(--border-color);
+  --border-radius: #{v.$border-radius};
 
   // Shadows
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -25,6 +26,7 @@
 
   --bg-color: #18191a;
   --bg-card: #23272f;
+  --bg-card-secondary: #171b22;
   --text-color: #f5f5fa;
   --primary: #fc6c4c;
   --secondary: #23272f;

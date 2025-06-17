@@ -133,7 +133,14 @@
                     required
                   />
                 </div>
-                <button type="submit" class="btn btn-primary">{{ t('save') }}</button>
+                <button type="submit" class="btn btn-primary" :disabled="isCreating">
+                  <span
+                    v-if="isCreating"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  {{ isCreating ? t('saving') : t('save') }}
+                </button>
               </form>
             </div>
           </div>
@@ -192,7 +199,14 @@
                     disabled
                   >
                 </div>
-                <button type="submit" class="btn btn-primary">{{ t('save_changes') }}</button>
+                <button type="submit" class="btn btn-primary" :disabled="isUpdating">
+                  <span
+                    v-if="isUpdating"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  {{ isUpdating ? t('saving') : t('save_changes') }}
+                </button>
               </form>
             </div>
           </div>
@@ -228,8 +242,18 @@
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                 {{ t('cancel') }}
               </button>
-              <button type="button" class="btn btn-danger" @click="confirmDelete">
-                {{ t('delete') }}
+              <button
+                type="button"
+                class="btn btn-danger"
+                :disabled="isDeleting"
+                @click="confirmDelete"
+              >
+                <span
+                  v-if="isDeleting"
+                  class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                />
+                {{ isDeleting ? t('deleting') : t('delete') }}
               </button>
             </div>
           </div>
@@ -324,6 +348,11 @@ let editObjectiveModal: Modal | null = null
 const selectedObjectiveToDelete = ref<ObjectiveEntity | null>(null)
 let deleteObjectiveModal: Modal | null = null
 
+// Estados de carga para los botones
+const isCreating = ref(false)
+const isUpdating = ref(false)
+const isDeleting = ref(false)
+
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
 
@@ -388,6 +417,7 @@ const openCreateModal = (): void => {
 
 const saveNewObjective = async (): Promise<void> => {
   try {
+    isCreating.value = true
     await objectivesPageController.createObjective({
       projectId: newObjective.value.projectId,
       name: newObjective.value.name,
@@ -401,6 +431,8 @@ const saveNewObjective = async (): Promise<void> => {
   } catch (error) {
     console.error('Error creating objective:', error)
     showToast(t('operation_failed'), 'bg-danger')
+  } finally {
+    isCreating.value = false
   }
 }
 
@@ -413,6 +445,7 @@ const openEditModal = (objective: ObjectiveEntity): void => {
 
 const saveEditedObjective = async (): Promise<void> => {
   try {
+    isUpdating.value = true
     if (editedObjective.value.id) {
       await objectivesPageController.updateObjective(
         editedObjective.value.id,
@@ -427,6 +460,8 @@ const saveEditedObjective = async (): Promise<void> => {
   } catch (error) {
     console.error('Error updating objective:', error)
     showToast(t('operation_failed'), 'bg-danger')
+  } finally {
+    isUpdating.value = false
   }
 }
 
@@ -440,6 +475,7 @@ const openDeleteModal = (objective: ObjectiveEntity): void => {
 const confirmDelete = async (): Promise<void> => {
   try {
     if (selectedObjectiveToDelete.value) {
+      isDeleting.value = true
       await objectivesPageController.deleteObjective(selectedObjectiveToDelete.value.id)
       if (deleteObjectiveModal) {
         deleteObjectiveModal.hide()
@@ -450,6 +486,8 @@ const confirmDelete = async (): Promise<void> => {
   } catch (error) {
     console.error('Error deleting objective:', error)
     showToast(t('operation_failed'), 'bg-danger')
+  } finally {
+    isDeleting.value = false
   }
 }
 

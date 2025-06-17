@@ -18,13 +18,15 @@
   // Borders
   --border-color: #{v.$border-light};
   --border-standard: 1px solid var(--border-color);
+  --border-radius: #{v.$border-radius};
 
   // Shadows
   --shadow: #{v.$shadow};
 
   --bg-color: #f5f5fa;
   --bg-card: #fff;
-  --text-color: #222;
+  --bg-card-secondary: #fff;
+  --text-color: #005275;
   --primary: #fc6c4c;
   --secondary: #eee;
   --border-color: #e0e0e0;

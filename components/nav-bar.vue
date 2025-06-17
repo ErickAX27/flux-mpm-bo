@@ -101,10 +101,9 @@
         <div class="dropdown ajustes-dropdown">
           <button
             id="ajustesDropdown"
-            class="btn btn-secondary dropdown-toggle"
+            class="btn btn-outline-secondary"
             type="button"
             data-bs-toggle="dropdown"
-            aria-expanded="false"
           >
             <i class="bi bi-nut" />
           </button>
@@ -157,53 +156,18 @@
           </div>
           <div v-else-if="person">
             <div class="mb-3">
-              <h6 class="fw-bold">{{ t('full_name') }}</h6>
+              <h6 class="fw">{{ t('full_name') }}</h6>
               <p class="mb-0">
                 {{ `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` }}
               </p>
             </div>
 
             <div class="mb-3">
-              <h6 class="fw-bold">{{ t('contact_information') }}</h6>
-              <p class="mb-1">{{ t('personal_email') }}: {{ person.personalEmail }}</p>
-              <p class="mb-0">{{ t('phone') }}: {{ person.phone }}</p>
-            </div>
-
-            <div class="mb-3">
-              <h6 class="fw-bold">{{ t('birth_date') }}</h6>
-              <p class="mb-0">{{ formatDate(person.birthDate) }}</p>
-            </div>
-
-            <div class="mb-3">
-              <h6 class="fw-bold">{{ t('session_time') }}</h6>
-              <div
-                class="d-flex flex-wrap"
-                style="
-                  gap: 2px;
-                  height: 20px;
-                  width: 100%;
-                  border: 1px solid #dee2e6;
-                  border-radius: 0.25rem;
-                  overflow: hidden;
-                "
-              >
-                <div
-                  v-for="n in 24"
-                  :key="n"
-                  class="flex-grow-1 h-100"
-                  :class="{
-                    'bg-success': n <= remainingHours,
-                    'bg-warning': n <= remainingHours && remainingHours <= 12,
-                    'bg-danger': n <= remainingHours && remainingHours <= 4,
-                    'bg-secondary': n > remainingHours,
-                  }"
-                  :title="`Hora ${n}: ${n <= remainingHours ? 'Activa' : 'Pasada'}`"
-                  style="flex-basis: calc(100% / 24 - 2px)"
-                />
-              </div>
-              <small class="fw-bold d-block mt-2">
-                {{ t('remaining_hours') }}: {{ remainingHours }}
-              </small>
+              <h6 class="fw">{{ t('contact_information') }}</h6>
+              <p class="mb-1">
+                {{ t('personal_email') }}: {{ person.personalEmail || 'No disponible' }}
+              </p>
+              <p class="mb-0">{{ t('phone') }}: {{ person.phone || 'No disponible' }}</p>
             </div>
           </div>
           <div v-else class="alert alert-danger">No se pudo cargar la información del perfil</div>
@@ -225,8 +189,6 @@ import {
   type Person
 } from '@/src/features/auth/infrastructure/repositories/person.repository'
 import { useRoute } from 'vue-router'
-import { format } from 'date-fns'
-import { es } from 'date-fns/locale'
 import { LogoutController } from '@/src/features/auth/infrastructure/controllers/logout.controller'
 import { navigateTo } from '#app'
 
@@ -239,12 +201,10 @@ const email = ref('')
 const route = useRoute()
 const showProfileModal = ref(false)
 const personId = ref<number>(0)
-const loginTime = ref(new Date())
 const isMenuOpen = ref(false)
 
 const person = ref<Person | null>(null)
 const loadingPerson = ref(true)
-const remainingHours = ref(24)
 
 const fetchPerson = async (): Promise<void> => {
   try {
@@ -263,20 +223,12 @@ const fetchPerson = async (): Promise<void> => {
 }
 
 // Watch for modal open state to fetch person data
-watch(
-  showProfileModal,
-  (newValue: boolean) => {
-    if (newValue && personId.value) {
-      loadingPerson.value = true
-      fetchPerson()
-    }
-  },
-  { immediate: true }
-)
-
-const formatDate = (dateString: string): string => {
-  return format(new Date(dateString), 'PPP', { locale: es })
-}
+watch(showProfileModal, (newValue: boolean) => {
+  if (newValue && personId.value) {
+    loadingPerson.value = true
+    fetchPerson()
+  }
+})
 
 const currentTheme = ref<string>('')
 
@@ -289,28 +241,10 @@ onMounted(async () => {
       const user = currentUser.props.user
       email.value = user.email
       personId.value = Number(user.personId) || 0
-
-      const savedLoginTime = localStorage.getItem('loginTime')
-      loginTime.value = savedLoginTime ? new Date(savedLoginTime) : new Date()
-      if (!savedLoginTime) {
-        localStorage.setItem('loginTime', loginTime.value.toISOString())
-      }
     }
   } catch (error) {
     console.error('Error al obtener datos del usuario:', error)
   }
-
-  const updateRemainingHours = (): void => {
-    const now = new Date()
-    const elapsedMilliseconds = now.getTime() - loginTime.value.getTime()
-    const elapsedHours = Math.floor(elapsedMilliseconds / 3600000)
-    remainingHours.value = Math.max(0, 24 - elapsedHours)
-  }
-
-  updateRemainingHours()
-  const interval = setInterval(updateRemainingHours, 60 * 1000)
-
-  onUnmounted(() => clearInterval(interval))
 })
 
 const userInitial = computed((): string =>
@@ -327,6 +261,8 @@ const truncatedEmail = computed((): string => {
 
 const openProfileModal = (): void => {
   showProfileModal.value = true
+  loadingPerson.value = true
+  person.value = null
 }
 
 const closeProfileModal = (): void => {
@@ -388,6 +324,10 @@ const toggleThemeHandler = (): void => {
 
 @import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
 
+.btn {
+  border-radius: var(--border-radius);
+}
+
 .navbar {
   display: flex;
   gap: 1rem;
@@ -404,9 +344,11 @@ const toggleThemeHandler = (): void => {
   height: 10vh;
   box-sizing: border-box;
 }
+
 .ajustes-dropdown {
   margin-left: 1rem;
 }
+
 .user-dropdown {
   margin-right: 1rem;
 }
@@ -448,7 +390,7 @@ const toggleThemeHandler = (): void => {
   background: #fc6c4c;
   color: #fff;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--border-radius);
   padding: 0.6rem 1.5rem;
   font-size: 1.1rem;
   font-weight: 600;
@@ -475,7 +417,7 @@ const toggleThemeHandler = (): void => {
   color: #ff5500;
   font-weight: 500;
   font-size: 1.1rem;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   padding: 0.5rem 1rem;
   transition:
     background 0.2s,
@@ -521,6 +463,7 @@ const toggleThemeHandler = (): void => {
 /* Modal styles */
 .modal {
   background-color: rgba(0, 0, 0, 0.5);
+  border-radius: var(--border-radius);
 }
 
 .modal-backdrop {

@@ -1,271 +1,422 @@
 <template>
   <div>
-    <Navbar @logout="handleLogout" />
-    <hr>
-    <div class="dashboard-wrapper container">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>{{ t('developers') }}</h2>
-        <button class="btn btn-primary" @click="openCreateModal">{{ t('new_developer') }}</button>
-      </div>
-      <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
-        <input
-          v-model="search"
-          type="text"
-          class="form-control me-2"
-          :placeholder="t('search_developer_placeholder')"
-          @keyup.enter="onSearch"
-        >
-        <button class="btn btn-primary" @click="onSearch">
-          <i class="bi bi-search" />
-        </button>
-      </div>
-      <div class="row g-4">
+    <NuxtLayout>
+      <Navbar @logout="handleLogout" />
+      <hr>
+      <hr>
+      <hr>
+      <div class="dashboard-wrapper container">
+        <!-- Tarjeta de encabezado -->
+        <div class="header-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>{{ t('developers') }}</h2>
+            <button class="btn btn-primary" @click="openCreateModal">
+              {{ t('new_developer') }}
+            </button>
+          </div>
+          <div class="d-flex align-items-center" style="max-width: 400px">
+            <input
+              v-model="search"
+              type="text"
+              class="form-control me-2"
+              :placeholder="t('search_developer_placeholder')"
+              @keyup.enter="onSearch"
+            >
+            <button class="btn btn-primary" @click="onSearch">
+              <i class="bi bi-search" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor de tarjetas de desarrolladores -->
+        <div class="cards-container">
+          <div class="row g-2">
+            <div
+              v-for="dev in filteredAndSortedDevelopers"
+              :key="dev.id"
+              class="col-12 col-sm-6 col-lg-4 d-flex"
+            >
+              <div class="card h-100 w-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                  <div>
+                    <h5 class="card-title">{{ getPersonName(dev.personId) }}</h5>
+                    <p class="card-text mb-1">{{ t('asana_id') }}: {{ dev.asanaId }}</p>
+                    <p class="card-text mb-1">{{ t('gitlab_id') }}: {{ dev.gitlabId }}</p>
+                    <p class="card-text mb-1">
+                      {{ t('development_category') }}:
+                      {{ getDevelopmentCategoryName(dev.developmentCategoryId) }}
+                    </p>
+                    <p class="card-text mb-1">
+                      <small class="text-secondary">{{ t('created_at') }}:
+                        {{
+                          dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A'
+                        }}</small>
+                    </p>
+                    <p class="card-text">
+                      <small class="text-secondary">{{ t('updated_at') }}:
+                        {{
+                          dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A'
+                        }}</small>
+                    </p>
+                  </div>
+                  <div class="d-flex justify-content-between gap-2 mt-3">
+                    <button
+                      class="btn btn-outline-secondary btn-sm flex-fill"
+                      @click="openEditModal(dev)"
+                    >
+                      <i class="bi bi-pencil" />
+                    </button>
+                    <button
+                      class="btn btn-outline-danger btn-sm flex-fill"
+                      @click="openDeleteModal(dev)"
+                    >
+                      <i class="bi bi-trash" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create Developer Modal -->
         <div
-          v-for="dev in filteredAndSortedDevelopers"
-          :key="dev.id"
-          class="col-12 col-sm-6 col-lg-4 d-flex"
+          id="create-developer-modal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="createDeveloperModalLabel"
+          aria-hidden="true"
         >
-          <div class="card h-100 w-100">
-            <div class="card-body d-flex flex-column justify-content-between">
-              <div>
-                <h5 class="card-title">{{ getPersonName(dev.personId) }}</h5>
-                <p class="card-text mb-1">{{ t('asana_id') }}: {{ dev.asanaId }}</p>
-                <p class="card-text mb-1">{{ t('gitlab_id') }}: {{ dev.gitlabId }}</p>
-                <p class="card-text mb-1">
-                  {{ t('development_category') }}:
-                  {{ getDevelopmentCategoryName(dev.developmentCategoryId) }}
-                </p>
-                <p class="card-text mb-1">
-                  <small class="text-secondary">{{ t('created_at') }}:
-                    {{
-                      dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A'
-                    }}</small>
-                </p>
-                <p class="card-text">
-                  <small class="text-secondary">{{ t('updated_at') }}:
-                    {{
-                      dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A'
-                    }}</small>
-                </p>
-              </div>
-              <div class="d-flex justify-content-between gap-2 mt-3">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="createDeveloperModalLabel" class="modal-title">
+                  {{ t('create_new_developer') }}
+                </h5>
                 <button
-                  class="btn btn-outline-secondary btn-sm flex-fill"
-                  @click="openEditModal(dev)"
-                >
-                  <i class="bi bi-pencil" />
+                  type="button"
+                  class="btn-close"
+                  aria-label="Close"
+                  @click="handleCloseCreateDeveloperModal"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="saveNewDeveloper">
+                  <div class="mb-3">
+                    <label class="form-label">{{ t('person') }}</label>
+                    <div v-if="!createdPerson">
+                      <div class="dropdown">
+                        <button
+                          type="button"
+                          class="btn btn-primary dropdown-toggle w-100"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          data-bs-auto-close="outside"
+                        >
+                          {{ t('create_person') }}
+                        </button>
+                        <form
+                          class="dropdown-menu p-4 w-100"
+                          style="min-width: 350px"
+                          @submit.prevent="handleCreatePerson"
+                        >
+                          <div class="mb-3">
+                            <label class="form-label">{{ t('first_name') }}</label>
+                            <input
+                              v-model="personForm.firstName"
+                              type="text"
+                              class="form-control"
+                              required
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">{{ t('last_name') }}</label>
+                            <input
+                              v-model="personForm.lastName"
+                              type="text"
+                              class="form-control"
+                              required
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">{{ t('second_last_name') }}</label>
+                            <input
+                              v-model="personForm.secondLastName"
+                              type="text"
+                              class="form-control"
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">CURP</label>
+                            <input
+                              v-model="personForm.curp"
+                              type="text"
+                              class="form-control"
+                              maxlength="18"
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">RFC</label>
+                            <input
+                              v-model="personForm.rfc"
+                              type="text"
+                              class="form-control"
+                              maxlength="13"
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">{{ t('phone') }}</label>
+                            <input
+                              v-model="personForm.phone"
+                              type="text"
+                              class="form-control"
+                              maxlength="10"
+                              required
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">{{ t('personal_email') }}</label>
+                            <input
+                              v-model="personForm.personalEmail"
+                              type="email"
+                              class="form-control"
+                              required
+                            >
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">{{ t('birth_date') }}</label>
+                            <input
+                              v-model="personForm.birthdate"
+                              type="date"
+                              class="form-control"
+                              required
+                            >
+                          </div>
+                          <button
+                            type="submit"
+                            class="btn btn-success w-100"
+                            :disabled="isCreatingPerson"
+                          >
+                            <span
+                              v-if="isCreatingPerson"
+                              class="spinner-border spinner-border-sm me-2"
+                              role="status"
+                            />
+                            {{ isCreatingPerson ? t('saving') : t('create_person') }}
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                    <div v-else class="alert alert-success d-flex align-items-center gap-2">
+                      <i class="bi bi-person-check-fill" />
+                      <span>{{ createdPerson.firstName }} {{ createdPerson.lastName }}
+                        {{ createdPerson.secondLastName }}</span>
+                    </div>
+                  </div>
+                  <div v-if="createdPerson">
+                    <div class="mb-3">
+                      <label for="asanaId" class="form-label">{{ t('asana_id') }}</label>
+                      <input
+                        id="asanaId"
+                        v-model="newDeveloper.asanaId"
+                        type="email"
+                        class="form-control"
+                        required
+                      >
+                    </div>
+                    <div class="mb-3">
+                      <label for="gitlabId" class="form-label">{{ t('gitlab_id') }}</label>
+                      <input
+                        id="gitlabId"
+                        v-model="newDeveloper.gitlabId"
+                        type="email"
+                        class="form-control"
+                        required
+                      >
+                    </div>
+                    <div class="mb-3">
+                      <label for="developmentCategoryId" class="form-label">{{
+                        t('development_category')
+                      }}</label>
+                      <select
+                        id="developmentCategoryId"
+                        v-model.number="newDeveloper.developmentCategoryId"
+                        class="form-select"
+                        required
+                      >
+                        <option
+                          v-for="category in developmentCategories"
+                          :key="category.id"
+                          :value="category.id"
+                        >
+                          {{ category.name }}
+                        </option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" :disabled="isCreating">
+                      <span
+                        v-if="isCreating"
+                        class="spinner-border spinner-border-sm me-2"
+                        role="status"
+                      />
+                      {{ isCreating ? t('saving') : t('save') }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Developer Modal -->
+        <div
+          id="editDeveloperModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="editDeveloperModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="editDeveloperModalLabel" class="modal-title">{{ t('edit_developer') }}</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="saveEditedDeveloper">
+                  <div class="mb-3">
+                    <label for="editAsanaId" class="form-label">{{ t('asana_id') }}</label>
+                    <input
+                      id="editAsanaId"
+                      v-model="editedDeveloper.asanaId"
+                      type="email"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="editGitlabId" class="form-label">{{ t('gitlab_id') }}</label>
+                    <input
+                      id="editGitlabId"
+                      v-model="editedDeveloper.gitlabId"
+                      type="email"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="editdevelopmentCategoryId" class="form-label">{{
+                      t('development_category')
+                    }}</label>
+                    <select
+                      id="editdevelopmentCategoryId"
+                      v-model.number="editedDeveloper.developmentCategoryId"
+                      class="form-select"
+                      required
+                    >
+                      <option
+                        v-for="category in developmentCategories"
+                        :key="category.id"
+                        :value="category.id"
+                      >
+                        {{ category.name }}
+                      </option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary" :disabled="isUpdating">
+                    <span
+                      v-if="isUpdating"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                    >
+                      <span class="visually-hidden">Loading...</span>
+                    </span>
+                    {{ isUpdating ? t('saving') : t('save_changes') }}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delete Developer Confirmation Modal -->
+        <div
+          id="deleteDeveloperModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="deleteDeveloperModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header bg-danger text-white">
+                <h5 id="deleteDeveloperModalLabel" class="modal-title">
+                  {{ t('confirm_deletion') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close btn-close-white"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                {{ t('confirm_delete_developer_part1')
+                }}<span class="fw-bold">{{
+                  getPersonName(selectedDeveloperToDelete?.personId || 0)
+                }}</span>{{ t('confirm_delete_developer_part2') }}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
                 </button>
                 <button
-                  class="btn btn-outline-danger btn-sm flex-fill"
-                  @click="openDeleteModal(dev)"
+                  type="button"
+                  class="btn btn-danger"
+                  :disabled="isDeleting"
+                  @click="confirmDelete"
                 >
-                  <i class="bi bi-trash" />
+                  <span
+                    v-if="isDeleting"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  >
+                    <span class="visually-hidden">Loading...</span>
+                  </span>
+                  {{ isDeleting ? t('deleting') : t('delete') }}
                 </button>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Create Developer Modal -->
-      <div
-        id="createDeveloperModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="createDeveloperModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 id="createDeveloperModalLabel" class="modal-title">
-                {{ t('create_new_developer') }}
-              </h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
-            </div>
-            <div class="modal-body">
-              <form @submit.prevent="saveNewDeveloper">
-                <div class="mb-3">
-                  <label for="personId" class="form-label">{{ t('person') }}</label>
-                  <select
-                    id="personId"
-                    v-model.number="newDeveloper.personId"
-                    class="form-select"
-                    required
-                  >
-                    <option v-for="person in people" :key="person.id" :value="person.id">
-                      {{ person.firstName }} {{ person.lastName }} {{ person.secondLastName }}
-                    </option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label for="asanaId" class="form-label">{{ t('asana_id') }}</label>
-                  <input
-                    id="asanaId"
-                    v-model="newDeveloper.asanaId"
-                    type="email"
-                    class="form-control"
-                    required
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="gitlabId" class="form-label">{{ t('gitlab_id') }}</label>
-                  <input
-                    id="gitlabId"
-                    v-model="newDeveloper.gitlabId"
-                    type="email"
-                    class="form-control"
-                    required
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="developmentCategoryId" class="form-label">{{
-                    t('development_category')
-                  }}</label>
-                  <select
-                    id="developmentCategoryId"
-                    v-model.number="newDeveloper.developmentCategoryId"
-                    class="form-select"
-                    required
-                  >
-                    <option
-                      v-for="category in developmentCategories"
-                      :key="category.id"
-                      :value="category.id"
-                    >
-                      {{ category.name }}
-                    </option>
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-primary">{{ t('save') }}</button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Edit Developer Modal -->
-      <div
-        id="editDeveloperModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="editDeveloperModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 id="editDeveloperModalLabel" class="modal-title">{{ t('edit_developer') }}</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
-            </div>
-            <div class="modal-body">
-              <form @submit.prevent="saveEditedDeveloper">
-                <div class="mb-3">
-                  <label for="editAsanaId" class="form-label">{{ t('asana_id') }}</label>
-                  <input
-                    id="editAsanaId"
-                    v-model="editedDeveloper.asanaId"
-                    type="email"
-                    class="form-control"
-                    required
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="editGitlabId" class="form-label">{{ t('gitlab_id') }}</label>
-                  <input
-                    id="editGitlabId"
-                    v-model="editedDeveloper.gitlabId"
-                    type="email"
-                    class="form-control"
-                    required
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="editdevelopmentCategoryId" class="form-label">{{
-                    t('development_category')
-                  }}</label>
-                  <select
-                    id="editdevelopmentCategoryId"
-                    v-model.number="editedDeveloper.developmentCategoryId"
-                    class="form-select"
-                    required
-                  >
-                    <option
-                      v-for="category in developmentCategories"
-                      :key="category.id"
-                      :value="category.id"
-                    >
-                      {{ category.name }}
-                    </option>
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-primary">{{ t('save_changes') }}</button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Delete Developer Confirmation Modal -->
-      <div
-        id="deleteDeveloperModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="deleteDeveloperModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-              <h5 id="deleteDeveloperModalLabel" class="modal-title">
-                {{ t('confirm_deletion') }}
-              </h5>
+        <!-- Toast Container -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+          <div
+            ref="liveToast"
+            class="toast align-items-center text-white border-0"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          >
+            <div class="d-flex">
+              <div class="toast-body" />
               <button
                 type="button"
-                class="btn-close btn-close-white"
-                data-bs-dismiss="modal"
+                class="btn-close btn-close-white me-2 m-auto"
+                data-bs-dismiss="toast"
                 aria-label="Close"
               />
             </div>
-            <div class="modal-body">
-              {{ t('confirm_delete_developer_part1')
-              }}<span class="fw-bold">{{
-                getPersonName(selectedDeveloperToDelete?.personId || 0)
-              }}</span>{{ t('confirm_delete_developer_part2') }}
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                {{ t('cancel') }}
-              </button>
-              <button type="button" class="btn btn-danger" @click="confirmDelete">
-                {{ t('delete') }}
-              </button>
-            </div>
           </div>
         </div>
       </div>
-
-      <!-- Toast Container -->
-      <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div
-          ref="liveToast"
-          class="toast align-items-center text-white border-0"
-          role="alert"
-          aria-live="assertive"
-          aria-atomic="true"
-        >
-          <div class="d-flex">
-            <div class="toast-body" />
-            <button
-              type="button"
-              class="btn-close btn-close-white me-2 m-auto"
-              data-bs-dismiss="toast"
-              aria-label="Close"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+    </NuxtLayout>
   </div>
 </template>
 
@@ -280,6 +431,7 @@ import { useRouter } from 'vue-router'
 import type { DeveloperEntity } from '@/src/features/developers/domain/entities/developer.entity'
 import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
 import type { DevelopmentCategoryEntity } from '@/src/features/developers/domain/entities/development-category.entity'
+import { PersonRepository } from '@/src/features/auth/infrastructure/repositories/person.repository'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -311,6 +463,62 @@ const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
 
 const selectedDeveloperToDelete = ref<DeveloperEntity | null>(null)
+
+// Estados de carga para los botones
+const isCreating = ref(false)
+const isUpdating = ref(false)
+const isDeleting = ref(false)
+
+const personRepository = new PersonRepository()
+
+// Estado para el formulario de persona
+const personForm = ref({
+  firstName: '',
+  lastName: '',
+  secondLastName: '',
+  curp: '',
+  rfc: '',
+  phone: '',
+  personalEmail: '',
+  birthdate: ''
+})
+const isCreatingPerson = ref(false)
+const createdPerson = ref<Person | null>(null)
+
+const handleCreatePerson = async (): Promise<void> => {
+  try {
+    isCreatingPerson.value = true
+    // Validación básica frontend (puedes mejorarla si quieres)
+    if (
+      !personForm.value.firstName ||
+      !personForm.value.lastName ||
+      !personForm.value.phone ||
+      !personForm.value.personalEmail ||
+      !personForm.value.birthdate
+    ) {
+      showToast(t('person_form_required'), 'bg-danger')
+      return
+    }
+    // Llamar al repositorio para crear persona
+    const person = await personRepository.createPerson({
+      firstName: personForm.value.firstName,
+      lastName: personForm.value.lastName,
+      secondLastName: personForm.value.secondLastName || null,
+      curp: personForm.value.curp || null,
+      rfc: personForm.value.rfc || null,
+      phone: personForm.value.phone,
+      personalEmail: personForm.value.personalEmail,
+      birthdate: personForm.value.birthdate
+    })
+    createdPerson.value = person
+    newDeveloper.value.personId = person.id
+    showToast(t('person_created_success'), 'bg-success')
+  } catch {
+    showToast(t('operation_failed'), 'bg-danger')
+  } finally {
+    isCreatingPerson.value = false
+  }
+}
 
 const fetchDevelopers = async (): Promise<void> => {
   try {
@@ -368,14 +576,40 @@ const filteredAndSortedDevelopers = computed(() => {
 })
 
 const openCreateModal = (): void => {
+  // Limpiar el formulario de persona y el estado
+  personForm.value = {
+    firstName: '',
+    lastName: '',
+    secondLastName: '',
+    curp: '',
+    rfc: '',
+    phone: '',
+    personalEmail: '',
+    birthdate: ''
+  }
+  createdPerson.value = null
   newDeveloper.value = { personId: 0, asanaId: '', gitlabId: '', developmentCategoryId: null }
   if (createDeveloperModal) {
     createDeveloperModal.show()
   }
 }
 
+const handleCloseCreateDeveloperModal = async (): Promise<void> => {
+  if (createdPerson.value) {
+    try {
+      await personRepository.deletePerson(createdPerson.value.id)
+      showToast(t('person_deleted_success'), 'bg-success')
+    } catch {
+      showToast(t('person_delete_failed'), 'bg-danger')
+    }
+    createdPerson.value = null
+  }
+  if (createDeveloperModal) createDeveloperModal.hide()
+}
+
 const saveNewDeveloper = async (): Promise<void> => {
   try {
+    isCreating.value = true
     const dataToCreate = {
       personId: newDeveloper.value.personId,
       asanaId: newDeveloper.value.asanaId,
@@ -386,11 +620,15 @@ const saveNewDeveloper = async (): Promise<void> => {
     if (createDeveloperModal) {
       createDeveloperModal.hide()
     }
+    createdPerson.value = null
     showToast(t('operation_successful'), 'bg-success')
     fetchDevelopers()
+    await fetchPeople()
   } catch (error) {
     console.error('Error creating developer:', error)
     showToast(t('operation_failed'), 'bg-danger')
+  } finally {
+    isCreating.value = false
   }
 }
 
@@ -404,6 +642,7 @@ const openEditModal = (dev: DeveloperEntity): void => {
 const saveEditedDeveloper = async (): Promise<void> => {
   try {
     if (editedDeveloper.value.id) {
+      isUpdating.value = true
       const dataToSendToBackend = {
         asanaId: editedDeveloper.value.asanaId,
         gitlabId: editedDeveloper.value.gitlabId,
@@ -422,6 +661,8 @@ const saveEditedDeveloper = async (): Promise<void> => {
   } catch (error) {
     console.error('Error updating developer:', error)
     showToast(t('operation_failed'), 'bg-danger')
+  } finally {
+    isUpdating.value = false
   }
 }
 
@@ -435,6 +676,7 @@ const openDeleteModal = (dev: DeveloperEntity): void => {
 const confirmDelete = async (): Promise<void> => {
   try {
     if (selectedDeveloperToDelete.value) {
+      isDeleting.value = true
       await controller.deleteDeveloper(selectedDeveloperToDelete.value.id)
       if (deleteDeveloperModal) {
         deleteDeveloperModal.hide()
@@ -445,6 +687,8 @@ const confirmDelete = async (): Promise<void> => {
   } catch (error) {
     console.error('Error deleting developer:', error)
     showToast(t('operation_failed'), 'bg-danger')
+  } finally {
+    isDeleting.value = false
   }
 }
 
@@ -478,9 +722,9 @@ onMounted(() => {
   fetchDevelopmentCategories()
 
   // Inicializar modales
-  const createModalElement = document.getElementById('createDeveloperModal')
+  const createModalElement = document.getElementById('create-developer-modal')
   if (createModalElement) {
-    createDeveloperModal = new Modal(createModalElement)
+    createDeveloperModal = new Modal(createModalElement, { backdrop: 'static', keyboard: false })
   }
 
   const editModalElement = document.getElementById('editDeveloperModal')

@@ -25,7 +25,7 @@
 .card {
   background: var(--bg-card);
   color: #2c3e50;
-  border-radius: 1.2rem;
+  border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
   border: none;
   transition:
@@ -43,4 +43,8 @@
 
 .card-title {
   color: var(--text-color) !important;
+}
+
+.btn {
+  border-radius: var(--border-radius);
 }

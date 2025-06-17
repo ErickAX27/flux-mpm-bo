@@ -1,11 +1,5 @@
 <template>
   <div class="layout-wrapper">
-    <div class="header">
-      <language-switcher />
-
-      <button @click="toggleThemeHandler">Cambiar tema</button>
-    </div>
-
     <div class="page-wrapper">
       <slot />
     </div>

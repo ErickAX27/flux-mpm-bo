@@ -22,6 +22,7 @@
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
   border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
 }
 
 .form-label {
@@ -34,17 +35,35 @@
 
 /* Selectores específicos */
 .dashboard-wrapper {
-  padding: 3rem;
+  padding: 1rem;
   min-height: 100dvh;
   background: var(--bg-color);
   margin-top: 0;
   color: var(--text-color);
 
+  /* Tarjeta de encabezado */
+  .header-card {
+    background: var(--bg-card-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Contenedor de tarjetas */
+  .cards-container {
+    background: var(--bg-card-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
   .card {
     background: var(--bg-card);
     color: var(--text-color);
     border: 1px solid var(--border-color);
-    border-radius: 1.2rem;
+    border-radius: var(--border-radius);
     box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
     transition: transform 0.2s;
     padding: 1.5rem 1rem;
@@ -76,14 +95,25 @@
     }
   }
 
+  /* Ajuste del espaciado de las tarjetas */
+  .row {
+    margin: 0 -0.5rem;
+
+    .col-12,
+    .col-sm-6,
+    .col-lg-4 {
+      padding: 0 0.5rem;
+    }
+  }
+
   .pagination {
-    margin-top: 2rem;
+    margin-top: 1rem;
 
     .page-link {
       color: #2c3e50;
       border: none;
       margin: 0 0.2rem;
-      border-radius: 4px;
+      border-radius: var(--border-radius);
 
       &:hover {
         background-color: #e9ecef;
@@ -98,14 +128,14 @@
 
   .modal-content {
     border: none;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
     z-index: 9999;
 
     .modal-header {
-      background-color: #f8f9fa;
+      background-color: var(--bg-card);
       border-bottom: 1px solid #e9ecef;
-      border-radius: 8px 8px 0 0;
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
     }
 
     .modal-body {
@@ -119,7 +149,7 @@
 
     .form-control {
       border: 1px solid #ced4da;
-      border-radius: 4px;
+      border-radius: var(--border-radius);
       padding: 0.5rem;
 
       &:focus {
@@ -132,7 +162,7 @@
   .toast {
     background-color: #2c3e50;
     color: white;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
     z-index: 10000;
   }
@@ -154,4 +184,14 @@
 
 .form-control::placeholder {
   color: var(--text-muted) !important;
+}
+
+.btn {
+  border-radius: var(--border-radius);
+}
+
+#create-developer-modal .dropdown-menu {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+  border: 1px solid var(--border-color);
 }

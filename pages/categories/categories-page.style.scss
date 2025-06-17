@@ -1,7 +1,7 @@
 @import '~/src/shared/domain/styles/main';
 
 .dashboard-wrapper {
-  padding: 3rem;
+  padding: 1rem;
   min-height: 100dvh;
   background: var(--bg-color);
   color: var(--text-color);
@@ -22,10 +22,28 @@
   background: var(--bg-color-secondary);
 }
 
+/* Tarjeta de encabezado */
+.header-card {
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Contenedor de tarjetas */
+.cards-container {
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
 .card {
   background: var(--bg-card);
   color: var(--text-color);
-  border-radius: 1.2rem;
+  border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
   border: 1px solid var(--border-color);
   transition: transform 0.2s;
@@ -58,6 +76,7 @@
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
   border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
 }
 
 .modal-header {
@@ -74,6 +93,7 @@
 .form-control {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
+  border-radius: var(--border-radius);
 }
 
 .form-control::placeholder {
@@ -82,4 +102,8 @@
 
 .form-label {
   color: var(--text-color) !important;
+}
+
+.btn {
+  border-radius: var(--border-radius);
 }
