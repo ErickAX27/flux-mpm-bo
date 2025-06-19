@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { initTheme } from '~/src/shared/domain/styles/theme-switcher'
 
 interface User {
+  id: number;
   email: string;
 }
 

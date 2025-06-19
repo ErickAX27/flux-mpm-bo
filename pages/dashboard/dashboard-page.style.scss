@@ -23,14 +23,17 @@
 }
 
 .card {
+  text-align: center;
   background: var(--bg-card);
   color: #2c3e50;
   border-radius: var(--border-radius);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  box-shadow: 0 2px 8px #0000001a;
   border: none;
-  transition:
-    background 0.3s,
-    color 0.3s;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.01);
+  }
 }
 
 .user-orange {
@@ -47,4 +50,9 @@
 
 .btn {
   border-radius: var(--border-radius);
+}
+
+.btn-primary {
+  background-color: #fc6c4c !important;
+  border-color: #fc6c4c;
 }

@@ -55,6 +55,18 @@
                       <div class="card h-100 border-0 shadow-sm">
                         <div class="card-body">
                           <h5 class="card-title" style="color: #fc6c4c">{{ t('asana_login') }}</h5>
+                          <button
+                            class="btn btn-primary mt-3 w-100"
+                            :disabled="isLinking"
+                            @click="vincularAsana"
+                          >
+                            <span
+                              v-if="isLinking"
+                              class="spinner-border spinner-border-sm me-2"
+                              role="status"
+                            />
+                            {{ isLinking ? 'Vinculando...' : 'Vincular con Asana' }}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -72,8 +84,23 @@
 <script setup lang="ts">
 import Navbar from '@/components/nav-bar.vue'
 import { useDashboardController } from './dashboard-page.controller'
+import { ref } from 'vue'
 
 const { t, user, toastEmail, handleLogout } = useDashboardController()
+
+const isLinking = ref(false)
+
+const vincularAsana = async (): Promise<void> => {
+  const currentUser = user.value
+  if (currentUser && currentUser.id) {
+    isLinking.value = true
+    setTimeout(() => {
+      window.location.href = `https://83ac-189-244-59-221.ngrok-free.app/api/v1/asana/auth/${currentUser.id}`
+    }, 300)
+  } else {
+    alert('No se encontró el ID del usuario.')
+  }
+}
 </script>
 
 <style lang="scss" scoped>
