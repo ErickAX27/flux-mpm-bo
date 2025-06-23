@@ -91,11 +91,13 @@ const { t, user, toastEmail, handleLogout } = useDashboardController()
 const isLinking = ref(false)
 
 const vincularAsana = async (): Promise<void> => {
+  const config = useRuntimeConfig()
+  const baseURL = config.public.NUXT_BASE_API_URL
   const currentUser = user.value
   if (currentUser && currentUser.id) {
     isLinking.value = true
     setTimeout(() => {
-      window.location.href = `https://83ac-189-244-59-221.ngrok-free.app/api/v1/asana/auth/${currentUser.id}`
+      window.location.href = `${baseURL}/asana/auth/${currentUser.id}`
     }, 300)
   } else {
     alert('No se encontró el ID del usuario.')
