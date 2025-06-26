@@ -10,6 +10,7 @@ interface DeveloperResponse {
   asanaId: string;
   gitlabId: string;
   developmentCategoryId: number | null;
+  asanaAccountGid: string | null;
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -52,6 +53,7 @@ export class ReadDeveloperRepository implements ReadDeveloperPort {
           dev.asanaId,
           dev.gitlabId,
           dev.developmentCategoryId,
+          dev.asanaAccountGid,
           dev.deletedAt,
           dev.createdAt,
           dev.updatedAt

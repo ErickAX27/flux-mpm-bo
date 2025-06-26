@@ -54,3 +54,27 @@ export interface DeleteDeveloperPort {
    */
   deleteDeveloper(id: number): Promise<void>;
 }
+
+/**
+ * Puerto para verificar email en Asana
+ */
+export interface VerifyAsanaEmailPort {
+  /**
+   * Verifica si un email existe en Asana
+   * @param {number} developerId ID del desarrollador
+   * @returns {Promise<{ exists: boolean; message: string }>} Resultado de la verificación
+   */
+  verifyEmail(developerId: number): Promise<{ exists: boolean; message: string }>;
+}
+
+/**
+ * Puerto para obtener cuenta de Asana
+ */
+export interface GetAsanaAccountPort {
+  /**
+   * Obtiene la cuenta de Asana para un desarrollador
+   * @param {number} developerId ID del desarrollador
+   * @returns {Promise<DeveloperEntity>} Desarrollador actualizado con asanaAccountGid
+   */
+  getAsanaAccount(developerId: number): Promise<DeveloperEntity>;
+}

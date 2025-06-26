@@ -121,5 +121,22 @@
   "second_last_name": "Second Last Name",
   "curp": "CURP",
   "rfc": "RFC",
-  "birthdate": "Birthdate"
+  "birthdate": "Birthdate",
+  "asana_account": "Asana Account",
+  "asana_account_description": "This action will verify if the developer's email exists in Asana and get the account information.",
+  "developer_email": "Developer email",
+  "asana_user_not_found": "Asana user not found, please verify the email address",
+  "asana_account_already_linked": "Asana account is already linked",
+  "asana_account_linked_success": "Asana account linked successfully",
+  "error_verifying_email": "Error verifying email in Asana",
+  "error_getting_asana_account": "Error getting Asana account",
+  "get_asana_account": "Get Asana Account",
+  "getting_account": "Getting account...",
+  "close": "Close",
+  "select_asana_user": "Select an Asana user",
+  "select_asana_user_placeholder": "Select a user...",
+  "link_asana_account": "Link Asana Account",
+  "error_loading_asana_users": "Error loading Asana users",
+  "error_assigning_asana_gid": "Error assigning Asana GID",
+  "loading": "Loading..."
 }

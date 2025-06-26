@@ -123,5 +123,22 @@
   "second_last_name": "Apellido Materno",
   "curp": "CURP",
   "rfc": "RFC",
-  "birthdate": "Fecha de Nacimiento"
+  "birthdate": "Fecha de Nacimiento",
+  "asana_account": "Cuenta de Asana",
+  "asana_account_description": "Esta acción verificará si el correo electrónico del desarrollador existe en Asana y obtendrá la información de la cuenta.",
+  "developer_email": "Correo del desarrollador",
+  "asana_user_not_found": "No se encuentra el usuario de Asana por favor verifique el correo electrónico",
+  "asana_account_already_linked": "La cuenta de Asana ya está vinculada",
+  "asana_account_linked_success": "Cuenta de Asana vinculada exitosamente",
+  "error_verifying_email": "Error al verificar email en Asana",
+  "error_getting_asana_account": "Error al obtener cuenta de Asana",
+  "get_asana_account": "Obtener cuenta de Asana",
+  "getting_account": "Obteniendo cuenta...",
+  "close": "Cerrar",
+  "select_asana_user": "Selecciona un usuario de Asana",
+  "select_asana_user_placeholder": "Selecciona un usuario...",
+  "link_asana_account": "Vincular cuenta de Asana",
+  "error_loading_asana_users": "Error al cargar usuarios de Asana",
+  "error_assigning_asana_gid": "Error al asignar GID de Asana",
+  "loading": "Cargando..."
 }

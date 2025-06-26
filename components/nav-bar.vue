@@ -40,7 +40,7 @@
             :class="{ active: route.path === '/categories' }"
             to="/categories"
           >
-            <i class="bi bi-folder" />
+            <i class="bi bi-boxes" />
             {{ t('categories') }}
           </NuxtLink>
         </li>

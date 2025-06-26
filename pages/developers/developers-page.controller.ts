@@ -2,6 +2,8 @@ import { ReadDeveloperController } from '@/src/features/developers/infrastructur
 import { CreateDeveloperController } from '@/src/features/developers/infrastructure/controllers/create-developer.controller'
 import { UpdateDeveloperController } from '@/src/features/developers/infrastructure/controllers/update-developer.controller'
 import { DeleteDeveloperController } from '@/src/features/developers/infrastructure/controllers/delete-developer.controller'
+import { VerifyAsanaEmailController } from '@/src/features/developers/infrastructure/controllers/verify-asana-email.controller'
+import { GetAsanaAccountController } from '@/src/features/developers/infrastructure/controllers/get-asana-account.controller'
 import type { DeveloperEntity } from '@/src/features/developers/domain/entities/developer.entity'
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
@@ -17,12 +19,16 @@ export class DevelopersPageController {
   private readonly createController: CreateDeveloperController
   private readonly updateController: UpdateDeveloperController
   private readonly deleteController: DeleteDeveloperController
+  private readonly verifyAsanaEmailController: VerifyAsanaEmailController
+  private readonly getAsanaAccountController: GetAsanaAccountController
 
   constructor() {
     this.readController = new ReadDeveloperController()
     this.createController = new CreateDeveloperController()
     this.updateController = new UpdateDeveloperController()
     this.deleteController = new DeleteDeveloperController()
+    this.verifyAsanaEmailController = new VerifyAsanaEmailController()
+    this.getAsanaAccountController = new GetAsanaAccountController()
   }
 
   /**
@@ -72,6 +78,24 @@ export class DevelopersPageController {
   }
 
   /**
+   * Verifica si un email existe en Asana
+   * @param {number} developerId ID del desarrollador
+   * @returns {Promise<{ exists: boolean; message: string }>} Resultado de la verificación
+   */
+  async verifyAsanaEmail(developerId: number): Promise<{ exists: boolean; message: string }> {
+    return await this.verifyAsanaEmailController.verifyEmail(developerId)
+  }
+
+  /**
+   * Obtiene la cuenta de Asana para un desarrollador
+   * @param {number} developerId ID del desarrollador
+   * @returns {Promise<void>} Solo realiza la acción, el frontend hará fetch después
+   */
+  async getAsanaAccount(developerId: number): Promise<void> {
+    return await this.getAsanaAccountController.getAsanaAccountRepository.assignGid(developerId, '')
+  }
+
+  /**
    * Obtiene la lista de categorías de desarrollo
    * @returns {Promise<{ data: DevelopmentCategoryEntity[]; total: number; }>} Lista de categorías
    */
@@ -108,5 +132,19 @@ export class DevelopersPageController {
     const api = createAxiosInstance('people')
     const response = await api.get('')
     return response.data
+  }
+
+  /**
+   * Obtiene la lista de usuarios del workspace de Asana
+   */
+  async getAsanaWorkspaceUsers(): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
+    return await this.getAsanaAccountController.getAsanaAccountRepository.getWorkspaceUsers()
+  }
+
+  /**
+   * Asigna un GID de Asana a un developer
+   */
+  async assignAsanaGid(developerId: number, asanaGid: string): Promise<void> {
+    return await this.getAsanaAccountController.getAsanaAccountRepository.assignGid(developerId, asanaGid)
   }
 }

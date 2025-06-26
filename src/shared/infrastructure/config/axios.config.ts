@@ -13,7 +13,9 @@ export const createAxiosInstance = (resource: string): AxiosInstance => {
     baseURL: `${baseURL}/${resource}`,
     headers: {
       contentType: 'application/json',
-      accept: 'application/json'
+      accept: 'application/json',
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      'ngrok-skip-browser-warning': 'any-value'
     }
   })
 

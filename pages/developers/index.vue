@@ -72,6 +72,18 @@
                     >
                       <i class="bi bi-trash" />
                     </button>
+                    <button
+                      class="btn btn-outline-primary btn-sm flex-fill"
+                      :disabled="isVerifyingEmail || isGettingAsanaAccount"
+                      @click="handleAsanaButton(dev)"
+                    >
+                      <i 
+                        v-if="dev.asanaAccountGid" 
+                        class="bi bi-check-circle"
+                        :class="{ 'text-success': dev.asanaAccountGid }"
+                      />
+                      <i v-else class="bi bi-link" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -395,6 +407,63 @@
           </div>
         </div>
 
+        <!-- Asana Account Modal -->
+        <div
+          id="asanaAccountModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="asanaAccountModalLabel"
+          aria-hidden="true"
+          @hidden="clearAsanaModalState"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="asanaAccountModalLabel" class="modal-title">
+                  {{ t('asana_account') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <div v-if="isLoadingWorkspaceUsers">
+                  <div class="d-flex align-items-center justify-content-center">
+                    <span class="spinner-border spinner-border-sm me-2" role="status" />
+                    {{ t('loading') }}
+                  </div>
+                </div>
+                <div v-else>
+                  <label class="form-label">{{ t('select_asana_user') }}</label>
+                  <select v-model="selectedAsanaUserGid" class="form-select mb-3">
+                    <option value="" disabled>{{ t('select_asana_user_placeholder') }}</option>
+                    <option v-for="user in asanaWorkspaceUsers" :key="user.gid" :value="user.gid">
+                      {{ user.name }} ({{ user.gid }})
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('close') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  :disabled="!selectedAsanaUserGid || isAssigningGid"
+                  @click="assignAsanaGid"
+                >
+                  <span v-if="isAssigningGid" class="spinner-border spinner-border-sm me-2" role="status" />
+                  {{ isAssigningGid ? t('saving') : t('link_asana_account') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Toast Container -->
         <div class="toast-container position-fixed bottom-0 end-0 p-3">
           <div
@@ -469,6 +538,13 @@ const isCreating = ref(false)
 const isUpdating = ref(false)
 const isDeleting = ref(false)
 
+// Estados para Asana
+const isVerifyingEmail = ref(false)
+const isGettingAsanaAccount = ref(false)
+const selectedDeveloperForAsana = ref<DeveloperEntity | null>(null)
+const emailVerificationResult = ref<{ exists: boolean; message: string } | null>(null)
+let asanaAccountModal: Modal | null = null
+
 const personRepository = new PersonRepository()
 
 // Estado para el formulario de persona
@@ -484,6 +560,93 @@ const personForm = ref({
 })
 const isCreatingPerson = ref(false)
 const createdPerson = ref<Person | null>(null)
+
+const asanaWorkspaceUsers = ref<{ gid: string; name: string; resourceType: string }[]>([])
+const selectedAsanaUserGid = ref<string>('')
+const isLoadingWorkspaceUsers = ref(false)
+const isAssigningGid = ref(false)
+
+const fetchAsanaWorkspaceUsers = async (): Promise<void> => {
+  try {
+    isLoadingWorkspaceUsers.value = true
+    const res = await controller.getAsanaWorkspaceUsers()
+    asanaWorkspaceUsers.value = res.users
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : t('error_loading_asana_users')
+    showToast(errorMessage, 'bg-danger')
+  } finally {
+    isLoadingWorkspaceUsers.value = false
+  }
+}
+
+const assignAsanaGid = async (): Promise<void> => {
+  if (!selectedDeveloperForAsana.value || !selectedAsanaUserGid.value) return
+  try {
+    isAssigningGid.value = true
+    await controller.assignAsanaGid(selectedDeveloperForAsana.value.id, selectedAsanaUserGid.value)
+    if (asanaAccountModal) asanaAccountModal.hide()
+    await fetchDevelopers()
+    showToast(t('asana_account_linked_success'), 'bg-success')
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : t('error_assigning_asana_gid')
+    showToast(errorMessage, 'bg-danger')
+  } finally {
+    isAssigningGid.value = false
+  }
+}
+
+const handleAsanaButton = async (dev: DeveloperEntity): Promise<void> => {
+  selectedDeveloperForAsana.value = dev
+  emailVerificationResult.value = null
+  asanaWorkspaceUsers.value = []
+  selectedAsanaUserGid.value = ''
+  if (dev.asanaAccountGid) {
+    showToast(t('asana_account_already_linked'), 'bg-success')
+    return
+  }
+  try {
+    await fetchAsanaWorkspaceUsers()
+    if (asanaAccountModal) asanaAccountModal.show()
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : t('error_loading_asana_users')
+    showToast(errorMessage, 'bg-danger')
+  }
+}
+
+const clearAsanaModalState = (): void => {
+  selectedDeveloperForAsana.value = null
+  emailVerificationResult.value = null
+  asanaWorkspaceUsers.value = []
+  selectedAsanaUserGid.value = ''
+  isVerifyingEmail.value = false
+  isGettingAsanaAccount.value = false
+  isLoadingWorkspaceUsers.value = false
+  isAssigningGid.value = false
+}
+
+const showToast = (message: string, bgClass: string): void => {
+  if (liveToast.value) {
+    const toastElement = liveToast.value
+    toastElement.classList.add(bgClass)
+    const toastBody = toastElement.querySelector('.toast-body')
+    if (toastBody) {
+      toastBody.textContent = message
+    }
+    if (toastInstance) {
+      toastInstance.show()
+    }
+  }
+}
+
+const handleLogout = async (): Promise<void> => {
+  try {
+    await logoutController.logout()
+    router.push('/login')
+  } catch (error) {
+    console.error('Error during logout:', error)
+    // Manejar error silenciosamente
+  }
+}
 
 const handleCreatePerson = async (): Promise<void> => {
   try {
@@ -513,8 +676,9 @@ const handleCreatePerson = async (): Promise<void> => {
     createdPerson.value = person
     newDeveloper.value.personId = person.id
     showToast(t('person_created_success'), 'bg-success')
-  } catch {
+  } catch (error: unknown) {
     showToast(t('operation_failed'), 'bg-danger')
+    console.error('Error creating person:', error)
   } finally {
     isCreatingPerson.value = false
   }
@@ -692,30 +856,6 @@ const confirmDelete = async (): Promise<void> => {
   }
 }
 
-const showToast = (message: string, bgClass: string): void => {
-  if (liveToast.value) {
-    const toastElement = liveToast.value
-    toastElement.classList.add(bgClass)
-    const toastBody = toastElement.querySelector('.toast-body')
-    if (toastBody) {
-      toastBody.textContent = message
-    }
-    if (toastInstance) {
-      toastInstance.show()
-    }
-  }
-}
-
-const handleLogout = async (): Promise<void> => {
-  try {
-    await logoutController.logout()
-    router.push('/login')
-  } catch (error) {
-    console.error('Error during logout:', error)
-    // Manejar error silenciosamente
-  }
-}
-
 onMounted(() => {
   fetchDevelopers()
   fetchPeople()
@@ -735,6 +875,11 @@ onMounted(() => {
   const deleteModalElement = document.getElementById('deleteDeveloperModal')
   if (deleteModalElement) {
     deleteDeveloperModal = new Modal(deleteModalElement)
+  }
+
+  const asanaAccountModalElement = document.getElementById('asanaAccountModal')
+  if (asanaAccountModalElement) {
+    asanaAccountModal = new Modal(asanaAccountModalElement)
   }
 
   // Inicializar toast

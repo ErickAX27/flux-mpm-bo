@@ -31,6 +31,7 @@ export class UpdateDeveloperRepository implements UpdateDeveloperPort {
         asanaId,
         gitlabId,
         developmentCategoryId,
+        asanaAccountGid,
         deletedAt,
         createdAt,
         updatedAt
@@ -41,6 +42,7 @@ export class UpdateDeveloperRepository implements UpdateDeveloperPort {
         asanaId,
         gitlabId,
         developmentCategoryId,
+        asanaAccountGid,
         deletedAt,
         createdAt,
         updatedAt

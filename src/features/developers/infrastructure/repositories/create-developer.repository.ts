@@ -27,6 +27,7 @@ export class CreateDeveloperRepository implements CreateDeveloperPort {
       asanaId,
       gitlabId,
       developmentCategoryId,
+      asanaAccountGid,
       deletedAt,
       createdAt,
       updatedAt
@@ -37,6 +38,7 @@ export class CreateDeveloperRepository implements CreateDeveloperPort {
       asanaId,
       gitlabId,
       developmentCategoryId,
+      asanaAccountGid,
       deletedAt,
       createdAt,
       updatedAt
