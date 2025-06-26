@@ -84,7 +84,7 @@
   "project_manager": "Project Manager",
   "status": "Status",
   "description": "Description",
-  "project_foto_url": "Project Photo URL",
+  "project_photo_url": "Project Photo URL",
   "confirm_delete_project_part1": "Are you sure you want to delete the project \"",
   "confirm_delete_project_part2": "\"? This action is permanent.",
   "new_project": "Create New Project",
@@ -138,5 +138,11 @@
   "link_asana_account": "Link Asana Account",
   "error_loading_asana_users": "Error loading Asana users",
   "error_assigning_asana_gid": "Error assigning Asana GID",
-  "loading": "Loading..."
+  "loading": "Loading...",
+  "asana_link_success": "¡Successful connection with Asana!",
+  "asana_link_error": "Error connecting with Asana - please try again.",
+  "link_success":"Your account has been successfully linked.",
+  "link_error": "please try again.",
+  "back_to_dashboard": "Back to Dashboard"
+
 }

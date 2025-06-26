@@ -140,5 +140,10 @@
   "link_asana_account": "Vincular cuenta de Asana",
   "error_loading_asana_users": "Error al cargar usuarios de Asana",
   "error_assigning_asana_gid": "Error al asignar GID de Asana",
-  "loading": "Cargando..."
+  "loading": "Cargando...",
+  "asana_link_success": "¡Vinculación con Asana exitosa!",
+  "asana_link_error": "Error al vincular con Asana - por favor intenta de nuevo.",
+  "link_success": "Tu cuenta ha sido vinculada exitosamente.",
+  "link_error": "por favor intenta de nuevo.",
+  "back_to_dashboard": "Volver al Dashboard"
 }

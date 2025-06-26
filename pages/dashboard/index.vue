@@ -65,7 +65,7 @@
                               class="spinner-border spinner-border-sm me-2"
                               role="status"
                             />
-                            {{ isLinking ? 'Vinculando...' : 'Vincular con Asana' }}
+                            {{ isLinking ? t('loading') : t('link_asana_account') }}
                           </button>
                         </div>
                       </div>
