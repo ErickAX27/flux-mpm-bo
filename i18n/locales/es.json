@@ -143,6 +143,9 @@
   "loading": "Cargando...",
   "asana_link_success": "¡Vinculación con Asana exitosa!",
   "asana_link_error": "Error al vincular con Asana - por favor intenta de nuevo.",
+  "asana_link_error_403": "Error: por favor vincule con Asana de nuevo.",
+  "asana_link_error_500": "Error de Asana.",
+  "link_with_asana": "Vincular con Asana",
   "link_success": "Tu cuenta ha sido vinculada exitosamente.",
   "link_error": "por favor intenta de nuevo.",
   "back_to_dashboard": "Volver al Dashboard"

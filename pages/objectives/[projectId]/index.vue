@@ -27,9 +27,15 @@
             {{ t('category') }}:
             {{ project?.categoryId ? getCategoryName(project.categoryId) : 'N/A' }}
           </p>
-          <button class="btn btn-secondary btn-sm mt-3" @click="goBackToProjects">
-            {{ t('back_to_projects') }}
-          </button>
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-success btn-sm" :disabled="isSyncingAsana" @click="syncProjectWithAsana">
+              <span v-if="isSyncingAsana" class="spinner-border spinner-border-sm me-2" role="status" />
+              <i class="bi bi-link-45deg me-1" /> {{ t('link_with_asana') }}
+            </button>
+            <button class="btn btn-secondary btn-sm" @click="goBackToProjects">
+              {{ t('back_to_projects') }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -352,6 +358,7 @@ let deleteObjectiveModal: Modal | null = null
 const isCreating = ref(false)
 const isUpdating = ref(false)
 const isDeleting = ref(false)
+const isSyncingAsana = ref(false)
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
@@ -521,6 +528,28 @@ const handleLogout = async (): Promise<void> => {
   } catch (error) {
     console.error('Error during logout:', error)
     // Manejar error silenciosamente
+  }
+}
+
+const syncProjectWithAsana = async (): Promise<void> => {
+  if (!project.value?.id) return
+  try {
+    isSyncingAsana.value = true
+    const status = await objectivesPageController.asanaSyncProject(project.value.id)
+    if (status === 200) {
+      showToast(t('asana_link_success'), 'bg-success')
+    } else if (status === 403) {
+      showToast(t('asana_link_error_403'), 'bg-danger')
+    } else if (status === 500) {
+      showToast(t('asana_link_error_500'), 'bg-danger')
+    } else {
+      showToast(t('asana_link_error'), 'bg-danger')
+    }
+  } catch (error) {
+    showToast(t('asana_link_error'), 'bg-danger')
+    console.error('Error syncing project with Asana:', error)
+  } finally {
+    isSyncingAsana.value = false
   }
 }
 

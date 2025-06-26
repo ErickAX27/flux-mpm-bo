@@ -139,8 +139,11 @@
   "error_loading_asana_users": "Error loading Asana users",
   "error_assigning_asana_gid": "Error assigning Asana GID",
   "loading": "Loading...",
-  "asana_link_success": "¡Successful connection with Asana!",
-  "asana_link_error": "Error connecting with Asana - please try again.",
+  "asana_link_success": "Project successfully linked with Asana!",
+  "asana_link_error": "Error linking with Asana - please try again.",
+  "asana_link_error_403": "Error: please link with Asana again.",
+  "asana_link_error_500": "Asana error.",
+  "link_with_asana": "Link with Asana",
   "link_success":"Your account has been successfully linked.",
   "link_error": "please try again.",
   "back_to_dashboard": "Back to Dashboard"

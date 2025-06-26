@@ -3,6 +3,21 @@ import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.co
 import type { AxiosInstance } from 'axios'
 
 /**
+ * Type guard para errores de Axios con status
+ */
+function isAxiosErrorWithStatus(error: unknown): error is { response: { status: number } } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'response' in error &&
+    typeof (error as { response?: unknown }).response === 'object' &&
+    (error as { response?: unknown }).response !== null &&
+    'status' in (error as { response: { status?: unknown } }).response &&
+    typeof (error as { response: { status?: unknown } }).response.status === 'number'
+  )
+}
+
+/**
  * Controlador para la página de objetivos
  * Coordina todas las operaciones CRUD y la comunicación con la API para los objetivos
  * @class ObjectivesPageController
@@ -84,5 +99,23 @@ export class ObjectivesPageController {
    */
   async deleteObjective(id: number): Promise<void> {
     await this.api.delete(`/${id}`)
+  }
+
+  /**
+   * Sincroniza el proyecto con Asana
+   * @param {number} projectId
+   * @returns {Promise<number>} Código de respuesta HTTP
+   */
+  async asanaSyncProject(projectId: number): Promise<number> {
+    const projectsApi = createAxiosInstance('projects')
+    try {
+      const response = await projectsApi.post(`/${projectId}/asana-sync`)
+      return response.status
+    } catch (error: unknown) {
+      if (isAxiosErrorWithStatus(error)) {
+        return error.response.status
+      }
+      throw error
+    }
   }
 }
