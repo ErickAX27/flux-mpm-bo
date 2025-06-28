@@ -313,8 +313,14 @@ const filteredAndSortedCategories = computed(() => {
 })
 
 const fetchCategories = async (): Promise<void> => {
+  const workspaceId = localStorage.getItem('selectedWorkspaceId')
+  const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+  if (!workspaceIdNumber) {
+    showToast(t('select_workspace_first'), 'bg-warning')
+    return
+  }
   try {
-    const res = await controller.getCategories(1, 1000, search.value)
+    const res = await controller.getCategories(1, 1000, search.value, workspaceIdNumber)
     categories.value = res.data
   } catch (error) {
     console.error('Error loading categories:', error)
@@ -336,7 +342,9 @@ const openCreateModal = (): void => {
 const saveNewCategory = async (): Promise<void> => {
   try {
     isCreating.value = true
-    await controller.createCategory(newCategory.value)
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    await controller.createCategory(newCategory.value, workspaceIdNumber)
     if (createCategoryModal) {
       createCategoryModal.hide()
     }
@@ -360,7 +368,9 @@ const openEditModal = (cat: CategoryEntity): void => {
 const saveEditedCategory = async (): Promise<void> => {
   try {
     isUpdating.value = true
-    await controller.updateCategory(editedCategory.value.id, editedCategory.value)
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    await controller.updateCategory(editedCategory.value.id, editedCategory.value, workspaceIdNumber)
     if (editCategoryModal) {
       editCategoryModal.hide()
     }

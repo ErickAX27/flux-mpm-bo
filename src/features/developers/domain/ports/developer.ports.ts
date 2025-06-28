@@ -9,12 +9,14 @@ export interface ReadDeveloperPort {
    * @param {number} page Página actual
    * @param {number} limit Cantidad por página
    * @param {string} [search] Filtro por nombre
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<{ data: DeveloperEntity[]; total: number; }>} Desarrolladores y total
    */
   getDevelopers(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: DeveloperEntity[]; total: number }>;
 }
 

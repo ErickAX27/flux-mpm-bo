@@ -168,7 +168,7 @@
                         :key="category.id"
                         :value="category.id"
                       >
-                        {{ category.categoryName }}
+                        {{ category.categoryName }} - {{ category.code }}
                       </option>
                     </select>
                   </div>
@@ -408,8 +408,14 @@ interface ApiError {
 }
 
 const fetchProjects = async (): Promise<void> => {
+  const workspaceId = localStorage.getItem('selectedWorkspaceId')
+  const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+  if (!workspaceIdNumber) {
+    showToast(t('select_workspace_first'), 'bg-warning')
+    return
+  }
   try {
-    const res = await controller.getProjects(1, 1000, search.value)
+    const res = await controller.getProjects(1, 1000, search.value, workspaceIdNumber)
     projects.value = res.data
   } catch (error) {
     console.error('Error loading projects:', error)
@@ -428,7 +434,9 @@ const fetchPeople = async (): Promise<void> => {
 
 const fetchCategories = async (): Promise<void> => {
   try {
-    const res = await readCategoryController.getCategories(1, 100)
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    const res = await readCategoryController.getCategories(1, 100, '', workspaceIdNumber)
     categories.value = res.data
   } catch (error) {
     console.error('Error loading categories:', error)
@@ -462,7 +470,9 @@ const openCreateModal = (): void => {
 const saveNewProject = async (): Promise<void> => {
   try {
     isCreating.value = true
-    await controller.createProject(newProject.value)
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    await controller.createProject(newProject.value, workspaceIdNumber)
     if (createProjectModal) {
       createProjectModal.hide()
     }
@@ -491,12 +501,14 @@ const saveEditedProject = async (): Promise<void> => {
   try {
     isUpdating.value = true
     if (editedProject.value.id) {
+      const workspaceId = localStorage.getItem('selectedWorkspaceId')
+      const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
       const dataToUpdate = {
         description: editedProject.value.description,
         status: editedProject.value.status,
         photo: editedProject.value.photo
       }
-      await controller.updateProject(editedProject.value.id, dataToUpdate)
+      await controller.updateProject(editedProject.value.id, dataToUpdate, workspaceIdNumber)
       if (editProjectModal) {
         editProjectModal.hide()
       }

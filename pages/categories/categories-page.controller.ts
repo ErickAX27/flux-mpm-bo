@@ -22,38 +22,45 @@ export class CategoriesPageController {
    * @param {number} page Página actual
    * @param {number} limit Cantidad por página
    * @param {string} [search] Filtro por nombre
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<{ data: CategoryEntity[]; total: number; }>} Categorías y total
    */
   async getCategories(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: CategoryEntity[]; total: number }> {
-    return await this.readCategoryController.getCategories(page, limit, search)
+    return await this.readCategoryController.getCategories(page, limit, search, workspaceId)
   }
 
   /**
    * Crea una nueva categoría
    * @param {Omit<CategoryEntity, 'id'>} data Datos de la categoría a crear
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<CategoryEntity>} Promesa que se resuelve con la categoría creada
    * @throws {Error} Si ocurre algún error durante la comunicación con la API (ej. validación 422)
    */
-  async createCategory(data: Omit<CategoryEntity, 'id'>): Promise<CategoryEntity> {
-    return await this.createCategoryController.createCategory(data)
+  async createCategory(data: Omit<CategoryEntity, 'id'>, workspaceId?: number): Promise<CategoryEntity> {
+    const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
+    return await this.createCategoryController.createCategory(dataWithWorkspace)
   }
 
   /**
    * Actualiza una categoría existente
    * @param {string} id ID de la categoría a actualizar
    * @param {Partial<Omit<CategoryEntity, 'id'>>} data Datos a actualizar de la categoría
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<CategoryEntity>} Promesa que se resuelve con la categoría actualizada
    * @throws {Error} Si ocurre algún error durante la comunicación con la API (ej. validación 422)
    */
   async updateCategory(
     id: string,
-    data: Partial<Omit<CategoryEntity, 'id'>>
+    data: Partial<Omit<CategoryEntity, 'id'>>,
+    workspaceId?: number
   ): Promise<CategoryEntity> {
-    return await this.updateCategoryController.updateCategory(id, data)
+    const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
+    return await this.updateCategoryController.updateCategory(id, dataWithWorkspace)
   }
 
   /**

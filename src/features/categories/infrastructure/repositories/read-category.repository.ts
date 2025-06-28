@@ -14,10 +14,11 @@ interface CategoryResponse {
   updatedAt: string;
 }
 
-interface QueryParams {
+interface CategoryParams {
   page: number;
   limit: number;
   search?: string;
+  workspaceId?: number;
 }
 
 /**
@@ -30,15 +31,18 @@ export class ReadCategoryRepository implements ReadCategoryPort {
    * @param {number} page - Página actual
    * @param {number} limit - Cantidad por página
    * @param {string} [search] - Filtro por nombre
+   * @param {number} [workspaceId] - ID del workspace
    * @returns {Promise<{ data: CategoryEntity[]; total: number; }>} Categorías y total
    */
   async getCategories(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: CategoryEntity[]; total: number }> {
-    const params: QueryParams = { page, limit }
+    const params: CategoryParams = { page, limit }
     if (search) params.search = search
+    if (workspaceId) params.workspaceId = workspaceId
     const response = await api.get('', { params })
 
     const categoriesData = response.data as CategoryResponse[]

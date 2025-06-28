@@ -36,36 +36,43 @@ export class DevelopersPageController {
    * @param {number} page Página actual
    * @param {number} limit Cantidad por página
    * @param {string} [search] Filtro por nombre
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<{ data: DeveloperEntity[]; total: number; }>} Desarrolladores y total
    */
   async getDevelopers(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: DeveloperEntity[]; total: number }> {
-    return await this.readController.getDevelopers(page, limit, search)
+    return await this.readController.getDevelopers(page, limit, search, workspaceId)
   }
 
   /**
    * Crea un nuevo desarrollador
    * @param {Omit<DeveloperEntity, 'id'>} data Datos del desarrollador a crear
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<DeveloperEntity>} Desarrollador creado
    */
-  async createDeveloper(data: Omit<DeveloperEntity, 'id'>): Promise<DeveloperEntity> {
-    return await this.createController.createDeveloper(data)
+  async createDeveloper(data: Omit<DeveloperEntity, 'id'>, workspaceId?: number): Promise<DeveloperEntity> {
+    const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
+    return await this.createController.createDeveloper(dataWithWorkspace)
   }
 
   /**
    * Actualiza un desarrollador existente
    * @param {number} id ID del desarrollador a actualizar
    * @param {Partial<Omit<DeveloperEntity, 'id'>>} data Datos a actualizar
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<DeveloperEntity>} Desarrollador actualizado
    */
   async updateDeveloper(
     id: number,
-    data: Partial<Omit<DeveloperEntity, 'id'>>
+    data: Partial<Omit<DeveloperEntity, 'id'>>,
+    workspaceId?: number
   ): Promise<DeveloperEntity> {
-    return await this.updateController.updateDeveloper(id, data)
+    const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
+    return await this.updateController.updateDeveloper(id, dataWithWorkspace)
   }
 
   /**
@@ -97,11 +104,13 @@ export class DevelopersPageController {
 
   /**
    * Obtiene la lista de categorías de desarrollo
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<{ data: DevelopmentCategoryEntity[]; total: number; }>} Lista de categorías
    */
-  async getDevelopmentCategories(): Promise<{ data: DevelopmentCategoryEntity[]; total: number }> {
+  async getDevelopmentCategories(workspaceId?: number): Promise<{ data: DevelopmentCategoryEntity[]; total: number }> {
     const api = createAxiosInstance('development-categories')
-    const response = await api.get('')
+    const params = workspaceId ? { workspaceId } : {}
+    const response = await api.get('', { params })
     const rawCategories: DevelopmentCategoryEntity[] = response.data
     const total = rawCategories.length
 
@@ -126,11 +135,13 @@ export class DevelopersPageController {
 
   /**
    * Obtiene la lista de personas
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<Person[]>} Lista de personas
    */
-  async getPeople(): Promise<Person[]> {
+  async getPeople(workspaceId?: number): Promise<Person[]> {
     const api = createAxiosInstance('people')
-    const response = await api.get('')
+    const params = workspaceId ? { workspaceId } : {}
+    const response = await api.get('', { params })
     return response.data
   }
 
@@ -146,5 +157,19 @@ export class DevelopersPageController {
    */
   async assignAsanaGid(developerId: number, asanaGid: string): Promise<void> {
     return await this.getAsanaAccountController.getAsanaAccountRepository.assignGid(developerId, asanaGid)
+  }
+
+  /**
+   * Obtiene la lista de usuarios del workspace de Asana por workspaceId
+   */
+  async getAsanaWorkspaceUsersByWorkspaceId(workspaceId: number): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
+    return await this.getAsanaAccountController.getWorkspaceUsersByWorkspaceId(workspaceId)
+  }
+
+  /**
+   * Desvincula un developer de Asana
+   */
+  async unsyncDeveloper(developerId: number): Promise<void> {
+    return await this.getAsanaAccountController.unsyncDeveloper(developerId)
   }
 }

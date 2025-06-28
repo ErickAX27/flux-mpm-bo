@@ -23,7 +23,8 @@ export class UpdateDeveloperRepository implements UpdateDeveloperPort {
     try {
       const response = await api.put(`/${id}`, {
         ...developerData,
-        developmentCategoryId: developerData.developmentCategoryId
+        developmentCategoryId: developerData.developmentCategoryId,
+        workspaceId: developerData.workspaceId
       })
       const {
         id: devId,
@@ -32,6 +33,7 @@ export class UpdateDeveloperRepository implements UpdateDeveloperPort {
         gitlabId,
         developmentCategoryId,
         asanaAccountGid,
+        workspaceId,
         deletedAt,
         createdAt,
         updatedAt
@@ -43,6 +45,7 @@ export class UpdateDeveloperRepository implements UpdateDeveloperPort {
         gitlabId,
         developmentCategoryId,
         asanaAccountGid,
+        workspaceId,
         deletedAt,
         createdAt,
         updatedAt

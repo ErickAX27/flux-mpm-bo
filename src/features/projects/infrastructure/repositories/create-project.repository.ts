@@ -11,13 +11,13 @@ const api = createAxiosInstance('projects')
 export class CreateProjectRepository implements CreateProjectPort {
   /**
    * Crea un nuevo proyecto enviándolo a la API
-   * @param {ProjectEntity} project El proyecto a crear
+   * @param {Omit<ProjectEntity, 'id'> & { workspaceId?: number }} data El proyecto a crear
    * @returns {Promise<ProjectEntity>} Promesa que se resuelve con el proyecto creado
    * @throws {Error} Si ocurre algún error durante la comunicación con la API (ej. validación 422)
    */
-  async createProject(data: Omit<ProjectEntity, 'id'>): Promise<ProjectEntity> {
+  async createProject(data: Omit<ProjectEntity, 'id'> & { workspaceId?: number }): Promise<ProjectEntity> {
     try {
-      const response = await api.post('', data)
+      const response = await api.post('', { ...data, workspaceId: data.workspaceId })
       const {
         id,
         name,

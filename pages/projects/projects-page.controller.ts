@@ -34,14 +34,16 @@ export class ProjectsPageController {
    * @param {number} page Página actual
    * @param {number} limit Cantidad por página
    * @param {string} [search] Filtro por nombre
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<{ data: ProjectEntity[]; total: number; }>} Proyectos y total
    */
   async getProjects(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: ProjectEntity[]; total: number }> {
-    return await this.readController.getProjects(page, limit, search)
+    return await this.readController.getProjects(page, limit, search, workspaceId)
   }
 
   /**
@@ -56,27 +58,33 @@ export class ProjectsPageController {
   /**
    * Crea un nuevo proyecto
    * @param {Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId'>} data Datos del proyecto a crear
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<ProjectEntity>} Proyecto creado
    */
   async createProject(
-    data: Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId'>
+    data: Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId'>,
+    workspaceId?: number
   ): Promise<ProjectEntity> {
-    return await this.createController.createProject(data)
+    const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
+    return await this.createController.createProject(dataWithWorkspace)
   }
 
   /**
    * Actualiza un proyecto existente
    * @param {number} id ID del proyecto a actualizar
    * @param {Partial<Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId' | 'personId' | 'categoryId'>>} data Datos a actualizar
+   * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<ProjectEntity>} Proyecto actualizado
    */
   async updateProject(
     id: number,
     data: Partial<
       Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId' | 'personId' | 'categoryId'>
-    >
+    >,
+    workspaceId?: number
   ): Promise<ProjectEntity> {
-    return await this.updateController.updateProject(id, data)
+    const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
+    return await this.updateController.updateProject(id, dataWithWorkspace)
   }
 
   /**

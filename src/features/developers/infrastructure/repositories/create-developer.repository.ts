@@ -19,7 +19,8 @@ export class CreateDeveloperRepository implements CreateDeveloperPort {
   ): Promise<DeveloperEntity> {
     const response = await api.post('', {
       ...developer,
-      developmentCategoryId: developer.developmentCategoryId
+      developmentCategoryId: developer.developmentCategoryId,
+      workspaceId: developer.workspaceId
     })
     const {
       id,
@@ -28,6 +29,7 @@ export class CreateDeveloperRepository implements CreateDeveloperPort {
       gitlabId,
       developmentCategoryId,
       asanaAccountGid,
+      workspaceId,
       deletedAt,
       createdAt,
       updatedAt
@@ -39,6 +41,7 @@ export class CreateDeveloperRepository implements CreateDeveloperPort {
       gitlabId,
       developmentCategoryId,
       asanaAccountGid,
+      workspaceId,
       deletedAt,
       createdAt,
       updatedAt

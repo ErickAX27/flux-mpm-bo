@@ -11,6 +11,7 @@ interface DeveloperResponse {
   gitlabId: string;
   developmentCategoryId: number | null;
   asanaAccountGid: string | null;
+  workspaceId?: number;
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -20,6 +21,7 @@ interface QueryParams {
   page: number;
   limit: number;
   search?: string;
+  workspaceId?: number;
 }
 
 /**
@@ -32,15 +34,18 @@ export class ReadDeveloperRepository implements ReadDeveloperPort {
    * @param {number} page - Página actual
    * @param {number} limit - Cantidad por página
    * @param {string} [search] - Filtro por nombre
+   * @param {number} [workspaceId] - ID del workspace
    * @returns {Promise<{ data: DeveloperEntity[]; total: number; }>} Desarrolladores y total
    */
   async getDevelopers(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: DeveloperEntity[]; total: number }> {
     const params: QueryParams = { page, limit }
     if (search) params.search = search
+    if (workspaceId) params.workspaceId = workspaceId
     const response = await api.get('', { params })
 
     const developersData = response.data as DeveloperResponse[]
@@ -54,6 +59,7 @@ export class ReadDeveloperRepository implements ReadDeveloperPort {
           dev.gitlabId,
           dev.developmentCategoryId,
           dev.asanaAccountGid,
+          dev.workspaceId,
           dev.deletedAt,
           dev.createdAt,
           dev.updatedAt

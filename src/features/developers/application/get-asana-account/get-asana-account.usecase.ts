@@ -1,4 +1,5 @@
 import type { GetAsanaAccountPort } from '../../domain/ports/developer.ports'
+import type { DeveloperEntity } from '../../domain/entities/developer.entity'
 
 /**
  * Caso de uso para obtener cuenta de Asana

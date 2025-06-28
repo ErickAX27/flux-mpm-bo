@@ -148,5 +148,11 @@
   "link_with_asana": "Vincular con Asana",
   "link_success": "Tu cuenta ha sido vinculada exitosamente.",
   "link_error": "por favor intenta de nuevo.",
-  "back_to_dashboard": "Volver al Dashboard"
+  "back_to_dashboard": "Volver al Dashboard",
+  "select_workspace": "Seleccionar Workspace",
+  "loading_workspaces": "Cargando workspaces...",
+  "no_workspaces_available": "No hay workspaces disponibles",
+  "unlink_asana_account": "Desvincular Asana",
+  "asana_account_unlinked_success": "Cuenta de Asana desvinculada exitosamente.",
+  "error_unlinking_asana_account": "Error al desvincular la cuenta de Asana."
 }

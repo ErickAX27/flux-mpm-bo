@@ -40,7 +40,6 @@
                 <div class="card-body d-flex flex-column justify-content-between">
                   <div>
                     <h5 class="card-title">{{ getPersonName(dev.personId) }}</h5>
-                    <p class="card-text mb-1">{{ t('asana_id') }}: {{ dev.asanaId }}</p>
                     <p class="card-text mb-1">{{ t('gitlab_id') }}: {{ dev.gitlabId }}</p>
                     <p class="card-text mb-1">
                       {{ t('development_category') }}:
@@ -48,15 +47,11 @@
                     </p>
                     <p class="card-text mb-1">
                       <small class="text-secondary">{{ t('created_at') }}:
-                        {{
-                          dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A'
-                        }}</small>
+                        {{ dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A' }}</small>
                     </p>
                     <p class="card-text">
                       <small class="text-secondary">{{ t('updated_at') }}:
-                        {{
-                          dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A'
-                        }}</small>
+                        {{ dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A' }}</small>
                     </p>
                   </div>
                   <div class="d-flex justify-content-between gap-2 mt-3">
@@ -73,16 +68,19 @@
                       <i class="bi bi-trash" />
                     </button>
                     <button
+                      v-if="dev.asanaAccountGid"
+                      class="btn btn-outline-warning btn-sm flex-fill"
+                      @click="unsyncDeveloper(dev.id)"
+                    >
+                      <i class="bi bi-box-arrow-right" /> {{ t('unlink_asana_account') }}
+                    </button>
+                    <button
+                      v-else
                       class="btn btn-outline-primary btn-sm flex-fill"
                       :disabled="isVerifyingEmail || isGettingAsanaAccount"
                       @click="handleAsanaButton(dev)"
                     >
-                      <i 
-                        v-if="dev.asanaAccountGid" 
-                        class="bi bi-check-circle"
-                        :class="{ 'text-success': dev.asanaAccountGid }"
-                      />
-                      <i v-else class="bi bi-link" />
+                      <i class="bi bi-link" />
                     </button>
                   </div>
                 </div>
@@ -227,16 +225,6 @@
                   </div>
                   <div v-if="createdPerson">
                     <div class="mb-3">
-                      <label for="asanaId" class="form-label">{{ t('asana_id') }}</label>
-                      <input
-                        id="asanaId"
-                        v-model="newDeveloper.asanaId"
-                        type="email"
-                        class="form-control"
-                        required
-                      >
-                    </div>
-                    <div class="mb-3">
                       <label for="gitlabId" class="form-label">{{ t('gitlab_id') }}</label>
                       <input
                         id="gitlabId"
@@ -301,16 +289,6 @@
               </div>
               <div class="modal-body">
                 <form @submit.prevent="saveEditedDeveloper">
-                  <div class="mb-3">
-                    <label for="editAsanaId" class="form-label">{{ t('asana_id') }}</label>
-                    <input
-                      id="editAsanaId"
-                      v-model="editedDeveloper.asanaId"
-                      type="email"
-                      class="form-control"
-                      required
-                    >
-                  </div>
                   <div class="mb-3">
                     <label for="editGitlabId" class="form-label">{{ t('gitlab_id') }}</label>
                     <input
@@ -569,7 +547,10 @@ const isAssigningGid = ref(false)
 const fetchAsanaWorkspaceUsers = async (): Promise<void> => {
   try {
     isLoadingWorkspaceUsers.value = true
-    const res = await controller.getAsanaWorkspaceUsers()
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    if (!workspaceIdNumber) throw new Error('No workspace seleccionado')
+    const res = await controller.getAsanaWorkspaceUsersByWorkspaceId(workspaceIdNumber)
     asanaWorkspaceUsers.value = res.users
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : t('error_loading_asana_users')
@@ -685,8 +666,14 @@ const handleCreatePerson = async (): Promise<void> => {
 }
 
 const fetchDevelopers = async (): Promise<void> => {
+  const workspaceId = localStorage.getItem('selectedWorkspaceId')
+  const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+  if (!workspaceIdNumber) {
+    showToast(t('select_workspace_first'), 'bg-warning')
+    return
+  }
   try {
-    const res = await controller.getDevelopers(1, 1000, search.value)
+    const res = await controller.getDevelopers(1, 1000, search.value, workspaceIdNumber)
     developers.value = res.data
   } catch (error) {
     console.error('Error loading developers:', error)
@@ -696,7 +683,9 @@ const fetchDevelopers = async (): Promise<void> => {
 
 const fetchPeople = async (): Promise<void> => {
   try {
-    people.value = await controller.getPeople()
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    people.value = await controller.getPeople(workspaceIdNumber)
   } catch (error) {
     console.error('Error loading people:', error)
     showToast(t('error_loading_people'), 'bg-danger')
@@ -705,7 +694,9 @@ const fetchPeople = async (): Promise<void> => {
 
 const fetchDevelopmentCategories = async (): Promise<void> => {
   try {
-    const res = await controller.getDevelopmentCategories()
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    const res = await controller.getDevelopmentCategories(workspaceIdNumber)
     developmentCategories.value = res.data
   } catch (error) {
     console.error('Error loading development categories:', error)
@@ -774,13 +765,15 @@ const handleCloseCreateDeveloperModal = async (): Promise<void> => {
 const saveNewDeveloper = async (): Promise<void> => {
   try {
     isCreating.value = true
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
     const dataToCreate = {
       personId: newDeveloper.value.personId,
       asanaId: newDeveloper.value.asanaId,
       gitlabId: newDeveloper.value.gitlabId,
       developmentCategoryId: newDeveloper.value.developmentCategoryId
     }
-    await controller.createDeveloper(dataToCreate)
+    await controller.createDeveloper(dataToCreate, workspaceIdNumber)
     if (createDeveloperModal) {
       createDeveloperModal.hide()
     }
@@ -807,6 +800,8 @@ const saveEditedDeveloper = async (): Promise<void> => {
   try {
     if (editedDeveloper.value.id) {
       isUpdating.value = true
+      const workspaceId = localStorage.getItem('selectedWorkspaceId')
+      const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
       const dataToSendToBackend = {
         asanaId: editedDeveloper.value.asanaId,
         gitlabId: editedDeveloper.value.gitlabId,
@@ -814,7 +809,8 @@ const saveEditedDeveloper = async (): Promise<void> => {
       }
       await controller.updateDeveloper(
         editedDeveloper.value.id,
-        dataToSendToBackend as Partial<DeveloperEntity>
+        dataToSendToBackend as Partial<DeveloperEntity>,
+        workspaceIdNumber
       )
       if (editDeveloperModal) {
         editDeveloperModal.hide()
@@ -853,6 +849,17 @@ const confirmDelete = async (): Promise<void> => {
     showToast(t('operation_failed'), 'bg-danger')
   } finally {
     isDeleting.value = false
+  }
+}
+
+const unsyncDeveloper = async (developerId: number): Promise<void> => {
+  try {
+    await controller.unsyncDeveloper(developerId)
+    showToast(t('asana_account_unlinked_success'), 'bg-success')
+    await fetchDevelopers()
+  } catch (error: unknown) {
+    console.error('Error unlinking Asana account:', error)
+    showToast(t('error_unlinking_asana_account'), 'bg-danger')
   }
 }
 

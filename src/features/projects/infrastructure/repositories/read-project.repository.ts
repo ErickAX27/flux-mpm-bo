@@ -9,7 +9,9 @@ interface ProjectResponse {
   name: string;
   photo: string | null;
   description: string;
-  status: string;
+  status: 'analysis' | 'active' | 'pause' | 'finished' | 'cancelled';
+  personId: number;
+  categoryId: number;
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -18,10 +20,11 @@ interface ProjectResponse {
   userId: number;
 }
 
-interface QueryParams {
+interface ProjectParams {
   page: number;
   limit: number;
   search?: string;
+  workspaceId?: number;
 }
 
 /**
@@ -34,15 +37,18 @@ export class ReadProjectRepository implements ReadProjectPort {
    * @param {number} page - Página actual
    * @param {number} limit - Cantidad por página
    * @param {string} [search] - Filtro por nombre
+   * @param {number} [workspaceId] - ID del workspace
    * @returns {Promise<{ data: ProjectEntity[]; total: number; }>} Proyectos y total
    */
   async getProjects(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: ProjectEntity[]; total: number }> {
-    const params: QueryParams = { page, limit }
+    const params: ProjectParams = { page, limit }
     if (search) params.search = search
+    if (workspaceId) params.workspaceId = workspaceId
     const response = await api.get('', { params })
 
     const projectsData = response.data as ProjectResponse[]

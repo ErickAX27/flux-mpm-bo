@@ -72,6 +72,25 @@
           <i class="bi bi-list" />
         </button>
       </div>
+      <!-- Selector de Workspace pequeño -->
+      <div class="ms-auto me-3 d-flex align-items-center">
+        <span class="me-2 " style="font-size: 1rem;">
+          <i class="bi bi-box" />
+        </span>
+        <select
+          class="form-select form-select-sm"
+          style="width: 180px; min-width: 120px; max-width: 200px; font-size: 0.95rem;"
+          :value="selectedWorkspaceId"
+          :disabled="isLoadingWorkspaces"
+          @change="handleWorkspaceChange"
+        >
+          <option v-if="isLoadingWorkspaces" disabled>Cargando...</option>
+          <option v-else-if="workspaces.length === 0" disabled>No hay workspaces</option>
+          <option v-for="ws in workspaces as Workspace[]" :key="ws.id" :value="ws.id">
+            {{ ws.name }}
+          </option>
+        </select>
+      </div>
       <div class="d-flex align-items-center ms-auto">
         <div class="dropdown user-dropdown d-flex align-items-center">
           <span class="user-email me-2">{{ truncatedEmail }}</span>
@@ -191,6 +210,7 @@ import {
 import { useRoute } from 'vue-router'
 import { LogoutController } from '@/src/features/auth/infrastructure/controllers/logout.controller'
 import { navigateTo } from '#app'
+import { ReadWorkspaceController } from '@/src/features/workspaces/infrastructure/controllers/read-workspace.controller'
 
 defineOptions({})
 
@@ -205,6 +225,18 @@ const isMenuOpen = ref(false)
 
 const person = ref<Person | null>(null)
 const loadingPerson = ref(true)
+
+interface Workspace {
+  id: number
+  name: string
+  description?: string
+}
+
+const workspaces = ref<Workspace[]>([])
+const selectedWorkspaceId = ref<number | null>(null)
+const isLoadingWorkspaces = ref(false)
+
+const workspaceController = new ReadWorkspaceController()
 
 const fetchPerson = async (): Promise<void> => {
   try {
@@ -245,6 +277,7 @@ onMounted(async () => {
   } catch (error) {
     console.error('Error al obtener datos del usuario:', error)
   }
+  fetchWorkspaces()
 })
 
 const userInitial = computed((): string =>
@@ -311,6 +344,38 @@ onUnmounted(() => {
 const toggleThemeHandler = (): void => {
   toggleTheme()
   currentTheme.value = getCurrentTheme()
+}
+
+const fetchWorkspaces = async (): Promise<void> => {
+  isLoadingWorkspaces.value = true
+  try {
+    const response = await workspaceController.getWorkspaces()
+    workspaces.value = response
+    // Si no hay workspace seleccionado, seleccionar el primero
+    const stored = localStorage.getItem('selectedWorkspaceId')
+    if (stored) {
+      selectedWorkspaceId.value = parseInt(stored, 10)
+    } else if (response.length > 0) {
+      setSelectedWorkspace(response[0].id)
+    }
+  } catch (error) {
+    console.error('Error fetching workspaces:', error)
+  } finally {
+    isLoadingWorkspaces.value = false
+  }
+}
+
+const setSelectedWorkspace = (workspaceId: number): void => {
+  selectedWorkspaceId.value = workspaceId
+  localStorage.setItem('selectedWorkspaceId', workspaceId.toString())
+}
+
+const handleWorkspaceChange = (event: Event): void => {
+  const target = event.target as HTMLSelectElement
+  if (target) {
+    setSelectedWorkspace(Number(target.value))
+    window.location.reload()
+  }
 }
 </script>
 
@@ -496,6 +561,13 @@ const toggleThemeHandler = (): void => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.form-select {
+  border-radius: var(--border-radius);
+  background: var(--bg-card);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
 }
 
 /* Modals adaptados a tema */

@@ -18,13 +18,15 @@ export class ReadDeveloperUseCase {
    * @param {number} page - Número de página actual
    * @param {number} limit - Cantidad de elementos por página
    * @param {string} [search] - Término de búsqueda para filtrar por nombre
+   * @param {number} [workspaceId] - ID del workspace
    * @returns {Promise<{ data: DeveloperEntity[]; total: number; }>} Objeto con la lista de desarrolladores y el total de registros
    */
   async run(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: DeveloperEntity[]; total: number }> {
-    return await this.repository.getDevelopers(page, limit, search)
+    return await this.repository.getDevelopers(page, limit, search, workspaceId)
   }
 }

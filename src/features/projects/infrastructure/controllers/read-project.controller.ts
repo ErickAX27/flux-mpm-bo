@@ -24,13 +24,15 @@ export class ReadProjectController {
    * @param {number} page Página actual
    * @param {number} limit Cantidad por página
    * @param {string} [search] Filtro por nombre
+   * @param {number} [workspaceId] Identificador del workspace
    * @returns {Promise<{ data: ProjectEntity[]; total: number; }>} Proyectos y total
    */
   public async getProjects(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: ProjectEntity[]; total: number }> {
-    return await this.readProjectUseCase.run(page, limit, search)
+    return await this.repository.getProjects(page, limit, search, workspaceId)
   }
 }

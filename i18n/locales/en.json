@@ -146,6 +146,8 @@
   "link_with_asana": "Link with Asana",
   "link_success":"Your account has been successfully linked.",
   "link_error": "please try again.",
-  "back_to_dashboard": "Back to Dashboard"
-
+  "back_to_dashboard": "Back to Dashboard",
+  "select_workspace": "Select Workspace",
+  "loading_workspaces": "Loading workspaces...",
+  "no_workspaces_available": "No workspaces available"
 }

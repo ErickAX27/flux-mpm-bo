@@ -12,7 +12,7 @@ export class UpdateProjectRepository implements UpdateProjectPort {
   /**
    * Actualiza un proyecto existente enviándolo a la API
    * @param {number} id ID del proyecto a actualizar
-   * @param {Partial<Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId' | 'personId' | 'categoryId'>>} data Datos a actualizar del proyecto
+   * @param {Partial<Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId' | 'personId' | 'categoryId'>> & { workspaceId?: number }} data Datos a actualizar del proyecto
    * @returns {Promise<ProjectEntity>} Promesa que se resuelve con el proyecto actualizado
    * @throws {Error} Si ocurre algún error durante la comunicación con la API (ej. validación 422)
    */
@@ -20,10 +20,10 @@ export class UpdateProjectRepository implements UpdateProjectPort {
     id: number,
     data: Partial<
       Omit<ProjectEntity, 'id' | 'code' | 'uuid' | 'userId' | 'personId' | 'categoryId'>
-    >
+    > & { workspaceId?: number }
   ): Promise<ProjectEntity> {
     try {
-      const response = await api.put(`/${id}`, data)
+      const response = await api.put(`/${id}`, { ...data, workspaceId: data.workspaceId })
       const {
         name,
         photo,

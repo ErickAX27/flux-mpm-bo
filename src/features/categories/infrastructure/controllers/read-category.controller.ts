@@ -24,13 +24,15 @@ export class ReadCategoryController {
    * @param {number} page Página actual
    * @param {number} limit Cantidad por página
    * @param {string} [search] Filtro por nombre
+   * @param {number} [workspaceId] Identificador del workspace
    * @returns {Promise<{ data: CategoryEntity[]; total: number; }>} Categorías y total
    */
   public async getCategories(
     page: number,
     limit: number,
-    search?: string
+    search?: string,
+    workspaceId?: number
   ): Promise<{ data: CategoryEntity[]; total: number }> {
-    return await this.readCategoryUseCase.run(page, limit, search)
+    return await this.repository.getCategories(page, limit, search, workspaceId)
   }
 }
