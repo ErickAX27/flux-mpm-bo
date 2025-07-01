@@ -597,4 +597,8 @@ const handleWorkspaceChange = (event: Event): void => {
 .profile-drop {
   color: var(--text-color) !important;
 }
+
+.bi-box{
+  color: #fc6c4c !important;
+}
 </style>

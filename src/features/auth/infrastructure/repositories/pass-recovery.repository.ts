@@ -16,7 +16,7 @@ export class PassRecoveryRepository implements PassRecoveryPort {
    */
   async passRecovery(email: string): Promise<void> {
     try {
-      await api.post('/password-recovery', { email })
+      await api.post('/pass-recovery', { email })
     } catch (error) {
       throw error
     }
