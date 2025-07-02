@@ -31,7 +31,8 @@ export class CreateProjectRepository implements CreateProjectPort {
         updatedAt,
         code,
         uuid,
-        userId
+        userId,
+        projectGid
       } = response.data
       return new ProjectEntity(
         id,
@@ -46,7 +47,8 @@ export class CreateProjectRepository implements CreateProjectPort {
         updatedAt,
         code,
         uuid,
-        userId
+        userId,
+        projectGid
       )
     } catch (error) {
       throw error

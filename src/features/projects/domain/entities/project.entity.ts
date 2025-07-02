@@ -18,6 +18,7 @@ export class ProjectEntity {
    * @param {string} [code] - Código del proyecto
    * @param {string} [uuid] - UUID del proyecto
    * @param {number} [userId] - ID del usuario creador
+   * @param {string} [projectGid] - GID de Asana del proyecto (opcional)
    */
   constructor(
     public readonly id: number,
@@ -32,6 +33,7 @@ export class ProjectEntity {
     public readonly updatedAt?: string,
     public readonly code?: string,
     public readonly uuid?: string,
-    public readonly userId?: number
+    public readonly userId?: number,
+    public readonly projectGid?: string
   ) {}
 }

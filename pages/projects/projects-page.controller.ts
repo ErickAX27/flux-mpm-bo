@@ -3,11 +3,13 @@ import { CreateProjectController } from '@/src/features/projects/infrastructure/
 import { UpdateProjectController } from '@/src/features/projects/infrastructure/controllers/update-project.controller'
 import { DeleteProjectController } from '@/src/features/projects/infrastructure/controllers/delete-project.controller'
 import { GetProjectByIdController } from '@/src/features/projects/infrastructure/controllers/get-project-by-id.controller'
+import { GetAsanaProjectsRepository } from '@/src/features/projects/infrastructure/repositories/get-asana-projects.repository'
 import type { ProjectEntity } from '@/src/features/projects/domain/entities/project.entity'
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import type { CategoryEntity } from '@/src/features/categories/domain/entities/category.entity'
 import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
 import type { AxiosInstance } from 'axios'
+import type { AsanaProjectsResponse } from '@/src/features/projects/infrastructure/repositories/get-asana-projects.repository'
 
 /**
  * Controlador para la página de proyectos
@@ -20,6 +22,7 @@ export class ProjectsPageController {
   private readonly updateController: UpdateProjectController
   private readonly deleteController: DeleteProjectController
   private readonly getProjectByIdController: GetProjectByIdController
+  private readonly getAsanaProjectsRepository: GetAsanaProjectsRepository
 
   constructor() {
     this.readController = new ReadProjectController()
@@ -27,6 +30,7 @@ export class ProjectsPageController {
     this.updateController = new UpdateProjectController()
     this.deleteController = new DeleteProjectController()
     this.getProjectByIdController = new GetProjectByIdController()
+    this.getAsanaProjectsRepository = new GetAsanaProjectsRepository()
   }
 
   /**
@@ -114,5 +118,14 @@ export class ProjectsPageController {
     const api: AxiosInstance = createAxiosInstance('people')
     const response = await api.get('')
     return response.data
+  }
+
+  /**
+   * Obtiene los proyectos de Asana para un workspace
+   * @param {number} workspaceId ID del workspace
+   * @returns {Promise<AsanaProjectsResponse>} Proyectos de Asana
+   */
+  async getAsanaProjects(workspaceId: number): Promise<AsanaProjectsResponse> {
+    return await this.getAsanaProjectsRepository.getAsanaProjects(workspaceId)
   }
 }

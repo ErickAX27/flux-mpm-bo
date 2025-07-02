@@ -149,5 +149,20 @@
   "back_to_dashboard": "Back to Dashboard",
   "select_workspace": "Select Workspace",
   "loading_workspaces": "Loading workspaces...",
-  "no_workspaces_available": "No workspaces available"
+  "no_workspaces_available": "No workspaces available",
+  "unlink_asana_account": "Unlink Asana",
+  "asana_account_unlinked_success": "Asana account unlinked successfully.",
+  "error_unlinking_asana_account": "Error unlinking Asana account.",
+  "select_asana_project": "Select Asana project",
+  "select_asana_project_placeholder": "Select an Asana project...",
+  "import_from_asana": "Import from Asana",
+  "asana_project_selected": "Asana project selected",
+  "asana_project_name": "Project name (Asana)",
+  "asana_project_objectives": "Project objectives (Asana)",
+  "loading_asana_projects": "Loading Asana projects...",
+  "error_loading_asana_projects": "Error loading Asana projects",
+  "no_asana_projects_available": "No Asana projects available",
+  "create_manual_project": "Create project manually",
+  "create_from_asana": "Create from Asana",
+  "project_already_registered": "Project already registered"
 }

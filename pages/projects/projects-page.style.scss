@@ -167,3 +167,53 @@
 .form-label {
   color: var(--text-color) !important;
 }
+
+.asana-gid-icon {
+  position: absolute;
+  right: 0.1rem;
+  top: 8px;
+  font-size: 1.3rem;
+  z-index: 2;
+  background: transparent;
+  padding: 2px 5px;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Estilos para la funcionalidad de Asana */
+.btn-group .btn-check:checked + .btn {
+  background-color: #fc6c4c;
+  border-color: #fc6c4c;
+  color: white;
+}
+
+.btn-group .btn-check:not(:checked) + .btn {
+  background-color: transparent;
+  border-color: #fc6c4c;
+  color: #fc6c4c;
+}
+
+.btn-group .btn-check:not(:checked) + .btn:hover {
+  background-color: #fc6c4c;
+  color: white;
+}
+
+.alert-info {
+  background-color: rgb(252 108 76 / 10%);
+  border-color: rgb(252 108 76 / 30%);
+  color: var(--text-color);
+}
+
+.form-control[readonly] {
+  background-color: var(--bg-card-secondary) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed;
+}
+
+/* Estilos para proyectos ya registrados */
+select option:disabled {
+  color: var(--text-muted);
+  font-style: italic;
+}

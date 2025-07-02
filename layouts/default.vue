@@ -1,14 +1,16 @@
 <template>
   <div class="layout-wrapper">
-    <div class="page-wrapper">
+    <LoadingPage v-if="isLoading" />
+    <div class="page-wrapper" :style="isLoading ? 'pointer-events:none;filter:blur(2px);' : ''">
       <slot />
     </div>
   </div>
 </template>
 
-<script>
-import controller from './default-theme.controller'
-export default controller
+<script setup>
+import LoadingPage from '@/components/loading-page.vue'
+import { useGlobalLoading } from '@/composables/use-global-loading'
+const { isLoading } = useGlobalLoading()
 </script>
 
 <style lang="scss">

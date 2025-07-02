@@ -154,5 +154,17 @@
   "no_workspaces_available": "No hay workspaces disponibles",
   "unlink_asana_account": "Desvincular Asana",
   "asana_account_unlinked_success": "Cuenta de Asana desvinculada exitosamente.",
-  "error_unlinking_asana_account": "Error al desvincular la cuenta de Asana."
+  "error_unlinking_asana_account": "Error al desvincular la cuenta de Asana.",
+  "select_asana_project": "Seleccionar proyecto de Asana",
+  "select_asana_project_placeholder": "Selecciona un proyecto de Asana...",
+  "import_from_asana": "Importar desde Asana",
+  "asana_project_selected": "Proyecto de Asana seleccionado",
+  "asana_project_name": "Nombre del proyecto (Asana)",
+  "asana_project_objectives": "Objetivos del proyecto (Asana)",
+  "loading_asana_projects": "Cargando proyectos de Asana...",
+  "error_loading_asana_projects": "Error al cargar proyectos de Asana",
+  "no_asana_projects_available": "No hay proyectos de Asana disponibles",
+  "create_manual_project": "Crear proyecto manualmente",
+  "create_from_asana": "Crear desde Asana",
+  "project_already_registered": "Proyecto ya registrado"
 }

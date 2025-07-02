@@ -18,6 +18,7 @@ interface ProjectResponse {
   code: string;
   uuid: string;
   userId: number;
+  projectGid?: string;
 }
 
 interface ProjectParams {
@@ -68,7 +69,8 @@ export class ReadProjectRepository implements ReadProjectPort {
           project.updatedAt,
           project.code,
           project.uuid,
-          project.userId
+          project.userId,
+          project.projectGid
         )
     )
 
