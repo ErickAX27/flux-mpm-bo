@@ -1,10 +1,21 @@
 @import '~/src/shared/domain/styles/main';
 
 .dashboard-wrapper {
-  position: relative;
-  min-height: 100vh;
-  background: var(--bg-color);
-  box-shadow: 2px 0 16px rgb(252 108 76 / 10%);
+  width: 99vw;
+  max-width: 1600px;
+  margin: 0 auto;
+
+  @media (width <= 991.98px) {
+    width: 98vw;
+    max-width: 100vw;
+    padding: 1rem 0.5rem;
+  }
+
+  @media (width <= 575.98px) {
+    width: 100vw;
+    max-width: 100vw;
+    padding: 0.5rem 0.2rem;
+  }
 }
 
 .dashboard-navbar {
@@ -52,4 +63,16 @@
 .btn-primary {
   background-color: #fc6c4c !important;
   border-color: #fc6c4c;
+}
+
+@media (width <= 600px) {
+  // ... existing code ...
+}
+
+@media (width <= 900px) {
+  // ... existing code ...
+}
+
+@media (width <= 1200px) {
+  // ... existing code ...
 }

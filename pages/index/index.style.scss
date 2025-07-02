@@ -16,4 +16,31 @@
       border-radius: 50%;
     }
   }
+
+  @media (width >= 1200px) {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  @media (width <= 991.98px) {
+    padding: 1rem;
+  }
+
+  @media (width <= 575.98px) {
+    padding: 0.5rem;
+  }
+}
+
+@media (width <= 600px) {
+  // ... existing code ...
+}
+
+@media (width <= 900px) {
+  // ... existing code ...
+}
+
+@media (width <= 1200px) {
+  // ... existing code ...
 }

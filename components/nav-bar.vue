@@ -10,50 +10,103 @@
       <h5 id="offcanvasWithBothOptionsLabel" class="offcanvas-title">Menú</h5>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
     </div>
-    <div class="offcanvas-body">
+    <div class="offcanvas-body d-flex flex-column gap-3">
       <ul class="navbar-nav flex-column gap-2">
         <li class="nav-item">
-          <NuxtLink
-            class="nav-link"
-            :class="{ active: route.path === '/dashboard' }"
-            to="/dashboard"
-            aria-current="page"
-          >
-            <i class="bi bi-collection" />
-            {{ t('dashboard') }}
+          <NuxtLink class="nav-link" :class="{ active: route.path === '/dashboard' }" to="/dashboard" aria-current="page">
+            <i class="bi bi-collection" /> {{ t('dashboard') }}
           </NuxtLink>
         </li>
         <li class="nav-item">
-          <NuxtLink
-            class="nav-link"
-            :class="{ active: route.path === '/projects' }"
-            to="/projects"
-            aria-current="page"
-          >
-            <i class="bi bi-tools" />
-            {{ t('projects') }}
+          <NuxtLink class="nav-link" :class="{ active: route.path === '/projects' }" to="/projects" aria-current="page">
+            <i class="bi bi-tools" /> {{ t('projects') }}
           </NuxtLink>
         </li>
         <li class="nav-item">
-          <NuxtLink
-            class="nav-link"
-            :class="{ active: route.path === '/categories' }"
-            to="/categories"
-          >
-            <i class="bi bi-boxes" />
-            {{ t('categories') }}
+          <NuxtLink class="nav-link" :class="{ active: route.path === '/categories' }" to="/categories">
+            <i class="bi bi-boxes" /> {{ t('categories') }}
           </NuxtLink>
         </li>
         <li class="nav-item">
-          <NuxtLink
-            class="nav-link"
-            :class="{ active: route.path === '/developers' }"
-            to="/developers"
-          >
+          <NuxtLink class="nav-link" :class="{ active: route.path === '/developers' }" to="/developers">
             <i class="bi bi-code-slash" /> {{ t('developers') }}
           </NuxtLink>
         </li>
       </ul>
+      <div class="d-flex align-items-center mt-3">
+        <span class="me-2" style="font-size: 1rem;"><i class="bi bi-box" /></span>
+        <select
+          class="form-select form-select-sm"
+          style="width: 180px; min-width: 120px; max-width: 200px; font-size: 0.95rem;"
+          :value="selectedWorkspaceId"
+          :disabled="isLoadingWorkspaces"
+          @change="handleWorkspaceChange"
+        >
+          <option v-if="isLoadingWorkspaces" disabled>Cargando...</option>
+          <option v-else-if="workspaces.length === 0" disabled>No hay workspaces</option>
+          <option v-for="ws in workspaces as Workspace[]" :key="ws.id" :value="ws.id">
+            {{ ws.name }}
+          </option>
+        </select>
+      </div>
+      <div class="dropdown user-dropdown d-flex align-items-center mt-3 d-lg-none">
+        <span class="user-email me-2">{{ truncatedEmail }}</span>
+        <button
+          id="userDropdownOffcanvas"
+          class="btn user-btn rounded-circle d-flex align-items-center justify-content-center"
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-haspopup="true"
+        >
+          <span class="user-initial">{{ userInitial }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownOffcanvas">
+          <li>
+            <button class="dropdown-item profile-drop" @click="openProfileModal">
+              {{ t('profile') }}
+            </button>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <button class="dropdown-item text-danger" @click="handleLogout">
+              {{ t('logout') }}
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="dropdown ajustes-dropdown mt-3 d-lg-none">
+        <button
+          id="ajustesDropdownOffcanvas"
+          class="btn btn-outline-secondary"
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-haspopup="true"
+        >
+          <i class="bi bi-nut" />
+        </button>
+        <ul
+          class="dropdown-menu dropdown-menu-end"
+          aria-labelledby="ajustesDropdownOffcanvas"
+          style="min-width: 220px"
+        >
+          <li class="px-3 py-2">
+            <LanguageSwitcher />
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li class="px-3 py-2">
+            <button
+              class="btn w-100"
+              :class="currentTheme === 'light' ? 'btn-dark' : 'btn-light'"
+              @click="toggleThemeHandler"
+            >
+              <i :class="currentTheme === 'light' ? 'bi bi-moon' : 'bi bi-sun'" />
+              {{ currentTheme === 'light' ? 'Oscuro' : 'Claro' }}
+            </button>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
   <nav class="navbar navbar-expand-lg bg-body-tertiary custom-navbar">
@@ -72,38 +125,20 @@
           <i class="bi bi-list" />
         </button>
       </div>
-      <!-- Selector de Workspace pequeño -->
-      <div class="ms-auto me-3 d-flex align-items-center">
-        <span class="me-2 " style="font-size: 1rem;">
-          <i class="bi bi-box" />
-        </span>
-        <select
-          class="form-select form-select-sm"
-          style="width: 180px; min-width: 120px; max-width: 200px; font-size: 0.95rem;"
-          :value="selectedWorkspaceId"
-          :disabled="isLoadingWorkspaces"
-          @change="handleWorkspaceChange"
-        >
-          <option v-if="isLoadingWorkspaces" disabled>Cargando...</option>
-          <option v-else-if="workspaces.length === 0" disabled>No hay workspaces</option>
-          <option v-for="ws in workspaces as Workspace[]" :key="ws.id" :value="ws.id">
-            {{ ws.name }}
-          </option>
-        </select>
-      </div>
       <div class="d-flex align-items-center ms-auto">
-        <div class="dropdown user-dropdown d-flex align-items-center">
-          <span class="user-email me-2">{{ truncatedEmail }}</span>
+        <span class="user-email me-2 d-none d-lg-block">{{ truncatedEmail }}</span>
+        <div class="dropdown user-dropdown d-none d-lg-flex align-items-center">
           <button
-            id="userDropdown"
+            id="userDropdownNavbar"
             class="btn user-btn rounded-circle d-flex align-items-center justify-content-center"
             type="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            aria-haspopup="true"
           >
             <span class="user-initial">{{ userInitial }}</span>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownNavbar">
             <li>
               <button class="dropdown-item profile-drop" @click="openProfileModal">
                 {{ t('profile') }}
@@ -117,18 +152,20 @@
             </li>
           </ul>
         </div>
-        <div class="dropdown ajustes-dropdown">
+        <div class="dropdown ajustes-dropdown d-none d-lg-block">
           <button
-            id="ajustesDropdown"
+            id="ajustesDropdownNavbar"
             class="btn btn-outline-secondary"
             type="button"
             data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-haspopup="true"
           >
             <i class="bi bi-nut" />
           </button>
           <ul
             class="dropdown-menu dropdown-menu-end"
-            aria-labelledby="ajustesDropdown"
+            aria-labelledby="ajustesDropdownNavbar"
             style="min-width: 220px"
           >
             <li class="px-3 py-2">
@@ -180,7 +217,6 @@
                 {{ `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` }}
               </p>
             </div>
-
             <div class="mb-3">
               <h6 class="fw">{{ t('contact_information') }}</h6>
               <p class="mb-1">
@@ -386,7 +422,6 @@ const handleWorkspaceChange = (event: Event): void => {
 
 <style scoped>
 @import '~/src/shared/domain/styles/main.scss';
-
 @import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
 
 .btn {
@@ -398,7 +433,7 @@ const handleWorkspaceChange = (event: Event): void => {
   gap: 1rem;
   justify-content: flex-end;
   align-items: center;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.5rem;
   background: var(--bg-card);
   border-bottom: 1px solid #ddd;
   position: fixed;
@@ -408,6 +443,57 @@ const handleWorkspaceChange = (event: Event): void => {
   z-index: 3000;
   height: 10vh;
   box-sizing: border-box;
+}
+
+@media (min-width: 1200px) {
+  .navbar {
+    padding-left: 2vw;
+    padding-right: 2vw;
+  }
+  .custom-offcanvas {
+    min-width: 300px;
+    width: 18vw;
+  }
+}
+@media (max-width: 991.98px) {
+  .navbar {
+    height: auto;
+    flex-direction: column;
+    padding: 0.5rem 0.2rem;
+  }
+  .custom-offcanvas {
+    width: 80vw;
+    min-width: unset;
+  }
+}
+@media (max-width: 575.98px) {
+  .navbar {
+    padding: 0.2rem 0.1rem;
+  }
+  .custom-offcanvas {
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    top: 0 !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    border-right: none !important;
+    box-shadow: none !important;
+  }
+  .offcanvas-body {
+    padding: 1.5rem 1rem !important;
+    height: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+  .offcanvas-header {
+    padding: 1.2rem 1rem 0.5rem 1rem !important;
+  }
 }
 
 .ajustes-dropdown {

@@ -12,9 +12,32 @@
 }
 
 .dashboard-wrapper {
+  width: 99vw;
+  max-width: 1600px;
+  margin: 0 auto;
   padding: 2rem;
   min-height: 100vh;
   background-color: #f8f9fa;
   margin-top: 60px;
   box-shadow: 0 4px 6px rgb(0 0 0 / 25%);
+
+  @media (width <= 991.98px) {
+    width: 98vw;
+    max-width: 100vw;
+    padding: 1rem 0.5rem;
+  }
+
+  @media (width <= 575.98px) {
+    width: 100vw;
+    max-width: 100vw;
+    padding: 0.5rem 0.2rem;
+  }
+
+  @media (width <= 600px) {
+    // ... existing code ...
+  }
+
+  @media (width <= 900px) {
+    // ... existing code ...
+  }
 }

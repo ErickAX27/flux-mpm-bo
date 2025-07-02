@@ -5,6 +5,21 @@
   min-height: 100dvh;
   background: var(--bg-color);
   color: var(--text-color);
+  width: 99vw;
+  max-width: 1600px;
+  margin: 0 auto;
+
+  @media (width <= 991.98px) {
+    width: 98vw;
+    max-width: 100vw;
+    padding: 1rem 0.5rem;
+  }
+
+  @media (width <= 575.98px) {
+    width: 100vw;
+    max-width: 100vw;
+    padding: 0.5rem 0.2rem;
+  }
 }
 
 .text-secondary {
@@ -106,4 +121,12 @@
 
 .btn {
   border-radius: var(--border-radius);
+}
+
+@media (width <= 600px) {
+  // ... existing code ...
+}
+
+@media (width <= 900px) {
+  // ... existing code ...
 }
