@@ -370,7 +370,11 @@ const saveEditedCategory = async (): Promise<void> => {
     isUpdating.value = true
     const workspaceId = localStorage.getItem('selectedWorkspaceId')
     const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
-    await controller.updateCategory(editedCategory.value.id, editedCategory.value, workspaceIdNumber)
+    await controller.updateCategory(
+      editedCategory.value.id,
+      editedCategory.value,
+      workspaceIdNumber
+    )
     if (editCategoryModal) {
       editCategoryModal.hide()
     }

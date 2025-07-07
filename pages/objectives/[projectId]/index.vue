@@ -1,298 +1,406 @@
 <template>
   <div>
-    <Navbar @logout="handleLogout" />
-    <hr>
-    <div class="dashboard-wrapper container">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>
-          {{ t('objectives_for_project') }} <span class="fw-bold">{{ project?.name }}</span>
-        </h2>
-        <button class="btn btn-primary" @click="openCreateModal">{{ t('new_objective') }}</button>
-      </div>
-
-      <div class="card mb-3">
-        <div class="card-body">
-          <h5 class="card-title">{{ t('project_details') }}</h5>
-          <p class="card-text mb-1">
-            {{ t('project_name') }}: <span class="fw-bold">{{ project?.name }}</span>
-          </p>
-          <p class="card-text mb-1">{{ t('project_description') }}: {{ project?.description }}</p>
-          <p class="card-text mb-1">{{ t('project_code') }}: {{ project?.code }}</p>
-          <p class="card-text mb-1">{{ t('project_status') }}: {{ project?.status }}</p>
-          <p class="card-text mb-1">
-            {{ t('project_manager') }}:
-            {{ project?.personId ? getPersonName(project.personId) : 'N/A' }}
-          </p>
-          <p class="card-text mb-1">
-            {{ t('category') }}:
-            {{ project?.categoryId ? getCategoryName(project.categoryId) : 'N/A' }}
-          </p>
-          <div class="d-flex gap-2 mt-3">
-            <button class="btn btn-success btn-sm" :disabled="isSyncingAsana" @click="syncProjectWithAsana">
-              <span v-if="isSyncingAsana" class="spinner-border spinner-border-sm me-2" role="status" />
-              <i class="bi bi-link-45deg me-1" /> {{ t('link_with_asana') }}
-            </button>
-            <button class="btn btn-secondary btn-sm" @click="goBackToProjects">
-              {{ t('back_to_projects') }}
-            </button>
-          </div>
+    <NuxtLayout>
+      <Navbar @logout="handleLogout" />
+      <hr>
+      <div class="dashboard-wrapper container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2>
+            {{ t('objectives_for_project') }} <span class="fw-bold">{{ project?.name }}</span>
+          </h2>
+          <button class="btn btn-primary" @click="openCreateModal">{{ t('new_objective') }}</button>
         </div>
-      </div>
 
-      <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
-        <input
-          v-model="search"
-          type="text"
-          class="form-control me-2"
-          :placeholder="t('search_objective_placeholder')"
-          @keyup.enter="onSearch"
-        >
-        <button class="btn btn-primary" @click="onSearch">
-          <i class="bi bi-search" />
-        </button>
-      </div>
-
-      <div class="row g-4">
-        <div
-          v-for="objective in filteredAndSortedObjectives"
-          :key="objective.id"
-          class="col-12 col-md-6 d-flex"
-        >
-          <div class="card h-100 w-100">
-            <div class="card-body d-flex flex-column justify-content-between">
-              <div>
-                <h5 class="card-title">{{ objective.name }}</h5>
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-12 col-md-6">
+                <h5 class="card-title">{{ t('project_details') }}</h5>
                 <p class="card-text mb-1">
-                  {{ t('objective_description') }}: {{ objective.objective }}
+                  {{ t('project_name') }}: <span class="fw-bold">{{ project?.name }}</span>
                 </p>
-                <p v-if="objective.code" class="card-text mb-1">
-                  {{ t('objective_code') }}: {{ objective.code }}
+                <p class="card-text mb-1">
+                  {{ t('project_description') }}: {{ project?.description }}
                 </p>
-                <p class="card-text">
-                  <small class="text-secondary">{{ t('created_at') }}:
-                    {{
-                      objective.createdAt
-                        ? new Date(objective.createdAt).toLocaleDateString()
-                        : 'N/A'
-                    }}</small>
+                <p class="card-text mb-1">{{ t('project_code') }}: {{ project?.code }}</p>
+                <p class="card-text mb-1">{{ t('project_status') }}: {{ project?.status }}</p>
+                <p class="card-text mb-1">
+                  {{ t('project_manager') }}:
+                  {{ project?.personId ? getPersonName(project.personId) : 'N/A' }}
                 </p>
+                <p class="card-text mb-1">
+                  {{ t('category') }}:
+                  {{ project?.categoryId ? getCategoryName(project.categoryId) : 'N/A' }}
+                </p>
+                <div class="d-flex gap-2 mt-3">
+                  <button
+                    class="btn btn-success btn-sm"
+                    :disabled="isSyncingAsana"
+                    @click="syncProjectWithAsana"
+                  >
+                    <span
+                      v-if="isSyncingAsana"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                    />
+                    <i class="bi bi-link-45deg me-1" /> {{ t('link_with_asana') }}
+                  </button>
+                  <button class="btn btn-secondary btn-sm" @click="goBackToProjects">
+                    {{ t('back_to_projects') }}
+                  </button>
+                </div>
               </div>
-              <div class="d-flex justify-content-between gap-2 mt-3">
-                <button
-                  class="btn btn-outline-secondary btn-sm flex-fill"
-                  @click="openEditModal(objective)"
+              <div
+                class="col-12 col-md-6 d-flex flex-column justify-content-start align-items-stretch"
+              >
+                <ObjectiveActivityChart
+                  :objectives="objectivesForChart"
+                  :logs="activityLogs"
+                  :scale="chartScale"
+                  @update:scale="(val) => (chartScale = val as ScaleType)"
+                />
+              </div>
+            </div>
+            <div v-if="isAnalysis" class="mt-4 d-flex flex-column align-items-end">
+              <div
+                class="progress w-50 mb-2"
+                role="progressbar"
+                aria-label="Animated striped example"
+                aria-valuenow="0"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                style="height: 1px; min-width: 200px"
+              >
+                <div
+                  class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+                  style="width: 100%"
+                />
+              </div>
+              <div
+                class="progress w-50"
+                role="progressbar"
+                aria-label="Animated striped example"
+                aria-valuenow="0"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                style="height: 20px; min-width: 200px"
+              >
+                <div
+                  class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+                  style="width: 100%"
+                />
+              </div>
+              <div class="text-end mt-2 text-info fw-bold w-50">En fase de análisis</div>
+            </div>
+            <div v-else class="mt-4 d-flex flex-column align-items-end">
+              <div
+                class="progress w-50 mb-2"
+                role="progressbar"
+                aria-label="Progreso del proyecto (delgado)"
+                :aria-valuenow="progressPercent"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                style="height: 1px; min-width: 200px"
+              >
+                <div class="progress-bar bg-success" :style="`width: ${progressPercent}%`" />
+              </div>
+              <div
+                class="progress w-50"
+                role="progressbar"
+                aria-label="Progreso del proyecto"
+                :aria-valuenow="progressPercent"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                style="height: 20px; min-width: 200px; position: relative"
+              >
+                <div
+                  class="progress-bar bg-success d-flex align-items-center justify-content-end pe-3"
+                  :style="`width: ${progressPercent}%;`"
                 >
-                  <i class="bi bi-pencil" />
-                </button>
-                <button
-                  class="btn btn-outline-danger btn-sm flex-fill"
-                  @click="openDeleteModal(objective)"
-                >
-                  <i class="bi bi-trash" />
-                </button>
+                  <span
+                    v-if="progressPercent > 5"
+                    class="fw-bold text-black"
+                    style="position: absolute; right: 10px"
+                  >
+                    {{ t('progress') }} {{ progressPercent }}%</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      <div v-if="!filteredAndSortedObjectives.length" class="alert alert-info mt-3" role="alert">
-        {{ t('no_objectives_found') }}
-      </div>
 
-      <!-- Create Objective Modal -->
-      <div
-        id="createObjectiveModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="createObjectiveModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 id="createObjectiveModalLabel" class="modal-title">
-                {{ t('create_new_objective') }}
-              </h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
-            </div>
-            <div class="modal-body">
-              <form @submit.prevent="saveNewObjective">
-                <div class="mb-3">
-                  <label for="objectiveName" class="form-label">{{ t('objective_name') }}</label>
-                  <input
-                    id="objectiveName"
-                    v-model="newObjective.name"
-                    type="text"
-                    class="form-control"
-                    required
+        <div class="mb-3 d-flex align-items-center" style="max-width: 400px">
+          <input
+            v-model="search"
+            type="text"
+            class="form-control me-2"
+            :placeholder="t('search_objective_placeholder')"
+            @keyup.enter="onSearch"
+          >
+          <button class="btn btn-primary" @click="onSearch">
+            <i class="bi bi-search" />
+          </button>
+        </div>
+
+        <div class="row g-4">
+          <div
+            v-for="objective in filteredAndSortedObjectives"
+            :key="objective.id"
+            class="col-12 col-md-6 d-flex"
+          >
+            <div class="card h-100 w-100">
+              <div class="card-body d-flex flex-column justify-content-between">
+                <div>
+                  <h5 class="card-title">{{ objective.name }}</h5>
+                  <p class="card-text mb-1">
+                    {{ t('objective_description') }}: {{ objective.objective }}
+                  </p>
+                  <p v-if="objective.code" class="card-text mb-1">
+                    {{ t('objective_code') }}: {{ objective.code }}
+                  </p>
+                  <p class="card-text">
+                    <small class="text-secondary">{{ t('created_at') }}:
+                      {{
+                        objective.createdAt
+                          ? new Date(objective.createdAt).toLocaleDateString()
+                          : 'N/A'
+                      }}</small>
+                  </p>
+                </div>
+                <div class="d-flex justify-content-between gap-2 mt-3">
+                  <button
+                    class="btn btn-outline-info btn-sm flex-fill"
+                    @click="viewTasks(objective.id)"
                   >
+                    <i class="bi bi-list-task" />
+                    {{ t('view_tasks') }}
+                  </button>
+                  <button
+                    class="btn btn-outline-secondary btn-sm flex-fill"
+                    @click="openEditModal(objective)"
+                  >
+                    <i class="bi bi-pencil" />
+                  </button>
+                  <button
+                    class="btn btn-outline-danger btn-sm flex-fill"
+                    @click="openDeleteModal(objective)"
+                  >
+                    <i class="bi bi-trash" />
+                  </button>
                 </div>
-                <div class="mb-3">
-                  <label for="objectiveDescription" class="form-label">{{
-                    t('objective_description')
-                  }}</label>
-                  <textarea
-                    id="objectiveDescription"
-                    v-model="newObjective.objective"
-                    class="form-control"
-                    rows="3"
-                    required
-                  />
-                </div>
-                <button type="submit" class="btn btn-primary" :disabled="isCreating">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-if="!filteredAndSortedObjectives.length" class="alert alert-info mt-3" role="alert">
+          {{ t('no_objectives_found') }}
+        </div>
+
+        <!-- Create Objective Modal -->
+        <div
+          id="createObjectiveModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="createObjectiveModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="createObjectiveModalLabel" class="modal-title">
+                  {{ t('create_new_objective') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="saveNewObjective">
+                  <div class="mb-3">
+                    <label for="objectiveName" class="form-label">{{ t('objective_name') }}</label>
+                    <input
+                      id="objectiveName"
+                      v-model="newObjective.name"
+                      type="text"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="objectiveDescription" class="form-label">{{
+                      t('objective_description')
+                    }}</label>
+                    <textarea
+                      id="objectiveDescription"
+                      v-model="newObjective.objective"
+                      class="form-control"
+                      rows="3"
+                      required
+                    />
+                  </div>
+                  <button type="submit" class="btn btn-primary" :disabled="isCreating">
+                    <span
+                      v-if="isCreating"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                    />
+                    {{ isCreating ? t('saving') : t('save') }}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Objective Modal -->
+        <div
+          id="editObjectiveModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="editObjectiveModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="editObjectiveModalLabel" class="modal-title">{{ t('edit_objective') }}</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="saveEditedObjective">
+                  <div class="mb-3">
+                    <label for="editObjectiveName" class="form-label">{{
+                      t('objective_name')
+                    }}</label>
+                    <input
+                      id="editObjectiveName"
+                      v-model="editedObjective.name"
+                      type="text"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="editObjectiveDescription" class="form-label">{{
+                      t('objective_description')
+                    }}</label>
+                    <textarea
+                      id="editObjectiveDescription"
+                      v-model="editedObjective.objective"
+                      class="form-control"
+                      rows="3"
+                      required
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="editObjectiveCode" class="form-label">{{
+                      t('objective_code')
+                    }}</label>
+                    <input
+                      id="editObjectiveCode"
+                      v-model="editedObjective.code"
+                      type="text"
+                      class="form-control"
+                      disabled
+                    >
+                  </div>
+                  <button type="submit" class="btn btn-primary" :disabled="isUpdating">
+                    <span
+                      v-if="isUpdating"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                    />
+                    {{ isUpdating ? t('saving') : t('save_changes') }}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delete Objective Confirmation Modal -->
+        <div
+          id="deleteObjectiveModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="deleteObjectiveModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header bg-danger text-white">
+                <h5 id="deleteObjectiveModalLabel" class="modal-title">
+                  {{ t('confirm_deletion') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close btn-close-white"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                {{ t('confirm_delete_objective_part1')
+                }}<span class="fw-bold">{{ selectedObjectiveToDelete?.name }}</span>{{ t('confirm_delete_objective_part2') }}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  :disabled="isDeleting"
+                  @click="confirmDelete"
+                >
                   <span
-                    v-if="isCreating"
+                    v-if="isDeleting"
                     class="spinner-border spinner-border-sm me-2"
                     role="status"
                   />
-                  {{ isCreating ? t('saving') : t('save') }}
+                  {{ isDeleting ? t('deleting') : t('delete') }}
                 </button>
-              </form>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Edit Objective Modal -->
-      <div
-        id="editObjectiveModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="editObjectiveModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 id="editObjectiveModalLabel" class="modal-title">{{ t('edit_objective') }}</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
-            </div>
-            <div class="modal-body">
-              <form @submit.prevent="saveEditedObjective">
-                <div class="mb-3">
-                  <label for="editObjectiveName" class="form-label">{{
-                    t('objective_name')
-                  }}</label>
-                  <input
-                    id="editObjectiveName"
-                    v-model="editedObjective.name"
-                    type="text"
-                    class="form-control"
-                    required
-                  >
-                </div>
-                <div class="mb-3">
-                  <label for="editObjectiveDescription" class="form-label">{{
-                    t('objective_description')
-                  }}</label>
-                  <textarea
-                    id="editObjectiveDescription"
-                    v-model="editedObjective.objective"
-                    class="form-control"
-                    rows="3"
-                    required
-                  />
-                </div>
-                <div class="mb-3">
-                  <label for="editObjectiveCode" class="form-label">{{
-                    t('objective_code')
-                  }}</label>
-                  <input
-                    id="editObjectiveCode"
-                    v-model="editedObjective.code"
-                    type="text"
-                    class="form-control"
-                    disabled
-                  >
-                </div>
-                <button type="submit" class="btn btn-primary" :disabled="isUpdating">
-                  <span
-                    v-if="isUpdating"
-                    class="spinner-border spinner-border-sm me-2"
-                    role="status"
-                  />
-                  {{ isUpdating ? t('saving') : t('save_changes') }}
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Delete Objective Confirmation Modal -->
-      <div
-        id="deleteObjectiveModal"
-        class="modal fade"
-        tabindex="-1"
-        aria-labelledby="deleteObjectiveModalLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-              <h5 id="deleteObjectiveModalLabel" class="modal-title">
-                {{ t('confirm_deletion') }}
-              </h5>
+        <!-- Toast Container -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+          <div
+            ref="liveToast"
+            class="toast align-items-center text-white border-0"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          >
+            <div class="d-flex">
+              <div class="toast-body" />
               <button
                 type="button"
-                class="btn-close btn-close-white"
-                data-bs-dismiss="modal"
+                class="btn-close btn-close-white me-2 m-auto"
+                data-bs-dismiss="toast"
                 aria-label="Close"
               />
             </div>
-            <div class="modal-body">
-              {{ t('confirm_delete_objective_part1')
-              }}<span class="fw-bold">{{ selectedObjectiveToDelete?.name }}</span>{{ t('confirm_delete_objective_part2') }}
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                {{ t('cancel') }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-danger"
-                :disabled="isDeleting"
-                @click="confirmDelete"
-              >
-                <span
-                  v-if="isDeleting"
-                  class="spinner-border spinner-border-sm me-2"
-                  role="status"
-                />
-                {{ isDeleting ? t('deleting') : t('delete') }}
-              </button>
-            </div>
           </div>
         </div>
       </div>
-
-      <!-- Toast Container -->
-      <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div
-          ref="liveToast"
-          class="toast align-items-center text-white border-0"
-          role="alert"
-          aria-live="assertive"
-          aria-atomic="true"
-        >
-          <div class="d-flex">
-            <div class="toast-body" />
-            <button
-              type="button"
-              class="btn-close btn-close-white me-2 m-auto"
-              data-bs-dismiss="toast"
-              aria-label="Close"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+    </NuxtLayout>
   </div>
 </template>
 
 <script setup lang="ts">
 import Navbar from '@/components/nav-bar.vue'
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Modal, Toast } from 'bootstrap'
 import { useI18n } from 'vue-i18n'
@@ -305,6 +413,12 @@ import { DevelopersPageController } from '@/pages/developers/developers-page.con
 import { ReadCategoryController } from '@/src/features/categories/infrastructure/controllers/read-category.controller'
 import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
 import type { CategoryEntity } from '@/src/features/categories/domain/entities/category.entity'
+import { ReadTaskController } from '@/src/features/tasks/infrastructure/controllers/read-task.controller'
+import type { TaskEntity } from '@/src/features/tasks/domain/entities/task.entity'
+import ObjectiveActivityChart from '~/components/objective-activity-chart.vue'
+import type { ScaleType } from '~/components/objective-activity-chart.vue'
+import { getAsanaLogs } from '@/src/features/projects/infrastructure/repositories/get-asana-logs.repository.js'
+import type { AsanaLog } from '@/src/features/projects/infrastructure/repositories/get-asana-logs.repository'
 
 const route = useRoute()
 const router = useRouter()
@@ -315,6 +429,7 @@ const logoutController = new LogoutController()
 const getProjectByIdController = new GetProjectByIdController()
 const developersPageController = new DevelopersPageController()
 const readCategoryController = new ReadCategoryController()
+const readTaskController = new ReadTaskController()
 
 const projectId = ref<number>(Number(route.params.projectId))
 const objectives = ref<ObjectiveEntity[]>([])
@@ -362,6 +477,12 @@ const isSyncingAsana = ref(false)
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
+
+const allTasks = ref<TaskEntity[]>([])
+const isLoadingTasks = ref(false)
+
+const activityLogs = ref<AsanaLog[]>([])
+const chartScale = ref<ScaleType>('week')
 
 const fetchProjectDetails = async (): Promise<void> => {
   try {
@@ -553,11 +674,44 @@ const syncProjectWithAsana = async (): Promise<void> => {
   }
 }
 
+const viewTasks = (objectiveId: number): void => {
+  router.push(`/tasks/${objectiveId}`)
+}
+
+async function fetchAllTasksForObjectives(): Promise<void> {
+  isLoadingTasks.value = true
+  const tasks: TaskEntity[] = []
+  for (const obj of objectives.value) {
+    try {
+      const res = await readTaskController.getTasks(1, 1000, '', obj.id)
+      tasks.push(...res.data)
+    } catch {
+      // ignorar error de un objetivo
+    }
+  }
+  allTasks.value = tasks
+  isLoadingTasks.value = false
+}
+
+watch(objectives, () => {
+  fetchAllTasksForObjectives()
+})
+
+const fetchAsanaLogs = async (): Promise<void> => {
+  try {
+    if (!project.value?.id) return
+    activityLogs.value = await getAsanaLogs(project.value.id)
+  } catch {
+    activityLogs.value = []
+  }
+}
+
 onMounted(() => {
   fetchProjectDetails()
   fetchObjectives()
   fetchPeople()
   fetchCategories()
+  fetchAsanaLogs()
 
   // Inicializar modales
   const createModalElement = document.getElementById('createObjectiveModal')
@@ -581,6 +735,30 @@ onMounted(() => {
     toastInstance = new Toast(toastElement)
   }
 })
+
+watch(project, () => {
+  fetchAsanaLogs()
+})
+
+const progressPercent = computed(() => {
+  if (!allTasks.value.length) return 0
+  const totalWeight = allTasks.value.reduce((sum, t) => sum + (Number(t.complexityGrade) || 1), 0)
+  const doneWeight = allTasks.value
+    .filter((t) => t.status === 'done')
+    .reduce((sum, t) => sum + (Number(t.complexityGrade) || 1), 0)
+  if (totalWeight === 0) return 0
+  return Math.round((doneWeight / totalWeight) * 100)
+})
+
+const isAnalysis = computed(() => objectives.value.length === 0 || allTasks.value.length === 0)
+
+const objectivesForChart = computed(() =>
+  filteredAndSortedObjectives.value.map((obj) => ({
+    id: obj.id,
+    name: obj.name,
+    gid: obj.code || obj.id // Usar code como gid si existe, si no el id
+  }))
+)
 </script>
 
 <style lang="scss" scoped>

@@ -1,17 +1,17 @@
 import { createAxiosInstance } from '../../../../shared/infrastructure/config/axios.config'
 
 export interface AsanaProject {
-  gid: string
-  name: string
-  notes: string
-  color: string | null
-  archived: boolean
-  modifiedAt: string
+  gid: string;
+  name: string;
+  notes: string;
+  color: string | null;
+  archived: boolean;
+  modifiedAt: string;
 }
 
 export interface AsanaProjectsResponse {
-  projects: AsanaProject[]
-  message: string
+  projects: AsanaProject[];
+  message: string;
 }
 
 /**
@@ -35,4 +35,4 @@ export class GetAsanaProjectsRepository {
       throw new Error(axiosError.response?.data?.message || 'Error al obtener proyectos de Asana')
     }
   }
-} 
+}

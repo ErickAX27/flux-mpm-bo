@@ -15,7 +15,9 @@ export class CreateProjectRepository implements CreateProjectPort {
    * @returns {Promise<ProjectEntity>} Promesa que se resuelve con el proyecto creado
    * @throws {Error} Si ocurre algún error durante la comunicación con la API (ej. validación 422)
    */
-  async createProject(data: Omit<ProjectEntity, 'id'> & { workspaceId?: number }): Promise<ProjectEntity> {
+  async createProject(
+    data: Omit<ProjectEntity, 'id'> & { workspaceId?: number }
+  ): Promise<ProjectEntity> {
     try {
       const response = await api.post('', { ...data, workspaceId: data.workspaceId })
       const {

@@ -41,7 +41,10 @@ export class CategoriesPageController {
    * @returns {Promise<CategoryEntity>} Promesa que se resuelve con la categoría creada
    * @throws {Error} Si ocurre algún error durante la comunicación con la API (ej. validación 422)
    */
-  async createCategory(data: Omit<CategoryEntity, 'id'>, workspaceId?: number): Promise<CategoryEntity> {
+  async createCategory(
+    data: Omit<CategoryEntity, 'id'>,
+    workspaceId?: number
+  ): Promise<CategoryEntity> {
     const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
     return await this.createCategoryController.createCategory(dataWithWorkspace)
   }

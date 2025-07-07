@@ -13,31 +13,49 @@
     <div class="offcanvas-body d-flex flex-column gap-3">
       <ul class="navbar-nav flex-column gap-2">
         <li class="nav-item">
-          <NuxtLink class="nav-link" :class="{ active: route.path === '/dashboard' }" to="/dashboard" aria-current="page">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/dashboard' }"
+            to="/dashboard"
+            aria-current="page"
+          >
             <i class="bi bi-collection" /> {{ t('dashboard') }}
           </NuxtLink>
         </li>
         <li class="nav-item">
-          <NuxtLink class="nav-link" :class="{ active: route.path === '/projects' }" to="/projects" aria-current="page">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/projects' }"
+            to="/projects"
+            aria-current="page"
+          >
             <i class="bi bi-tools" /> {{ t('projects') }}
           </NuxtLink>
         </li>
         <li class="nav-item">
-          <NuxtLink class="nav-link" :class="{ active: route.path === '/categories' }" to="/categories">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/categories' }"
+            to="/categories"
+          >
             <i class="bi bi-boxes" /> {{ t('categories') }}
           </NuxtLink>
         </li>
         <li class="nav-item">
-          <NuxtLink class="nav-link" :class="{ active: route.path === '/developers' }" to="/developers">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/developers' }"
+            to="/developers"
+          >
             <i class="bi bi-code-slash" /> {{ t('developers') }}
           </NuxtLink>
         </li>
       </ul>
       <div class="d-flex align-items-center mt-3">
-        <span class="me-2" style="font-size: 1rem;"><i class="bi bi-box" /></span>
+        <span class="me-2" style="font-size: 1rem"><i class="bi bi-box" /></span>
         <select
           class="form-select form-select-sm"
-          style="width: 180px; min-width: 120px; max-width: 200px; font-size: 0.95rem;"
+          style="width: 180px; min-width: 120px; max-width: 200px; font-size: 0.95rem"
           :value="selectedWorkspaceId"
           :disabled="isLoadingWorkspaces"
           @change="handleWorkspaceChange"
@@ -263,9 +281,9 @@ const person = ref<Person | null>(null)
 const loadingPerson = ref(true)
 
 interface Workspace {
-  id: number
-  name: string
-  description?: string
+  id: number;
+  name: string;
+  description?: string;
 }
 
 const workspaces = ref<Workspace[]>([])
@@ -684,7 +702,7 @@ const handleWorkspaceChange = (event: Event): void => {
   color: var(--text-color) !important;
 }
 
-.bi-box{
+.bi-box {
   color: #fc6c4c !important;
 }
 </style>

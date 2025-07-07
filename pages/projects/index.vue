@@ -32,7 +32,7 @@
               class="col-12 col-sm-6 col-lg-4 d-flex"
             >
               <div class="card h-100 w-100 d-flex flex-column justify-content-between p-3">
-                <div class="d-flex align-items-center mb-3" style="gap: 1rem; position: relative;">
+                <div class="d-flex align-items-center mb-3" style="gap: 1rem; position: relative">
                   <span v-if="proj.projectGid" class="asana-gid-icon text-success">
                     <i class="bi bi-broadcast" />
                   </span>
@@ -223,8 +223,13 @@
                 <!-- Formulario desde Asana -->
                 <form v-if="creationType === 'asana'" @submit.prevent="saveNewProjectFromAsana">
                   <div class="mb-3">
-                    <label for="asanaProjectSelect" class="form-label">{{ t('select_asana_project') }}</label>
-                    <div v-if="isLoadingAsanaProjects" class="d-flex align-items-center justify-content-center p-3">
+                    <label for="asanaProjectSelect" class="form-label">{{
+                      t('select_asana_project')
+                    }}</label>
+                    <div
+                      v-if="isLoadingAsanaProjects"
+                      class="d-flex align-items-center justify-content-center p-3"
+                    >
                       <span class="spinner-border spinner-border-sm me-2" role="status" />
                       {{ t('loading_asana_projects') }}
                     </div>
@@ -249,7 +254,10 @@
                         </span>
                       </option>
                     </select>
-                    <div v-if="availableAsanaProjects.length === 0 && !isLoadingAsanaProjects" class="text-muted mt-2">
+                    <div
+                      v-if="availableAsanaProjects.length === 0 && !isLoadingAsanaProjects"
+                      class="text-muted mt-2"
+                    >
                       {{ t('no_asana_projects_available') }}
                     </div>
                   </div>
@@ -257,7 +265,8 @@
                   <div v-if="selectedAsanaProject" class="alert alert-info">
                     <h6>{{ t('asana_project_selected') }}</h6>
                     <div class="mb-2">
-                      <strong>{{ t('asana_project_name') }}:</strong> {{ selectedAsanaProject.name }}
+                      <strong>{{ t('asana_project_name') }}:</strong>
+                      {{ selectedAsanaProject.name }}
                     </div>
                     <div v-if="selectedAsanaProject.notes">
                       <strong>{{ t('asana_project_objectives') }}:</strong>
@@ -301,7 +310,9 @@
                     >
                   </div>
                   <div class="mb-3">
-                    <label for="asanaProjectStatus" class="form-label">{{ t('project_status') }}</label>
+                    <label for="asanaProjectStatus" class="form-label">{{
+                      t('project_status')
+                    }}</label>
                     <select
                       id="asanaProjectStatus"
                       v-model="newProject.status"
@@ -317,7 +328,9 @@
                     </select>
                   </div>
                   <div class="mb-3">
-                    <label for="asanaProjectPerson" class="form-label">{{ t('project_manager') }}</label>
+                    <label for="asanaProjectPerson" class="form-label">{{
+                      t('project_manager')
+                    }}</label>
                     <select
                       id="asanaProjectPerson"
                       v-model.number="newProject.personId"
@@ -346,7 +359,11 @@
                       </option>
                     </select>
                   </div>
-                  <button type="submit" class="btn btn-primary" :disabled="isCreating || !selectedAsanaProject">
+                  <button
+                    type="submit"
+                    class="btn btn-primary"
+                    :disabled="isCreating || !selectedAsanaProject"
+                  >
                     <span
                       v-if="isCreating"
                       class="spinner-border spinner-border-sm me-2"
@@ -551,7 +568,9 @@ const categories = ref<CategoryEntity[]>([])
 // Variables para la creación de proyectos
 const creationType = ref<'manual' | 'asana'>('manual')
 const newProject = ref<
-  Omit<ProjectEntity, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'code'> & { projectGid?: string }
+  Omit<ProjectEntity, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'code'> & {
+    projectGid?: string;
+  }
 >({ name: '', description: '', status: 'analysis', photo: '', personId: 0, categoryId: 0 })
 
 // Variables para proyectos de Asana
@@ -626,7 +645,7 @@ const fetchAsanaProjects = async (): Promise<void> => {
 }
 
 const isProjectAlreadyRegistered = (gid: string): boolean => {
-  return projects.value.some(project => project.projectGid === gid)
+  return projects.value.some((project) => project.projectGid === gid)
 }
 
 const onAsanaProjectSelect = (): void => {
@@ -711,13 +730,13 @@ const saveNewProjectFromAsana = async (): Promise<void> => {
     isCreating.value = true
     const workspaceId = localStorage.getItem('selectedWorkspaceId')
     const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
-    
+
     // Asegurar que el projectGid esté incluido
     const projectData = {
       ...newProject.value,
       projectGid: selectedAsanaProject.value?.gid
     }
-    
+
     await controller.createProject(projectData, workspaceIdNumber)
     if (createProjectModal) {
       createProjectModal.hide()
@@ -890,5 +909,4 @@ watch(creationType, (newType) => {
 
 <style lang="scss" scoped>
 @import './projects-page.style.scss';
-
 </style>

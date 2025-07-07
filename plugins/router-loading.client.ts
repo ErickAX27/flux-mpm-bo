@@ -13,4 +13,4 @@ export default defineNuxtPlugin(() => {
     // Pequeño delay para que la animación se vea
     setTimeout(() => hideLoading(), 400)
   })
-}) 
+})

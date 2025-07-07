@@ -54,7 +54,10 @@ export class DevelopersPageController {
    * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<DeveloperEntity>} Desarrollador creado
    */
-  async createDeveloper(data: Omit<DeveloperEntity, 'id'>, workspaceId?: number): Promise<DeveloperEntity> {
+  async createDeveloper(
+    data: Omit<DeveloperEntity, 'id'>,
+    workspaceId?: number
+  ): Promise<DeveloperEntity> {
     const dataWithWorkspace = workspaceId ? { ...data, workspaceId } : data
     return await this.createController.createDeveloper(dataWithWorkspace)
   }
@@ -99,7 +102,10 @@ export class DevelopersPageController {
    * @returns {Promise<void>} Solo realiza la acción, el frontend hará fetch después
    */
   async getAsanaAccount(developerId: number): Promise<void> {
-    return await this.getAsanaAccountController.getAsanaAccountRepository.assignGid(developerId, '')
+    return await this.getAsanaAccountController.getAsanaAccountRepository.assignGid(
+      developerId,
+      ''
+    )
   }
 
   /**
@@ -107,7 +113,9 @@ export class DevelopersPageController {
    * @param {number} [workspaceId] ID del workspace
    * @returns {Promise<{ data: DevelopmentCategoryEntity[]; total: number; }>} Lista de categorías
    */
-  async getDevelopmentCategories(workspaceId?: number): Promise<{ data: DevelopmentCategoryEntity[]; total: number }> {
+  async getDevelopmentCategories(
+    workspaceId?: number
+  ): Promise<{ data: DevelopmentCategoryEntity[]; total: number }> {
     const api = createAxiosInstance('development-categories')
     const params = workspaceId ? { workspaceId } : {}
     const response = await api.get('', { params })
@@ -148,7 +156,10 @@ export class DevelopersPageController {
   /**
    * Obtiene la lista de usuarios del workspace de Asana
    */
-  async getAsanaWorkspaceUsers(): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
+  async getAsanaWorkspaceUsers(): Promise<{
+    users: { gid: string; name: string; resourceType: string }[];
+    message: string;
+  }> {
     return await this.getAsanaAccountController.getAsanaAccountRepository.getWorkspaceUsers()
   }
 
@@ -156,13 +167,18 @@ export class DevelopersPageController {
    * Asigna un GID de Asana a un developer
    */
   async assignAsanaGid(developerId: number, asanaGid: string): Promise<void> {
-    return await this.getAsanaAccountController.getAsanaAccountRepository.assignGid(developerId, asanaGid)
+    return await this.getAsanaAccountController.getAsanaAccountRepository.assignGid(
+      developerId,
+      asanaGid
+    )
   }
 
   /**
    * Obtiene la lista de usuarios del workspace de Asana por workspaceId
    */
-  async getAsanaWorkspaceUsersByWorkspaceId(workspaceId: number): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
+  async getAsanaWorkspaceUsersByWorkspaceId(
+    workspaceId: number
+  ): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
     return await this.getAsanaAccountController.getWorkspaceUsersByWorkspaceId(workspaceId)
   }
 

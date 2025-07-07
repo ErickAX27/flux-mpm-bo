@@ -47,11 +47,15 @@
                     </p>
                     <p class="card-text mb-1">
                       <small class="text-secondary">{{ t('created_at') }}:
-                        {{ dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A' }}</small>
+                        {{
+                          dev.createdAt ? new Date(dev.createdAt).toLocaleDateString() : 'N/A'
+                        }}</small>
                     </p>
                     <p class="card-text">
                       <small class="text-secondary">{{ t('updated_at') }}:
-                        {{ dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A' }}</small>
+                        {{
+                          dev.updatedAt ? new Date(dev.updatedAt).toLocaleDateString() : 'N/A'
+                        }}</small>
                     </p>
                   </div>
                   <div class="d-flex justify-content-between gap-2 mt-3">
@@ -434,7 +438,11 @@
                   :disabled="!selectedAsanaUserGid || isAssigningGid"
                   @click="assignAsanaGid"
                 >
-                  <span v-if="isAssigningGid" class="spinner-border spinner-border-sm me-2" role="status" />
+                  <span
+                    v-if="isAssigningGid"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
                   {{ isAssigningGid ? t('saving') : t('link_asana_account') }}
                 </button>
               </div>

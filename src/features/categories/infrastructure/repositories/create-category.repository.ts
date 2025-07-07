@@ -15,7 +15,9 @@ export class CreateCategoryRepository implements CreateCategoryPort {
    * @returns {Promise<CategoryEntity>} Promesa que se resuelve con la categoría creada
    * @throws {Error} Si ocurre algún error durante la comunicación con la API (ej. validación 422)
    */
-  async createCategory(data: Omit<CategoryEntity, 'id'> & { workspaceId?: number }): Promise<CategoryEntity> {
+  async createCategory(
+    data: Omit<CategoryEntity, 'id'> & { workspaceId?: number }
+  ): Promise<CategoryEntity> {
     try {
       const response = await api.post('', { ...data, workspaceId: data.workspaceId })
       const { id, name, description, deletedAt, createdAt, updatedAt } = response.data

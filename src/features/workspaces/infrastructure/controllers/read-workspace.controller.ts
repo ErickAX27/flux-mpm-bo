@@ -6,7 +6,7 @@ import { ReadWorkspaceRepository } from '../repositories/read-workspace.reposito
  */
 export class ReadWorkspaceController {
   private repo = new ReadWorkspaceRepository()
-  
+
   /**
    * Obtiene todos los workspaces disponibles
    * @returns {Promise<Array<{ id: number; name: string; description?: string }>>} Lista de workspaces
@@ -14,4 +14,4 @@ export class ReadWorkspaceController {
   async getWorkspaces(): Promise<Array<{ id: number; name: string; description?: string }>> {
     return await this.repo.getWorkspaces()
   }
-} 
+}

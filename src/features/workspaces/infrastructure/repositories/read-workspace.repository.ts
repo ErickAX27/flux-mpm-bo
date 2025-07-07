@@ -15,4 +15,4 @@ export class ReadWorkspaceRepository {
     const response = await api.get('')
     return response.data
   }
-} 
+}

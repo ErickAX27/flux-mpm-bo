@@ -25,4 +25,4 @@ export class VerifyAsanaEmailController {
   async verifyEmail(developerId: number): Promise<{ exists: boolean; message: string }> {
     return await this.verifyAsanaEmailUseCase.execute(developerId)
   }
-} 
+}

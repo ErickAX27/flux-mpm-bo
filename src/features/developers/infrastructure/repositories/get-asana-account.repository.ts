@@ -32,11 +32,14 @@ export class GetAsanaAccountRepository implements GetAsanaAccountPort {
       )
     } catch (error: unknown) {
       console.error('Error getting Asana account:', error)
-      const axiosError = error as { response?: { status?: number; data?: { message?: string } }; code?: string }
+      const axiosError = error as {
+        response?: { status?: number; data?: { message?: string } };
+        code?: string;
+      }
       console.error('Error response:', axiosError.response)
       console.error('Error status:', axiosError.response?.status)
       console.error('Error data:', axiosError.response?.data)
-      
+
       if (axiosError.response && axiosError.response.status && axiosError.response.status >= 400) {
         throw new Error(axiosError.response.data?.message || 'Error al obtener cuenta de Asana')
       }
@@ -51,15 +54,21 @@ export class GetAsanaAccountRepository implements GetAsanaAccountPort {
    * Obtiene la lista de usuarios del workspace de Asana
    * @returns {Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }>} Lista de usuarios
    */
-  async getWorkspaceUsers(): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
+  async getWorkspaceUsers(): Promise<{
+    users: { gid: string; name: string; resourceType: string }[];
+    message: string;
+  }> {
     try {
       const api = createAxiosInstance('developers')
       const response = await api.get('/asana-workspace-users')
-      const data = response.data as { users: { gid: string; name: string; resourceType: string }[]; message: string }
-      
+      const data = response.data as {
+        users: { gid: string; name: string; resourceType: string }[];
+        message: string;
+      }
+
       // Mapear resource_type a resourceType para mantener consistencia con camelCase
       return {
-        users: data.users.map(user => ({
+        users: data.users.map((user) => ({
           gid: user.gid,
           name: user.name,
           resourceType: user.resourceType
@@ -94,13 +103,18 @@ export class GetAsanaAccountRepository implements GetAsanaAccountPort {
    * @param {number} workspaceId - ID del workspace para obtener usuarios
    * @returns {Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }>} Lista de usuarios del workspace con sus GIDs y nombres
    */
-  async getWorkspaceUsersByWorkspaceId(workspaceId: number): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
+  async getWorkspaceUsersByWorkspaceId(
+    workspaceId: number
+  ): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
     try {
       const api = createAxiosInstance('developers')
       const response = await api.get(`/workspace/${workspaceId}/asana-workspace-users`)
-      const data = response.data as { users: { gid: string; name: string; resourceType: string }[]; message: string }
+      const data = response.data as {
+        users: { gid: string; name: string; resourceType: string }[];
+        message: string;
+      }
       return {
-        users: data.users.map(user => ({
+        users: data.users.map((user) => ({
           gid: user.gid,
           name: user.name,
           resourceType: user.resourceType
@@ -124,7 +138,9 @@ export class GetAsanaAccountRepository implements GetAsanaAccountPort {
       await api.delete(`/${developerId}/unsync`)
     } catch (error: unknown) {
       const axiosError = error as { response?: { data?: { message?: string } } }
-      throw new Error(axiosError.response?.data?.message || 'Error al desvincular developer de Asana')
+      throw new Error(
+        axiosError.response?.data?.message || 'Error al desvincular developer de Asana'
+      )
     }
   }
-} 
+}

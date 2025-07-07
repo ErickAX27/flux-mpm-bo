@@ -33,7 +33,9 @@ export class GetAsanaAccountController {
    * @param {number} workspaceId - ID del workspace para obtener usuarios
    * @returns {Promise<{ users: { gid: string; name: string; resourceType: string; }[]; message: string; }>} Lista de usuarios del workspace
    */
-  async getWorkspaceUsersByWorkspaceId(workspaceId: number): Promise<{ users: { gid: string; name: string; resourceType: string; }[]; message: string; }> {
+  async getWorkspaceUsersByWorkspaceId(
+    workspaceId: number
+  ): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
     return await this.getAsanaAccountRepository.getWorkspaceUsersByWorkspaceId(workspaceId)
   }
 
@@ -45,4 +47,4 @@ export class GetAsanaAccountController {
   async unsyncDeveloper(developerId: number): Promise<void> {
     return await this.getAsanaAccountRepository.unsyncDeveloper(developerId)
   }
-} 
+}

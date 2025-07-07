@@ -20,4 +20,4 @@ export class GetAsanaAccountUseCase {
   async execute(developerId: number): Promise<DeveloperEntity> {
     return await this.getAsanaAccountPort.getAsanaAccount(developerId)
   }
-} 
+}

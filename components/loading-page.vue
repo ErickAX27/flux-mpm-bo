@@ -11,8 +11,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
-</script>
+<script setup lang="ts"></script>
 
 <style lang="scss">
 .loading-overlay {
@@ -54,13 +53,26 @@
     height: 8vw;
   }
 }
-.dot-1 { animation-delay: 0s; }
-.dot-2 { animation-delay: 0.2s; }
-.dot-3 { animation-delay: 0.4s; }
+.dot-1 {
+  animation-delay: 0s;
+}
+.dot-2 {
+  animation-delay: 0.2s;
+}
+.dot-3 {
+  animation-delay: 0.4s;
+}
 
 @keyframes bounce {
-  0%, 100% { transform: translateY(0); opacity: 0.85; }
-  50% { transform: translateY(-18px); opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-18px);
+    opacity: 1;
+  }
 }
 
 .main-rect {
@@ -73,7 +85,7 @@
   background: #ff6a00;
   border-radius: 18px;
   position: relative;
-  box-shadow: 0 0 0 6px #FE9D00 inset;
+  box-shadow: 0 0 0 6px #fe9d00 inset;
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
@@ -87,8 +99,15 @@
   }
 }
 @keyframes pop {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 6px #ffb733 inset; }
-  50% { transform: scale(1.08); box-shadow: 0 0 0 12px #ffb733 inset; }
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px #ffb733 inset;
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 12px #ffb733 inset;
+  }
 }
 .main-rect-corner {
   width: 18px;
