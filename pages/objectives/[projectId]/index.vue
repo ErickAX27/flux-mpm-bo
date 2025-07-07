@@ -45,6 +45,9 @@
                     />
                     <i class="bi bi-link-45deg me-1" /> {{ t('link_with_asana') }}
                   </button>
+                  <button class="btn btn-warning btn-sm" @click="openAsanaWebhookModal">
+                    <i class="bi bi-bell" /> Monitoreo de Asana
+                  </button>
                   <button class="btn btn-secondary btn-sm" @click="goBackToProjects">
                     {{ t('back_to_projects') }}
                   </button>
@@ -373,6 +376,52 @@
           </div>
         </div>
 
+        <!-- Modal de confirmación para restablecer monitoreo Asana -->
+        <div
+          id="asanaWebhookModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="asanaWebhookModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header bg-warning">
+                <h5 id="asanaWebhookModalLabel" class="modal-title text-dark">
+                  Confirmar restablecimiento de monitoreo
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body text-dark">
+                Solo se debe de restablecer el monitoreo si no se registran cambios desde asana
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-warning"
+                  :disabled="isCreatingWebhook"
+                  @click="confirmAsanaWebhook"
+                >
+                  <span
+                    v-if="isCreatingWebhook"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  Confirmar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Toast Container -->
         <div class="toast-container position-fixed bottom-0 end-0 p-3">
           <div
@@ -419,6 +468,7 @@ import ObjectiveActivityChart from '~/components/objective-activity-chart.vue'
 import type { ScaleType } from '~/components/objective-activity-chart.vue'
 import { getAsanaLogs } from '@/src/features/projects/infrastructure/repositories/get-asana-logs.repository.js'
 import type { AsanaLog } from '@/src/features/projects/infrastructure/repositories/get-asana-logs.repository'
+import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 
 const route = useRoute()
 const router = useRouter()
@@ -474,6 +524,7 @@ const isCreating = ref(false)
 const isUpdating = ref(false)
 const isDeleting = ref(false)
 const isSyncingAsana = ref(false)
+const isCreatingWebhook = ref(false)
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
@@ -483,6 +534,8 @@ const isLoadingTasks = ref(false)
 
 const activityLogs = ref<AsanaLog[]>([])
 const chartScale = ref<ScaleType>('week')
+
+const asanaWebhookModal = ref<Modal | null>(null)
 
 const fetchProjectDetails = async (): Promise<void> => {
   try {
@@ -734,6 +787,11 @@ onMounted(() => {
   if (toastElement) {
     toastInstance = new Toast(toastElement)
   }
+
+  const webhookModalElement = document.getElementById('asanaWebhookModal')
+  if (webhookModalElement) {
+    asanaWebhookModal.value = new Modal(webhookModalElement)
+  }
 })
 
 watch(project, () => {
@@ -759,6 +817,33 @@ const objectivesForChart = computed(() =>
     gid: obj.code || obj.id // Usar code como gid si existe, si no el id
   }))
 )
+
+const openAsanaWebhookModal = (): void => {
+  if (asanaWebhookModal.value) asanaWebhookModal.value.show()
+}
+
+const confirmAsanaWebhook = (): void => {
+  if (asanaWebhookModal.value) asanaWebhookModal.value.hide()
+  createAsanaWebhook()
+}
+
+const createAsanaWebhook = async (): Promise<void> => {
+  if (!project.value?.id) return
+  isCreatingWebhook.value = true
+  const axios = createAxiosInstance('asana')
+  try {
+    const response = await axios.post(`/projects/${project.value.id}/webhooks`)
+    if (response.status === 201) {
+      showToast(response.data.message || 'Webhook creado exitosamente', 'bg-success')
+    } else {
+      showToast('Error al crear el webhook', 'bg-danger')
+    }
+  } catch {
+    showToast('Error al crear el webhook', 'bg-danger')
+  } finally {
+    isCreatingWebhook.value = false
+  }
+}
 </script>
 
 <style lang="scss" scoped>
