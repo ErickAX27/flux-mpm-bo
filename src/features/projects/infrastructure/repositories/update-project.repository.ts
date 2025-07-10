@@ -57,4 +57,16 @@ export class UpdateProjectRepository implements UpdateProjectPort {
       throw error // Propagar el error para que el controlador de la página lo maneje (toasts)
     }
   }
+
+  /**
+   *
+   */
+  async updateAutoSync(id: number, autoSync: number): Promise<{ id: number; autoSync: number }> {
+    try {
+      const response = await api.put(`/${id}/auto-sync`, { autoSync })
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  }
 }

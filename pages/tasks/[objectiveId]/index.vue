@@ -5,9 +5,14 @@
       <hr>
       <div class="dashboard-wrapper container">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2>
-            {{ t('tasks_for_objective') }} <span class="fw-bold">{{ objective?.name }}</span>
-          </h2>
+          <div class="d-flex align-items-center">
+            <button class="btn btn-link p-0 me-2" style="font-size: 1.5rem;" @click="goBackToObjectives">
+              <i class="bi bi-caret-left" />
+            </button>
+            <h2 class="mb-0">
+              {{ t('tasks_for_objective') }} <span class="fw-bold">{{ objective?.name }}</span>
+            </h2>
+          </div>
           <button class="btn btn-primary" @click="openCreateModal">{{ t('new_task') }}</button>
         </div>
 
@@ -24,9 +29,22 @@
               {{ t('objective_code') }}: {{ objective.code }}
             </p>
             <div class="d-flex gap-2 mt-3">
-              <button class="btn btn-secondary btn-sm" @click="goBackToObjectives">
-                {{ t('back_to_objectives') }}
-              </button>
+              <!-- Indicador de AutoSync -->
+              <div v-if="project !== null" class="d-flex align-items-center">
+                <div class="form-check form-switch">
+                  <input
+                    id="autoSync-indicator"
+                    class="form-check-input"
+                    type="checkbox"
+                    :checked="project?.autoSync === 1"
+                    disabled
+                  >
+                  <label class="form-check-label" for="autoSync-indicator">
+                    <i class="bi bi-link-45deg me-1" />
+                    AutoSync
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -452,30 +470,27 @@
                       >
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label">{{ t('start_date') }}</label>
-                      <input
-                        v-model="newTask.startDate"
-                        type="date"
-                        class="form-control"
-                        required
-                        :style="{ background: '#FCE5CD' }"
-                      >
-                      <div v-if="startDateError" style="color: #d32f2f; font-size: 0.9em">
-                        {{ startDateError }}
-                      </div>
+                      <label class="form-label">Fecha de inicio</label>
+                      <input v-model="newTaskDate" type="date" class="form-control" required>
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label">{{ t('end_date') }}</label>
+                      <label class="form-label">Hora de inicio</label>
                       <input
-                        v-model="newTask.endDate"
-                        type="date"
+                        v-model="newTaskTime"
+                        :type="is24HourFormat ? 'time' : 'text'"
                         class="form-control"
                         required
-                        :style="{ background: '#FCE5CD' }"
+                        :placeholder="is24HourFormat ? 'HH:mm' : 'hh:mm a'"
                       >
-                      <div v-if="endDateError" style="color: #d32f2f; font-size: 0.9em">
-                        {{ endDateError }}
-                      </div>
+                    </div>
+                    <div class="col-md-12">
+                      <label class="form-label">Fecha y hora de fin</label>
+                      <input
+                        :value="newTaskEndDate && newTaskEndTime ? DateTime.fromFormat(`${newTaskEndDate} ${newTaskEndTime}`, 'yyyy-MM-dd HH:mm').toFormat('yyyy-MM-dd HH:mm') : 'Fecha y hora de fin calculada'"
+                        class="form-control"
+                        readonly
+                        placeholder="Fecha y hora de fin calculada"
+                      >
                     </div>
                   </div>
                   <div class="mt-4 d-flex justify-content-end gap-2">
@@ -542,11 +557,12 @@
                     />
                   </div>
                   <div class="mb-3">
+                    <label class="form-label">{{ t('start_date') }}</label>
+                    <input v-model="editTask.startDate" type="date" class="form-control" required>
+                  </div>
+                  <div class="mb-3">
                     <label class="form-label">{{ t('end_date') }}</label>
-                    <input v-model="editTask.endDate" type="date" class="form-control">
-                    <div v-if="editEndDateError" style="color: #d32f2f; font-size: 0.9em">
-                      {{ editEndDateError }}
-                    </div>
+                    <input v-model="editTaskEndDate" type="date" class="form-control disabled" readonly>
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ t('status') }}</label>
@@ -643,6 +659,9 @@ import { GetObjectiveByIdController } from '@/src/features/objectives/infrastruc
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import { ReadCategoryController } from '@/src/features/categories/infrastructure/controllers/read-category.controller'
 import type { CategoryEntity } from '@/src/features/categories/domain/entities/category.entity'
+import { GetProjectByIdController } from '@/src/features/projects/infrastructure/controllers/get-project-by-id.controller'
+import type { ProjectEntity } from '@/src/features/projects/domain/entities/project.entity'
+import { DateTime } from 'luxon'
 
 const route = useRoute()
 const router = useRouter()
@@ -652,10 +671,12 @@ const tasksPageController = new TasksPageController()
 const logoutController = new LogoutController()
 const getObjectiveByIdController = new GetObjectiveByIdController()
 const readCategoryController = new ReadCategoryController()
+const getProjectByIdController = new GetProjectByIdController()
 
 const objectiveId = ref<number>(Number(route.params.objectiveId))
 const tasks = ref<TaskEntity[]>([])
 const objective = ref<ObjectiveEntity | null>(null)
+const project = ref<ProjectEntity | null>(null)
 
 const page = ref(1)
 const limit = ref(6)
@@ -686,9 +707,43 @@ const formatDate = (dateString: string): string => {
 const fetchObjectiveDetails = async (): Promise<void> => {
   try {
     objective.value = await getObjectiveByIdController.getObjectiveById(objectiveId.value)
+    // Obtener los detalles del proyecto para verificar AutoSync
+    if (objective.value?.projectId) {
+      await fetchProjectDetails(objective.value.projectId)
+    }
   } catch (error) {
     console.error('Error loading objective details:', error)
     showToast(t('error_loading_objective_details'), 'bg-danger')
+  }
+}
+
+const fetchProjectDetails = async (projectId: number): Promise<void> => {
+  try {
+    const proyectoRecibido = await getProjectByIdController.getProjectById(projectId)
+    // Forzamos autoSync a número para evitar problemas de comparación
+    project.value = {
+      ...proyectoRecibido,
+      autoSync: Number(proyectoRecibido.autoSync)
+    }
+  } catch (error) {
+    console.error('Error loading project details:', error)
+  }
+}
+
+// Función de sincronización con Asana
+const syncProjectWithAsana = async (): Promise<void> => {
+  if (!project.value?.id) return
+  try {
+    const axios = createAxiosInstance('projects')
+    const response = await axios.post(`/${project.value.id}/asana-sync`)
+    if (response.status === 200) {
+      showToast('Sincronización con Asana exitosa', 'bg-success')
+    } else {
+      showToast('Error en la sincronización con Asana', 'bg-danger')
+    }
+  } catch (error) {
+    showToast('Error en la sincronización con Asana', 'bg-danger')
+    console.error('Error syncing project with Asana:', error)
   }
 }
 
@@ -734,6 +789,7 @@ interface Developer {
   name: string;
   asanaAccountGid: string | null;
   personId: number;
+  developmentCategoryId: number | null;
 }
 interface Person {
   id: number;
@@ -782,9 +838,10 @@ const editTask = ref<{
   id: number | null;
   taskTitle: string;
   description: string;
+  startDate: string;
   endDate: string;
   status: 'in_progress' | 'done';
-}>({ id: null, taskTitle: '', description: '', endDate: '', status: 'in_progress' })
+}>({ id: null, taskTitle: '', description: '', startDate: '', endDate: '', status: 'in_progress' })
 
 // Datos para eliminar tarea
 const deleteTaskData = ref<{ id: number; taskTitle?: string } | null>(null)
@@ -873,6 +930,7 @@ const openEditModal = (task: TaskEntity): void => {
     id: task.id,
     taskTitle: task.taskTitle || '',
     description: task.description || '',
+    startDate: task.startDate && typeof task.startDate === 'string' ? task.startDate.split('T')[0] : '',
     endDate: task.endDate && typeof task.endDate === 'string' ? task.endDate.split('T')[0] : '',
     status: task.status === 'done' ? 'done' : 'in_progress'
   }
@@ -898,30 +956,19 @@ const endDateError = ref('')
 
 watch(
   () => newTask.value.startDate,
-  (val) => {
-    startDateError.value = ''
+  (val): void => {
     if (val) {
-      const start = new Date(val)
-      start.setHours(0, 0, 0, 0)
-      if (start < today) {
-        startDateError.value = 'La fecha de inicio no puede ser anterior a hoy.'
-      }
-      if (newTask.value.endDate) {
-        const end = new Date(newTask.value.endDate)
-        end.setHours(0, 0, 0, 0)
-        if (end < start) {
-          endDateError.value = 'La fecha de fin no puede ser anterior a la fecha de inicio.'
-        } else {
-          endDateError.value = ''
-        }
-      }
+      const dt = DateTime.fromISO(val)
+      newTaskDate.value = dt.toFormat('yyyy-MM-dd')
+      newTaskTime.value = dt.toFormat('HH:mm')
     }
-  }
+  },
+  { immediate: true }
 )
 
 watch(
   () => newTask.value.endDate,
-  (val) => {
+  (val): void => {
     endDateError.value = ''
     if (val && newTask.value.startDate) {
       const start = new Date(newTask.value.startDate)
@@ -941,7 +988,7 @@ const isDateValid = computed(() => !startDateError.value && !endDateError.value)
 const editEndDateError = ref('')
 watch(
   () => editTask.value.endDate,
-  (val) => {
+  (val): void => {
     editEndDateError.value = ''
     if (val) {
       const today = new Date()
@@ -955,6 +1002,133 @@ watch(
   }
 )
 const isEditDateValid = computed(() => !editEndDateError.value)
+
+// --- NUEVO: Estado para formato de hora ---
+const is24HourFormat = ref(true)
+
+// --- NUEVO: Estado para campos separados de fecha y hora ---
+const newTaskDate = ref('')
+const newTaskTime = ref('')
+const newTaskEndDate = ref('')
+const newTaskEndTime = ref('')
+const editTaskDate = ref('')
+const editTaskTime = ref('')
+const editTaskEndDate = ref('')
+const editTaskEndTime = ref('')
+
+// --- NUEVO: Watch para autoselección de categoría de desarrollo ---
+watch(
+  () => newTask.value.developerId,
+  (devId): void => {
+    const dev = developers.value.find(d => d.id === devId)
+    if (dev && dev.developmentCategoryId) {
+      newTask.value.developmentLevel = dev.developmentCategoryId
+    }
+  }
+)
+
+// --- NUEVO: Watch para actualizar fecha/hora de fin automáticamente ---
+watch([
+  (): string => newTaskDate.value,
+  (): string => newTaskTime.value,
+  (): string => assignedActualHours.value
+], ([date, time, hours]: [string, string, string]): void => {
+  if (date && time && hours) {
+    let remaining = Number(hours)
+    let current = DateTime.fromFormat(`${date} ${time}`, 'yyyy-MM-dd HH:mm')
+    // Si la hora de inicio es antes de las 9, poner a las 9
+    if (current.hour < 9) current = current.set({ hour: 9, minute: 0 })
+    // Si la hora de inicio es después de las 14, saltar al siguiente día hábil a las 9
+    if (current.hour >= 14) {
+      do {
+        current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+      } while (current.weekday > 5)
+    }
+    while (remaining > 0) {
+      // Saltar fines de semana
+      if (current.weekday > 5) {
+        current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+        continue
+      }
+      // Calcular horas disponibles en el día (de 9 a 14)
+      const endOfWork = current.set({ hour: 14, minute: 0 })
+      const available = (endOfWork.diff(current, 'hours').hours)
+      if (available <= 0) {
+        current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+        continue
+      }
+      const toAdd = Math.min(available, remaining)
+      current = current.plus({ hours: toAdd })
+      remaining -= toAdd
+      // Si llegamos a las 14:00, saltar al siguiente día hábil a las 9
+      if (current.hour >= 14) {
+        current = current.set({ hour: 14, minute: 0 })
+        if (remaining > 0) {
+          do {
+            current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+          } while (current.weekday > 5)
+        }
+      }
+    }
+    newTaskEndDate.value = current.toFormat('yyyy-MM-dd')
+    newTaskEndTime.value = current.toFormat('HH:mm')
+    newTask.value.endDate = current.toISO() || ''
+  }
+})
+
+// --- NUEVO: Watch para sincronizar campos de fecha/hora con newTask ---
+watch(
+  () => newTask.value.startDate,
+  (val): void => {
+    if (val) {
+      const dt = DateTime.fromISO(val)
+      newTaskDate.value = dt.toFormat('yyyy-MM-dd')
+      newTaskTime.value = dt.toFormat('HH:mm')
+    }
+  },
+  { immediate: true }
+)
+watch(
+  [(): string => newTaskDate.value, (): string => newTaskTime.value],
+  ([date, time]: [string, string]): void => {
+    if (date && time) {
+      const dt = DateTime.fromFormat(`${date} ${time}`, 'yyyy-MM-dd HH:mm')
+      newTask.value.startDate = dt.toISO() || ''
+    }
+  }
+)
+
+watch(
+  () => editTask.value.endDate,
+  (val): void => {
+    if (val) {
+      const dt = DateTime.fromISO(val)
+      editTaskEndDate.value = dt.toFormat('yyyy-MM-dd')
+      editTaskEndTime.value = dt.toFormat('HH:mm')
+    }
+  },
+  { immediate: true }
+)
+watch(
+  () => editTask.value.startDate,
+  (val): void => {
+    if (val) {
+      const dt = DateTime.fromISO(val)
+      editTaskDate.value = dt.toFormat('yyyy-MM-dd')
+      editTaskTime.value = dt.toFormat('HH:mm')
+    }
+  },
+  { immediate: true }
+)
+watch(
+  [(): string => editTaskDate.value, (): string => editTaskTime.value],
+  ([date, time]: [string, string]): void => {
+    if (date && time) {
+      const dt = DateTime.fromFormat(`${date} ${time}`, 'yyyy-MM-dd HH:mm')
+      editTask.value.startDate = dt.toISO() || ''
+    }
+  }
+)
 
 // --- SPINNERS ---
 const isCreating = ref(false)
@@ -1012,11 +1186,19 @@ const handleCreateTask = async (): Promise<void> => {
       endDate: newTask.value.endDate
     }
     await tasksPageController.createTask(payload)
+    if (project.value?.autoSync === 1) {
+      await syncProjectWithAsana()
+    }
     showToast(t('operation_successful'), 'bg-success')
     closeCreateModal()
     fetchTasks()
-  } catch {
-    // Error silenciado intencionalmente
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
   } finally {
     isCreating.value = false
   }
@@ -1031,11 +1213,19 @@ const handleEditTask = async (): Promise<void> => {
       endDate: editTask.value.endDate,
       status: editTask.value.status
     })
+    if (project.value?.autoSync === 1) {
+      await syncProjectWithAsana()
+    }
     showToast(t('operation_successful'), 'bg-success')
     closeEditModal()
     fetchTasks()
-  } catch {
-    // Error silenciado intencionalmente
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
   } finally {
     isUpdating.value = false
   }
@@ -1046,11 +1236,19 @@ const handleDeleteTask = async (): Promise<void> => {
   try {
     if (!deleteTaskData.value) return
     await tasksPageController.deleteTask(deleteTaskData.value.id)
+    if (project.value?.autoSync === 1) {
+      await syncProjectWithAsana()
+    }
     showToast(t('operation_successful'), 'bg-success')
     closeDeleteModal()
     fetchTasks()
-  } catch {
-    // Error silenciado intencionalmente
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
   } finally {
     isDeleting.value = false
   }
@@ -1090,6 +1288,7 @@ const fetchCategories = async (): Promise<void> => {
 const showToast = (message: string, bgClass: string): void => {
   if (liveToast.value) {
     const toastElement = liveToast.value
+    toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info', 'bg-primary', 'bg-secondary', 'bg-dark', 'bg-light')
     toastElement.classList.add(bgClass)
     const toastBody = toastElement.querySelector('.toast-body')
     if (toastBody) {

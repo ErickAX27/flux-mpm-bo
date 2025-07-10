@@ -463,6 +463,10 @@ const handleWorkspaceChange = (event: Event): void => {
   box-sizing: border-box;
 }
 
+.offcanvas {
+  margin-top: 10vh !important;
+}
+
 @media (min-width: 1200px) {
   .navbar {
     padding-left: 2vw;

@@ -23,12 +23,18 @@
   color: var(--text-color) !important;
 }
 
+.bi-caret-left {
+  color: var(--text-color) !important;
+}
+
 /* Selectores específicos */
 .dashboard-wrapper {
   padding: 3rem;
   min-height: 100dvh;
+  margin-top: 6vh;
+  width: 99vw;
+  max-width: 2560px;
   background: var(--bg-color);
-  margin-top: 0;
   color: var(--text-color);
 
   .card {
@@ -121,7 +127,11 @@
 }
 
 .modal {
-  z-index: 9999;
+  z-index: 9998 !important;
+}
+
+.toast-container {
+  z-index: 9999 !important;
 }
 
 .form-control {
@@ -140,4 +150,8 @@
 
 .btn {
   border-radius: var(--border-radius);
+}
+
+label {
+  color: var(--text-color) !important;
 }

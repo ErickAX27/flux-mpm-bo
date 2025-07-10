@@ -30,7 +30,11 @@ export class GetProjectByIdRepository implements GetProjectByIdPort {
         updatedAt,
         code,
         uuid,
-        userId
+        userId,
+        projectGid,
+        teamGid,
+        webhookOn,
+        autoSync
       } = response.data
       return new ProjectEntity(
         id,
@@ -45,7 +49,11 @@ export class GetProjectByIdRepository implements GetProjectByIdPort {
         updatedAt,
         code,
         uuid,
-        userId
+        userId,
+        projectGid,
+        teamGid,
+        webhookOn,
+        autoSync
       )
     } catch (error) {
       throw error // Propagar el error para que el controlador de la página lo maneje (toasts)

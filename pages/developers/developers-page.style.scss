@@ -38,10 +38,10 @@
   padding: 1rem;
   min-height: 100dvh;
   background: var(--bg-color);
-  margin-top: 20px;
+  margin-top: 10vh;
   color: var(--text-color);
   width: 99vw;
-  max-width: 1600px;
+  max-width: 2560px;
 
   @media (width <= 991.98px) {
     width: 98vw;
@@ -183,7 +183,11 @@
 }
 
 .modal {
-  z-index: 9999;
+  z-index: 9998 !important;
+}
+
+.toast-container {
+  z-index: 9999 !important;
 }
 
 .btn-primary {

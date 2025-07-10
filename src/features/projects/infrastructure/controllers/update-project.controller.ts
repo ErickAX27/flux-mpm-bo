@@ -34,4 +34,14 @@ export class UpdateProjectController {
   ): Promise<ProjectEntity> {
     return await this.updateProjectUseCase.run(id, data)
   }
+
+  /**
+   * Actualiza el campo autoSync de un proyecto existente
+   * @param {number} id - ID del proyecto a actualizar
+   * @param {number} autoSync - Valor de auto sincronización (1 o 0)
+   * @returns {Promise<{ id: number; autoSync: number }>} Promesa que resuelve con el id y el valor actualizado de autoSync
+   */
+  public async updateAutoSync(id: number, autoSync: number): Promise<{ id: number; autoSync: number }> {
+    return await this.updateProjectUseCase.runAutoSync(id, autoSync)
+  }
 }

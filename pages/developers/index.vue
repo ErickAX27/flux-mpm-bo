@@ -2,9 +2,6 @@
   <div>
     <NuxtLayout>
       <Navbar @logout="handleLogout" />
-      <hr>
-      <hr>
-      <hr>
       <div class="dashboard-wrapper container">
         <!-- Tarjeta de encabezado -->
         <div class="header-card">
@@ -616,6 +613,7 @@ const clearAsanaModalState = (): void => {
 const showToast = (message: string, bgClass: string): void => {
   if (liveToast.value) {
     const toastElement = liveToast.value
+    toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info', 'bg-primary', 'bg-secondary', 'bg-dark', 'bg-light')
     toastElement.classList.add(bgClass)
     const toastBody = toastElement.querySelector('.toast-body')
     if (toastBody) {
@@ -789,9 +787,14 @@ const saveNewDeveloper = async (): Promise<void> => {
     showToast(t('operation_successful'), 'bg-success')
     fetchDevelopers()
     await fetchPeople()
-  } catch (error) {
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
     console.error('Error creating developer:', error)
-    showToast(t('operation_failed'), 'bg-danger')
   } finally {
     isCreating.value = false
   }
@@ -826,9 +829,14 @@ const saveEditedDeveloper = async (): Promise<void> => {
       showToast(t('operation_successful'), 'bg-success')
       fetchDevelopers()
     }
-  } catch (error) {
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
     console.error('Error updating developer:', error)
-    showToast(t('operation_failed'), 'bg-danger')
   } finally {
     isUpdating.value = false
   }
@@ -852,9 +860,14 @@ const confirmDelete = async (): Promise<void> => {
       showToast(t('operation_successful'), 'bg-success')
       fetchDevelopers()
     }
-  } catch (error) {
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
     console.error('Error deleting developer:', error)
-    showToast(t('operation_failed'), 'bg-danger')
   } finally {
     isDeleting.value = false
   }

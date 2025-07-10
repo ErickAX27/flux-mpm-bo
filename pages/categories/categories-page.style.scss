@@ -6,8 +6,8 @@
   background: var(--bg-color);
   color: var(--text-color);
   width: 99vw;
-  max-width: 1600px;
-  margin: 0 auto;
+  max-width: 2560px;
+  margin-top: 10vh;
 
   @media (width <= 991.98px) {
     width: 98vw;
@@ -79,7 +79,11 @@
 }
 
 .modal {
-  z-index: 9999; // Asegura que los modales aparezcan por encima de la Navbar
+  z-index: 9998 !important;
+}
+
+.toast-container {
+  z-index: 9999 !important;
 }
 
 .card-text {

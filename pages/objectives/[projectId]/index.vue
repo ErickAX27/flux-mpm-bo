@@ -5,9 +5,14 @@
       <hr>
       <div class="dashboard-wrapper container">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2>
-            {{ t('objectives_for_project') }} <span class="fw-bold">{{ project?.name }}</span>
-          </h2>
+          <div class="d-flex align-items-center">
+            <button class="btn btn-link p-0 me-2" style="font-size: 1.5rem;" @click="goBackToProjects">
+              <i class="bi bi-caret-left" />
+            </button>
+            <h2 class="mb-0">
+              {{ t('objectives_for_project') }} <span class="fw-bold">{{ project?.name }}</span>
+            </h2>
+          </div>
           <button class="btn btn-primary" @click="openCreateModal">{{ t('new_objective') }}</button>
         </div>
 
@@ -45,12 +50,29 @@
                     />
                     <i class="bi bi-link-45deg me-1" /> {{ t('link_with_asana') }}
                   </button>
-                  <button class="btn btn-warning btn-sm" @click="openAsanaWebhookModal">
-                    <i class="bi bi-bell" /> Monitoreo de Asana
+                  <button
+                    class="btn btn-info btn-sm"
+                    :disabled="Number(project?.webhookOn) === 1 || isCreatingWebhook"
+                    @click="openAsanaWebhookModal"
+                  >
+                    <span v-if="isCreatingWebhook" class="spinner-border spinner-border-sm me-2" role="status" />
+                    <i class="bi bi-bell" /> {{ t('asana_monitoring') }}
                   </button>
-                  <button class="btn btn-secondary btn-sm" @click="goBackToProjects">
-                    {{ t('back_to_projects') }}
-                  </button>
+                  <div v-if="project !== null" class="align-self-center ms-2">
+                    <div class="form-check form-switch">
+                      <input
+                        id="btn-autoSync-toggle"
+                        v-model="autoSyncValueProxy"
+                        class="form-check-input"
+                        type="checkbox"
+                        :disabled="isUpdatingAutoSync"
+                      >
+                      <label class="form-check-label" for="btn-autoSync-toggle">
+                        <span v-if="isUpdatingAutoSync" class="spinner-border spinner-border-sm me-2" role="status" />
+                        AutoSync
+                      </label>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div
@@ -388,7 +410,7 @@
             <div class="modal-content">
               <div class="modal-header bg-warning">
                 <h5 id="asanaWebhookModalLabel" class="modal-title text-dark">
-                  Confirmar restablecimiento de monitoreo
+                  {{ t('confirm_monitoring_reset') }}
                 </h5>
                 <button
                   type="button"
@@ -398,11 +420,11 @@
                 />
               </div>
               <div class="modal-body text-dark">
-                Solo se debe de restablecer el monitoreo si no se registran cambios desde asana
+                {{ t('monitoring_reset_description') }}
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                  Cancelar
+                  {{ t('cancel') }}
                 </button>
                 <button
                   type="button"
@@ -415,7 +437,7 @@
                     class="spinner-border spinner-border-sm me-2"
                     role="status"
                   />
-                  Confirmar
+                  {{ t('confirm') }}
                 </button>
               </div>
             </div>
@@ -469,6 +491,7 @@ import type { ScaleType } from '~/components/objective-activity-chart.vue'
 import { getAsanaLogs } from '@/src/features/projects/infrastructure/repositories/get-asana-logs.repository.js'
 import type { AsanaLog } from '@/src/features/projects/infrastructure/repositories/get-asana-logs.repository'
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
+import { ProjectsPageController } from '@/pages/projects/projects-page.controller'
 
 const route = useRoute()
 const router = useRouter()
@@ -480,6 +503,7 @@ const getProjectByIdController = new GetProjectByIdController()
 const developersPageController = new DevelopersPageController()
 const readCategoryController = new ReadCategoryController()
 const readTaskController = new ReadTaskController()
+const projectsPageController = new ProjectsPageController()
 
 const projectId = ref<number>(Number(route.params.projectId))
 const objectives = ref<ObjectiveEntity[]>([])
@@ -525,6 +549,7 @@ const isUpdating = ref(false)
 const isDeleting = ref(false)
 const isSyncingAsana = ref(false)
 const isCreatingWebhook = ref(false)
+const isUpdatingAutoSync = ref(false)
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
@@ -537,9 +562,53 @@ const chartScale = ref<ScaleType>('week')
 
 const asanaWebhookModal = ref<Modal | null>(null)
 
+const autoSyncValue = computed(() => {
+  return !!project.value && project.value.autoSync === 1
+})
+
+const autoSyncValueProxy = computed({
+  get() {
+    const result = !!project.value && project.value.autoSync === 1
+    return result
+  },
+  set(val: boolean) {
+    handleAutoSyncChange(val)
+  }
+})
+
+const handleAutoSyncChange = async (checked: boolean): Promise<void> => {
+  if (!project.value) return
+  isUpdatingAutoSync.value = true
+  try {
+    const res = await projectsPageController.updateAutoSync(project.value.id, checked ? 1 : 0)
+    if (project.value) {
+      project.value = { ...project.value, autoSync: res.autoSync }
+    }
+    showToast(
+      checked ? t('auto_sync_enabled') : t('auto_sync_disabled'),
+      'bg-success'
+    )
+  } catch {
+    showToast(t('error_updating_auto_sync'), 'bg-danger')
+  } finally {
+    isUpdatingAutoSync.value = false
+  }
+}
+
+const onAutoSyncSwitchChange = (event: Event): void => {
+  const target = event.target as HTMLInputElement | null
+  if (!target) return
+  handleAutoSyncChange(target.checked)
+}
+
 const fetchProjectDetails = async (): Promise<void> => {
   try {
-    project.value = await getProjectByIdController.getProjectById(projectId.value)
+    const proyectoRecibido = await getProjectByIdController.getProjectById(projectId.value)
+    // Forzamos autoSync a número para evitar problemas de comparación
+    project.value = {
+      ...proyectoRecibido,
+      autoSync: Number(proyectoRecibido.autoSync)
+    }
   } catch (error) {
     console.error('Error loading project details:', error)
     showToast(t('error_loading_project_details'), 'bg-danger')
@@ -604,14 +673,21 @@ const saveNewObjective = async (): Promise<void> => {
       name: newObjective.value.name,
       objective: newObjective.value.objective
     })
+    if (project.value?.autoSync === 1) {
+      await syncProjectWithAsana()
+    }
     if (createObjectiveModal) {
       createObjectiveModal.hide()
     }
     showToast(t('operation_successful'), 'bg-success')
     fetchObjectives()
-  } catch (error) {
-    console.error('Error creating objective:', error)
-    showToast(t('operation_failed'), 'bg-danger')
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
   } finally {
     isCreating.value = false
   }
@@ -632,15 +708,22 @@ const saveEditedObjective = async (): Promise<void> => {
         editedObjective.value.id,
         editedObjective.value
       )
+      if (project.value?.autoSync === 1) {
+        await syncProjectWithAsana()
+      }
       if (editObjectiveModal) {
         editObjectiveModal.hide()
       }
       showToast(t('operation_successful'), 'bg-success')
       fetchObjectives()
     }
-  } catch (error) {
-    console.error('Error updating objective:', error)
-    showToast(t('operation_failed'), 'bg-danger')
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
   } finally {
     isUpdating.value = false
   }
@@ -664,9 +747,13 @@ const confirmDelete = async (): Promise<void> => {
       showToast(t('operation_successful'), 'bg-success')
       fetchObjectives()
     }
-  } catch (error) {
-    console.error('Error deleting objective:', error)
-    showToast(t('operation_failed'), 'bg-danger')
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
   } finally {
     isDeleting.value = false
   }
@@ -680,6 +767,7 @@ const onSearch = async (): Promise<void> => {
 const showToast = (message: string, bgClass: string): void => {
   if (liveToast.value) {
     const toastElement = liveToast.value
+    toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info', 'bg-primary', 'bg-secondary', 'bg-dark', 'bg-light')
     toastElement.classList.add(bgClass)
     const toastBody = toastElement.querySelector('.toast-body')
     if (toastBody) {
@@ -834,16 +922,33 @@ const createAsanaWebhook = async (): Promise<void> => {
   try {
     const response = await axios.post(`/projects/${project.value.id}/webhooks`)
     if (response.status === 201) {
-      showToast(response.data.message || 'Webhook creado exitosamente', 'bg-success')
+      showToast(t('webhook_created_successfully'), 'bg-success')
     } else {
-      showToast('Error al crear el webhook', 'bg-danger')
+      showToast(t('error_creating_webhook'), 'bg-danger')
     }
   } catch {
-    showToast('Error al crear el webhook', 'bg-danger')
+    showToast(t('error_creating_webhook'), 'bg-danger')
   } finally {
     isCreatingWebhook.value = false
   }
 }
+
+defineExpose({
+  openCreateModal,
+  saveNewObjective,
+  openEditModal,
+  saveEditedObjective,
+  openDeleteModal,
+  confirmDelete,
+  onSearch,
+  viewTasks,
+  progressPercent,
+  autoSyncValue,
+  onAutoSyncSwitchChange,
+  goBackToProjects,
+  openAsanaWebhookModal,
+  confirmAsanaWebhook
+})
 </script>
 
 <style lang="scss" scoped>

@@ -27,4 +27,15 @@ export class UpdateProjectUseCase {
   ): Promise<ProjectEntity> {
     return await this.repository.updateProject(id, data)
   }
+
+  /**
+   * Ejecuta la actualización automática del campo autoSync de un proyecto
+   * @param {number} id - ID del proyecto a actualizar
+   * @param {number} autoSync - Valor de auto sincronización (1 o 0)
+   * @returns {Promise<{ id: number; autoSync: number }>} Promesa que resuelve con el id y el valor actualizado de autoSync
+   */
+  async runAutoSync(id: number, autoSync: number): Promise<{ id: number; autoSync: number }> {
+    // @ts-expect-error: El repositorio tiene el método updateAutoSync
+    return await this.repository.updateAutoSync(id, autoSync)
+  }
 }

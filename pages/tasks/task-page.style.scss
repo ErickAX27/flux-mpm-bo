@@ -5,6 +5,10 @@
   color: var(--text-color) !important;
 }
 
+.bi-caret-left {
+  color: var(--text-color) !important;
+}
+
 .btn {
   border-radius: var(--border-radius);
 }
@@ -12,12 +16,11 @@
 /* Selectores específicos */
 .dashboard-wrapper {
   width: 99vw;
-  max-width: 1600px;
-  margin: 0 auto;
+  max-width: 2560px;
   padding: 1rem;
   min-height: 100dvh;
   background: var(--bg-color);
-  margin-top: 60px;
+  margin-top: 10vh;
   color: var(--text-color);
 
   @media (width <= 991.98px) {
@@ -136,11 +139,11 @@
 }
 
 .modal {
-  z-index: 9999;
+  z-index: 9998 !important;
 }
 
-.toast {
-  z-index: 99999;
+.toast-container {
+  z-index: 9999 !important;
 }
 
 .btn-primary {

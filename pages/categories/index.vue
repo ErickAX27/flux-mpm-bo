@@ -2,9 +2,6 @@
   <div class="dashboard-wrapper container">
     <NuxtLayout>
       <Navbar @logout="handleLogout" />
-      <hr>
-      <hr>
-      <hr>
       <!-- Tarjeta de encabezado -->
       <div class="header-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -350,9 +347,13 @@ const saveNewCategory = async (): Promise<void> => {
     }
     showToast(t('operation_successful'), 'bg-success')
     fetchCategories()
-  } catch (error) {
-    console.error('Error creating category:', error)
-    showToast(t('operation_failed'), 'bg-danger')
+  } catch (error: unknown) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
   } finally {
     isCreating.value = false
   }
@@ -432,15 +433,18 @@ const handleLogout = async (): Promise<void> => {
   }
 }
 
-const showToast = (message: string, bgColor: string): void => {
-  if (toastInstance) {
-    toastInstance.hide()
-  }
+const showToast = (message: string, bgClass: string): void => {
   if (liveToast.value) {
-    liveToast.value.querySelector('.toast-body')!.textContent = message
-    liveToast.value.className = `toast align-items-center text-white border-0 ${bgColor}`
-    toastInstance = new Toast(liveToast.value)
-    toastInstance.show()
+    const toastElement = liveToast.value
+    toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info', 'bg-primary', 'bg-secondary', 'bg-dark', 'bg-light')
+    toastElement.classList.add(bgClass)
+    const toastBody = toastElement.querySelector('.toast-body')
+    if (toastBody) {
+      toastBody.textContent = message
+    }
+    if (toastInstance) {
+      toastInstance.show()
+    }
   }
 }
 

@@ -4,12 +4,14 @@ import { UpdateProjectController } from '@/src/features/projects/infrastructure/
 import { DeleteProjectController } from '@/src/features/projects/infrastructure/controllers/delete-project.controller'
 import { GetProjectByIdController } from '@/src/features/projects/infrastructure/controllers/get-project-by-id.controller'
 import { GetAsanaProjectsRepository } from '@/src/features/projects/infrastructure/repositories/get-asana-projects.repository'
+import { GetAsanaTeamsRepository } from '@/src/features/projects/infrastructure/repositories/get-asana-teams.repository'
 import type { ProjectEntity } from '@/src/features/projects/domain/entities/project.entity'
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import type { CategoryEntity } from '@/src/features/categories/domain/entities/category.entity'
 import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
 import type { AxiosInstance } from 'axios'
 import type { AsanaProjectsResponse } from '@/src/features/projects/infrastructure/repositories/get-asana-projects.repository'
+import type { AsanaTeamsResponse } from '@/src/features/projects/infrastructure/repositories/get-asana-teams.repository'
 
 /**
  * Controlador para la página de proyectos
@@ -23,6 +25,7 @@ export class ProjectsPageController {
   private readonly deleteController: DeleteProjectController
   private readonly getProjectByIdController: GetProjectByIdController
   private readonly getAsanaProjectsRepository: GetAsanaProjectsRepository
+  private readonly getAsanaTeamsRepository: GetAsanaTeamsRepository
 
   constructor() {
     this.readController = new ReadProjectController()
@@ -31,6 +34,7 @@ export class ProjectsPageController {
     this.deleteController = new DeleteProjectController()
     this.getProjectByIdController = new GetProjectByIdController()
     this.getAsanaProjectsRepository = new GetAsanaProjectsRepository()
+    this.getAsanaTeamsRepository = new GetAsanaTeamsRepository()
   }
 
   /**
@@ -92,6 +96,16 @@ export class ProjectsPageController {
   }
 
   /**
+   * Actualiza solo el campo autoSync de un proyecto
+   * @param {number} id ID del proyecto
+   * @param {number} autoSync Nuevo valor de autoSync
+   * @returns {Promise<{ id: number; autoSync: number }>}
+   */
+  async updateAutoSync(id: number, autoSync: number): Promise<{ id: number; autoSync: number }> {
+    return await this.updateController.updateAutoSync(id, autoSync)
+  }
+
+  /**
    * Elimina un proyecto por ID
    * @param {number} id ID del proyecto a eliminar
    * @returns {Promise<void>}
@@ -127,5 +141,14 @@ export class ProjectsPageController {
    */
   async getAsanaProjects(workspaceId: number): Promise<AsanaProjectsResponse> {
     return await this.getAsanaProjectsRepository.getAsanaProjects(workspaceId)
+  }
+
+  /**
+   * Obtiene los teams de Asana para un workspace
+   * @param {number} workspaceId ID del workspace
+   * @returns {Promise<AsanaTeamsResponse>} Teams de Asana
+   */
+  async getAsanaTeams(workspaceId: number): Promise<AsanaTeamsResponse> {
+    return await this.getAsanaTeamsRepository.getAsanaTeams(workspaceId)
   }
 }

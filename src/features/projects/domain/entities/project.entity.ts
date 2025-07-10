@@ -19,6 +19,9 @@ export class ProjectEntity {
    * @param {string} [uuid] - UUID del proyecto
    * @param {number} [userId] - ID del usuario creador
    * @param {string} [projectGid] - GID de Asana del proyecto (opcional)
+   * @param {string} [teamGid] - GID del team de Asana (opcional)
+   * @param {number | null} [webhookOn] - Indica si el webhook está activo (opcional)
+   * @param {number | null} [autoSync] - Indica si la sincronización automática está activada (opcional)
    */
   constructor(
     public readonly id: number,
@@ -34,6 +37,9 @@ export class ProjectEntity {
     public readonly code?: string,
     public readonly uuid?: string,
     public readonly userId?: number,
-    public readonly projectGid?: string
+    public readonly projectGid?: string,
+    public readonly teamGid?: string,
+    public webhookOn?: number | null,
+    public autoSync?: number | null
   ) {}
 }

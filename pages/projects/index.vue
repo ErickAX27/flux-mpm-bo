@@ -41,7 +41,7 @@
                   </span>
                   <img
                     :src="proj.photo || '/missing.png'"
-                    alt="Project Image"
+                    :alt="t('project_image')"
                     style="
                       width: 64px;
                       height: 64px;
@@ -94,7 +94,7 @@
                   type="button"
                   class="btn-close"
                   data-bs-dismiss="modal"
-                  aria-label="Close"
+                  :aria-label="t('close')"
                 />
               </div>
               <div class="modal-body">
@@ -207,6 +207,28 @@
                         :value="category.id"
                       >
                         {{ category.categoryName }} - {{ category.code }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="projectTeam" class="form-label">{{ t('team') }}</label>
+                    <div v-if="teamsMode === 'OFF'" class="alert alert-warning">
+                      <small>{{ t('teams_mode_off') }}</small>
+                    </div>
+                    <select
+                      v-else
+                      id="projectTeam"
+                      v-model="selectedAsanaTeam"
+                      class="form-select"
+                      @change="onTeamSelect"
+                    >
+                      <option value="">{{ t('select_team_placeholder') }}</option>
+                      <option
+                        v-for="team in availableAsanaTeams"
+                        :key="team.gid"
+                        :value="team"
+                      >
+                        {{ team.name }}
                       </option>
                     </select>
                   </div>
@@ -359,6 +381,28 @@
                       </option>
                     </select>
                   </div>
+                  <div class="mb-3">
+                    <label for="asanaProjectTeam" class="form-label">{{ t('team') }}</label>
+                    <div v-if="teamsMode === 'OFF'" class="alert alert-warning">
+                      <small>{{ t('teams_mode_off') }}</small>
+                    </div>
+                    <select
+                      v-else
+                      id="asanaProjectTeam"
+                      v-model="selectedAsanaTeam"
+                      class="form-select"
+                      @change="onTeamSelect"
+                    >
+                      <option value="">{{ t('select_team_placeholder') }}</option>
+                      <option
+                        v-for="team in availableAsanaTeams"
+                        :key="team.gid"
+                        :value="team"
+                      >
+                        {{ team.name }}
+                      </option>
+                    </select>
+                  </div>
                   <button
                     type="submit"
                     class="btn btn-primary"
@@ -393,7 +437,7 @@
                   type="button"
                   class="btn-close"
                   data-bs-dismiss="modal"
-                  aria-label="Close"
+                  :aria-label="t('close')"
                 />
               </div>
               <div class="modal-body">
@@ -482,7 +526,7 @@
                   type="button"
                   class="btn-close btn-close-white"
                   data-bs-dismiss="modal"
-                  aria-label="Close"
+                  :aria-label="t('close')"
                 />
               </div>
               <div class="modal-body">
@@ -550,6 +594,7 @@ import { ReadCategoryController } from '@/src/features/categories/infrastructure
 import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
 import type { CategoryEntity } from '@/src/features/categories/domain/entities/category.entity'
 import type { AsanaProject } from '@/src/features/projects/infrastructure/repositories/get-asana-projects.repository'
+import type { AsanaTeam } from '@/src/features/projects/infrastructure/repositories/get-asana-teams.repository'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -570,6 +615,7 @@ const creationType = ref<'manual' | 'asana'>('manual')
 const newProject = ref<
   Omit<ProjectEntity, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'code'> & {
     projectGid?: string;
+    teamGid?: string;
   }
 >({ name: '', description: '', status: 'analysis', photo: '', personId: 0, categoryId: 0 })
 
@@ -577,6 +623,12 @@ const newProject = ref<
 const availableAsanaProjects = ref<AsanaProject[]>([])
 const selectedAsanaProject = ref<AsanaProject | null>(null)
 const isLoadingAsanaProjects = ref(false)
+
+// Variables para teams de Asana
+const availableAsanaTeams = ref<AsanaTeam[]>([])
+const selectedAsanaTeam = ref<AsanaTeam | null>(null)
+const isLoadingAsanaTeams = ref(false)
+const teamsMode = ref<'ON' | 'OFF'>('OFF')
 
 let createProjectModal: Modal | null = null
 
@@ -602,12 +654,6 @@ const isDeleting = ref(false)
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
 
-interface ApiError {
-  response?: {
-    status: number;
-    data?: unknown;
-  };
-}
 
 const fetchProjects = async (): Promise<void> => {
   const workspaceId = localStorage.getItem('selectedWorkspaceId')
@@ -644,6 +690,30 @@ const fetchAsanaProjects = async (): Promise<void> => {
   }
 }
 
+const fetchAsanaTeams = async (): Promise<void> => {
+  try {
+    isLoadingAsanaTeams.value = true
+    const workspaceId = localStorage.getItem('selectedWorkspaceId')
+    const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+    if (!workspaceIdNumber) {
+      showToast(t('select_workspace_first'), 'bg-warning')
+      return
+    }
+    const response = await controller.getAsanaTeams(workspaceIdNumber)
+    availableAsanaTeams.value = response.teams
+    teamsMode.value = 'ON'
+  } catch (error) {
+    console.error('Error loading Asana teams:', error)
+    showToast(t('error_loading_asana_teams'), 'bg-warning')
+    teamsMode.value = 'OFF'
+  } finally {
+    if (teamsMode.value === 'OFF') {
+      showToast(t('teams_mode_off'), 'bg-warning')
+    }
+    isLoadingAsanaTeams.value = false
+  }
+}
+
 const isProjectAlreadyRegistered = (gid: string): boolean => {
   return projects.value.some((project) => project.projectGid === gid)
 }
@@ -653,6 +723,14 @@ const onAsanaProjectSelect = (): void => {
     newProject.value.name = selectedAsanaProject.value.name
     newProject.value.description = selectedAsanaProject.value.notes || ''
     newProject.value.projectGid = selectedAsanaProject.value.gid
+  }
+}
+
+const onTeamSelect = (): void => {
+  if (selectedAsanaTeam.value) {
+    newProject.value.teamGid = selectedAsanaTeam.value.gid
+  } else {
+    newProject.value.teamGid = undefined
   }
 }
 
@@ -697,6 +775,7 @@ const openCreateModal = (): void => {
     categoryId: 0
   }
   selectedAsanaProject.value = null
+  selectedAsanaTeam.value = null
   if (createProjectModal) {
     createProjectModal.show()
   }
@@ -707,15 +786,20 @@ const saveNewProject = async (): Promise<void> => {
     isCreating.value = true
     const workspaceId = localStorage.getItem('selectedWorkspaceId')
     const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
-    await controller.createProject(newProject.value, workspaceIdNumber)
+    // Incluir teamGid si está seleccionado
+    const projectData = {
+      ...newProject.value,
+      teamGid: selectedAsanaTeam.value?.gid || undefined
+    }
+    await controller.createProject(projectData, workspaceIdNumber)
     if (createProjectModal) {
       createProjectModal.hide()
     }
     showToast(t('operation_successful'), 'bg-success')
     fetchProjects()
   } catch (error: unknown) {
-    const apiError = error as ApiError
-    if (apiError.response?.status === 400) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 400 || apiError.response?.status === 422) {
       showToast(t('validation_error'), 'bg-warning')
     } else {
       showToast(t('operation_failed'), 'bg-danger')
@@ -730,13 +814,12 @@ const saveNewProjectFromAsana = async (): Promise<void> => {
     isCreating.value = true
     const workspaceId = localStorage.getItem('selectedWorkspaceId')
     const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
-
-    // Asegurar que el projectGid esté incluido
+    // Asegurar que el projectGid y teamGid estén incluidos
     const projectData = {
       ...newProject.value,
-      projectGid: selectedAsanaProject.value?.gid
+      projectGid: selectedAsanaProject.value?.gid,
+      teamGid: selectedAsanaTeam.value?.gid || undefined
     }
-
     await controller.createProject(projectData, workspaceIdNumber)
     if (createProjectModal) {
       createProjectModal.hide()
@@ -744,8 +827,8 @@ const saveNewProjectFromAsana = async (): Promise<void> => {
     showToast(t('operation_successful'), 'bg-success')
     fetchProjects()
   } catch (error: unknown) {
-    const apiError = error as ApiError
-    if (apiError.response?.status === 400) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 400 || apiError.response?.status === 422) {
       showToast(t('validation_error'), 'bg-warning')
     } else {
       showToast(t('operation_failed'), 'bg-danger')
@@ -781,8 +864,8 @@ const saveEditedProject = async (): Promise<void> => {
       fetchProjects()
     }
   } catch (error: unknown) {
-    const apiError = error as ApiError
-    if (apiError.response?.status === 400) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 400 || apiError.response?.status === 422) {
       showToast(t('validation_error'), 'bg-warning')
     } else if (apiError.response?.status === 404) {
       showToast(t('project_not_found'), 'bg-warning')
@@ -813,8 +896,10 @@ const confirmDelete = async (): Promise<void> => {
       fetchProjects()
     }
   } catch (error: unknown) {
-    const apiError = error as ApiError
-    if (apiError.response?.status === 404) {
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 422) {
+      showToast(t('validation_error'), 'bg-warning')
+    } else if (apiError.response?.status === 404) {
       showToast(t('project_not_found'), 'bg-warning')
     } else {
       showToast(t('operation_failed'), 'bg-danger')
@@ -827,6 +912,8 @@ const confirmDelete = async (): Promise<void> => {
 const showToast = (message: string, bgClass: string): void => {
   if (liveToast.value) {
     const toastElement = liveToast.value
+    // Elimina todas las clases de color previas
+    toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info', 'bg-primary', 'bg-secondary', 'bg-dark', 'bg-light')
     toastElement.classList.add(bgClass)
     const toastBody = toastElement.querySelector('.toast-body')
     if (toastBody) {
@@ -870,6 +957,7 @@ onMounted(() => {
   fetchProjects()
   fetchPeople()
   fetchCategories()
+  fetchAsanaTeams() // Inicializar teams de Asana
 
   // Inicializar modales
   const createModalElement = document.getElementById('createProjectModal')
