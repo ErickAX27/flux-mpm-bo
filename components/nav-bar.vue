@@ -66,6 +66,73 @@
             {{ ws.name }}
           </option>
         </select>
+        <button class="btn btn-outline-warning btn-sm ms-2" @click="showWorkspaceModal = true">
+          <i class="bi bi-gear" />
+        </button>
+      </div>
+      <!-- Modal de gestión de workspaces de Asana -->
+      <div v-if="showWorkspaceModal" class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.3)">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">{{ t('manage_asana_workspaces') }}</h5>
+              <button type="button" class="btn-close" @click="closeWorkspaceModal" />
+            </div>
+            <div class="modal-body">
+              <form @submit.prevent="handleCreateWorkspace">
+                <div class="mb-2">
+                  <label class="form-label">{{ t('add_workspace_from_asana') }}</label>
+                  <select v-model="selectedAsanaWorkspaceGid" class="form-select" required>
+                    <option value="" disabled>{{ t('select_asana_workspace_placeholder') }}</option>
+                    <option v-for="ws in asanaWorkspacesToAdd" :key="ws.gid" :value="ws.gid">
+                      {{ ws.name }} ({{ ws.gid }})
+                    </option>
+                  </select>
+                </div>
+                <button class="btn btn-primary w-100" :disabled="isCreatingWorkspace || !selectedAsanaWorkspaceGid">
+                  <span v-if="isCreatingWorkspace" class="spinner-border spinner-border-sm me-2" role="status" />
+                  {{ t('add_workspace') }}
+                </button>
+              </form>
+              <hr>
+              <h6>{{ t('registered_workspaces') }}</h6>
+              <ul class="list-group">
+                <li v-for="ws in workspaces" :key="ws.id" class="list-group-item d-flex justify-content-between align-items-center">
+                  <span>{{ ws.name }}</span>
+                  <button class="btn btn-danger btn-sm" :disabled="isDeletingWorkspaceId === ws.id" @click="openDeleteWorkspaceModal(ws)">
+                    <span v-if="isDeletingWorkspaceId === ws.id" class="spinner-border spinner-border-sm me-2" role="status" />
+                    {{ t('delete') }}
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Modal de confirmación de eliminación de workspace -->
+      <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.3)">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title">{{ t('confirm_deletion') }}</h5>
+              <button type="button" class="btn-close btn-close-white" @click="showDeleteModal = false" />
+            </div>
+            <div class="modal-body">
+              {{ t('confirm_delete_workspace', { name: workspaceToDelete?.name }) }}
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" @click="showDeleteModal = false">{{ t('cancel') }}</button>
+              <button
+                class="btn btn-danger"
+                :disabled="isDeletingWorkspaceId === workspaceToDelete?.id"
+                @click="confirmDeleteWorkspace"
+              >
+                <span v-if="isDeletingWorkspaceId === workspaceToDelete?.id" class="spinner-border spinner-border-sm me-2" role="status" />
+                {{ t('delete') }}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="dropdown user-dropdown d-flex align-items-center mt-3 d-lg-none">
         <span class="user-email me-2">{{ truncatedEmail }}</span>
@@ -249,6 +316,20 @@
     </div>
   </div>
   <div v-if="showProfileModal" class="modal-backdrop fade show" />
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div
+      ref="liveToast"
+      class="toast align-items-center text-white border-0"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+    >
+      <div class="d-flex">
+        <div class="toast-body" />
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close" />
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -265,6 +346,8 @@ import { useRoute } from 'vue-router'
 import { LogoutController } from '@/src/features/auth/infrastructure/controllers/logout.controller'
 import { navigateTo } from '#app'
 import { ReadWorkspaceController } from '@/src/features/workspaces/infrastructure/controllers/read-workspace.controller'
+import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
+import { Toast } from 'bootstrap'
 
 defineOptions({})
 
@@ -283,6 +366,7 @@ const loadingPerson = ref(true)
 interface Workspace {
   id: number;
   name: string;
+  workspaceGid?: string;
   description?: string;
 }
 
@@ -431,6 +515,112 @@ const handleWorkspaceChange = (event: Event): void => {
     window.location.reload()
   }
 }
+
+const showWorkspaceModal = ref(false)
+const asanaWorkspaces = ref<{ gid: string; name: string; resourceType: string }[]>([])
+const asanaWorkspacesToAdd = ref<{ gid: string; name: string; resourceType: string }[]>([])
+const selectedAsanaWorkspaceGid = ref('')
+const isLoadingAsanaWorkspaces = ref(false)
+const isCreatingWorkspace = ref(false)
+const isDeletingWorkspaceId = ref<number|null>(null)
+const workspaceToDelete = ref<{ id: number; name: string } | null>(null)
+const showDeleteModal = ref(false)
+
+const closeWorkspaceModal = (): void => {
+  showWorkspaceModal.value = false
+  selectedAsanaWorkspaceGid.value = ''
+  asanaWorkspaces.value = []
+  asanaWorkspacesToAdd.value = []
+}
+
+const asanaApi = createAxiosInstance('asana')
+
+const liveToast = ref<HTMLElement | null>(null)
+let toastInstance: Toast | null = null
+
+onMounted(() => {
+  // Inicializar toast
+  const toastElement = document.querySelector('.toast')
+  if (toastElement) {
+    toastInstance = new Toast(toastElement)
+  }
+})
+
+const showToast = (message: string, bgClass: string): void => {
+  if (liveToast.value) {
+    const toastElement = liveToast.value
+    toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'bg-info', 'bg-primary', 'bg-secondary', 'bg-dark', 'bg-light')
+    toastElement.classList.add(bgClass)
+    const toastBody = toastElement.querySelector('.toast-body')
+    if (toastBody) {
+      toastBody.textContent = message
+    }
+    if (toastInstance) {
+      toastInstance.show()
+    }
+  }
+}
+
+const fetchAsanaWorkspaces = async (): Promise<void> => {
+  isLoadingAsanaWorkspaces.value = true
+  try {
+    const res = await asanaApi.get('/workspaces')
+    asanaWorkspaces.value = res.data.workspaces
+    // Filtrar los que ya están guardados
+    const existingGids = workspaces.value.map(ws => String(ws.workspaceGid))
+    asanaWorkspacesToAdd.value = asanaWorkspaces.value.filter(ws => !existingGids.includes(ws.gid))
+  } catch {
+    asanaWorkspaces.value = []
+    asanaWorkspacesToAdd.value = []
+    showToast(t('asana_workspaces_fetch_error'), 'bg-danger')
+  } finally {
+    isLoadingAsanaWorkspaces.value = false
+  }
+}
+
+watch(showWorkspaceModal, (val) => {
+  if (val) fetchAsanaWorkspaces()
+})
+
+const handleCreateWorkspace = async (): Promise<void> => {
+  if (!selectedAsanaWorkspaceGid.value) return
+  isCreatingWorkspace.value = true
+  try {
+    const ws = asanaWorkspacesToAdd.value.find(w => w.gid === selectedAsanaWorkspaceGid.value)
+    if (!ws) return
+    await workspaceController.createWorkspace(ws.name, ws.gid)
+    await fetchWorkspaces()
+    await fetchAsanaWorkspaces()
+    selectedAsanaWorkspaceGid.value = ''
+    showToast(t('workspace_added_success'), 'bg-success')
+  } catch {
+    showToast(t('workspace_add_error'), 'bg-danger')
+  } finally {
+    isCreatingWorkspace.value = false
+  }
+}
+
+const openDeleteWorkspaceModal = (ws: { id: number; name: string }): void => {
+  workspaceToDelete.value = ws
+  showDeleteModal.value = true
+}
+
+const confirmDeleteWorkspace = async (): Promise<void> => {
+  if (!workspaceToDelete.value) return
+  isDeletingWorkspaceId.value = workspaceToDelete.value.id
+  try {
+    await workspaceController.deleteWorkspace(workspaceToDelete.value.id)
+    await fetchWorkspaces()
+    await fetchAsanaWorkspaces()
+    showToast(t('workspace_deleted_success'), 'bg-success')
+    showDeleteModal.value = false
+    workspaceToDelete.value = null
+  } catch {
+    showToast(t('workspace_delete_error'), 'bg-danger')
+  } finally {
+    isDeletingWorkspaceId.value = null
+  }
+}
 </script>
 
 <style lang="scss">
@@ -526,8 +716,8 @@ const handleWorkspaceChange = (event: Event): void => {
   margin-right: 1rem;
 }
 .user-btn {
-  width: 40px;
-  height: 40px;
+  width: 2.8rem;
+  height: 2.8rem;
   background: #fc6c4c;
   color: #fff;
   font-weight: bold;
@@ -679,6 +869,10 @@ const handleWorkspaceChange = (event: Event): void => {
 }
 
 /* Modals adaptados a tema */
+.modal {
+  margin-top: 10vh;
+}
+
 .modal-content {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
@@ -709,4 +903,10 @@ const handleWorkspaceChange = (event: Event): void => {
 .bi-box {
   color: #fc6c4c !important;
 }
+
+li {
+  background: var(--bg-card) !important;
+  color: var(--text-color) !important;
+}
+
 </style>

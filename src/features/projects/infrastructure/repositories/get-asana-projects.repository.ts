@@ -19,7 +19,7 @@ export interface AsanaProjectsResponse {
  * @class GetAsanaProjectsRepository
  */
 export class GetAsanaProjectsRepository {
-  private readonly api = createAxiosInstance('asana')
+  private readonly api = createAxiosInstance('projects')
 
   /**
    * Obtiene los proyectos de un workspace de Asana
@@ -28,7 +28,7 @@ export class GetAsanaProjectsRepository {
    */
   async getAsanaProjects(workspaceId: number): Promise<AsanaProjectsResponse> {
     try {
-      const response = await this.api.get(`/workspaces/${workspaceId}/projects`)
+      const response = await this.api.get(`/workspaces/${workspaceId}/asana-projects`)
       return response.data as AsanaProjectsResponse
     } catch (error: unknown) {
       const axiosError = error as { response?: { data?: { message?: string } } }

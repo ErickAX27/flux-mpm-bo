@@ -60,7 +60,7 @@ export class GetAsanaAccountRepository implements GetAsanaAccountPort {
   }> {
     try {
       const api = createAxiosInstance('developers')
-      const response = await api.get('/asana-workspace-users')
+      const response = await api.get('/asana-users')
       const data = response.data as {
         users: { gid: string; name: string; resourceType: string }[];
         message: string;
@@ -90,7 +90,7 @@ export class GetAsanaAccountRepository implements GetAsanaAccountPort {
   async assignGid(developerId: number, asanaGid: string): Promise<void> {
     try {
       const api = createAxiosInstance('developers')
-      await api.post(`/${developerId}/asana-assign-gid`, { asanaGid })
+      await api.post(`/${developerId}/sync`, { asanaGid })
       return
     } catch (error: unknown) {
       const axiosError = error as { response?: { data?: { message?: string } } }
@@ -108,7 +108,7 @@ export class GetAsanaAccountRepository implements GetAsanaAccountPort {
   ): Promise<{ users: { gid: string; name: string; resourceType: string }[]; message: string }> {
     try {
       const api = createAxiosInstance('developers')
-      const response = await api.get(`/workspace/${workspaceId}/asana-workspace-users`)
+      const response = await api.get(`/workspace/${workspaceId}/asana-users`)
       const data = response.data as {
         users: { gid: string; name: string; resourceType: string }[];
         message: string;

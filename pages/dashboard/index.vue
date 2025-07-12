@@ -36,12 +36,14 @@
                     class="d-flex align-items-center mb-4 flex-column flex-sm-row text-center text-sm-start"
                   >
                     <div
-                      class="rounded-circle user-orange d-flex align-items-center justify-content-center mx-auto mx-sm-0"
-                      style="width: 60px; height: 60px"
+                      class="rounded-circle d-flex align-items-center justify-content-center mx-auto mx-sm-0"
+                      style="width: 5rem; height: 5rem; background: transparent;"
                     >
-                      <span class="text-white fw-bold fs-4">
-                        {{ user?.email ? user.email.charAt(0).toUpperCase() : '' }}
-                      </span>
+                      <img
+                        src="https://supernovaapps.com.mx/supernova-apps-isotipo-color.svg"
+                        alt="Insignia"
+                        style="width: 4.5rem; height: 4.5rem;"
+                      >
                     </div>
                     <div class="ms-sm-3 mt-3 mt-sm-0">
                       <h2 class="mb-1" style="color: #fc6c4c">

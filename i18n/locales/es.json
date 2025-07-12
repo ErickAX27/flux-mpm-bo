@@ -236,5 +236,16 @@
   "select_category": "Selecciona una categoría...",
   "select_developer": "Selecciona desarrollador",
   "in_progress": "En progreso",
-  "done": "Completado"
+  "done": "Completado",
+  "manage_asana_workspaces": "Gestionar Workspaces de Asana",
+  "add_workspace_from_asana": "Agregar workspace desde Asana",
+  "select_asana_workspace_placeholder": "Selecciona un workspace de Asana...",
+  "registered_workspaces": "Workspaces registrados",
+  "confirm_delete_workspace": "¿Seguro que deseas eliminar el workspace {name}?",
+  "add_workspace": "Agregar Workspace",
+  "workspace_added_success": "Workspace agregado exitosamente",
+  "workspace_add_error": "Error al crear workspace",
+  "workspace_deleted_success": "Workspace eliminado exitosamente",
+  "workspace_delete_error": "Error al eliminar workspace",
+  "asana_workspaces_fetch_error": "Error al obtener workspaces de Asana"
 }

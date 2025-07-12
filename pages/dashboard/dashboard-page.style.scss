@@ -29,6 +29,10 @@
   }
 }
 
+p {
+  color: var(--text-color) !important;
+}
+
 .dashboard-navbar {
   position: fixed;
   top: 0;

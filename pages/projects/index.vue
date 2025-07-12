@@ -975,10 +975,9 @@ onMounted(() => {
     deleteProjectModal = new Modal(deleteModalElement)
   }
 
-  // Inicializar toast
-  const toastElement = document.querySelector('.toast')
-  if (toastElement) {
-    toastInstance = new Toast(toastElement)
+  // Inicializar toast correctamente usando el ref
+  if (liveToast.value) {
+    toastInstance = new Toast(liveToast.value)
   }
 })
 

@@ -115,7 +115,7 @@
                   style="width: 100%"
                 />
               </div>
-              <div class="text-end mt-2 text-info fw-bold w-50">En fase de análisis</div>
+              <div class="text-end mt-2 text-info fw-bold w-50">{{ t('in_analysis_phase') }}</div>
             </div>
             <div v-else class="mt-4 d-flex flex-column align-items-end">
               <div
@@ -870,10 +870,9 @@ onMounted(() => {
     deleteObjectiveModal = new Modal(deleteModalElement)
   }
 
-  // Inicializar toast
-  const toastElement = document.querySelector('.toast')
-  if (toastElement) {
-    toastInstance = new Toast(toastElement)
+  // Inicializar toast correctamente usando el ref
+  if (liveToast.value) {
+    toastInstance = new Toast(liveToast.value)
   }
 
   const webhookModalElement = document.getElementById('asanaWebhookModal')

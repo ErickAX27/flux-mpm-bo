@@ -248,11 +248,3 @@ select option:disabled {
   color: var(--text-muted);
   font-style: italic;
 }
-
-@media (width <= 600px) {
-  // ... existing code ...
-}
-
-@media (width <= 900px) {
-  // ... existing code ...
-}

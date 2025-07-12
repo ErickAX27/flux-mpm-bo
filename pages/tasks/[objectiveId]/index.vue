@@ -557,10 +557,6 @@
                     />
                   </div>
                   <div class="mb-3">
-                    <label class="form-label">{{ t('start_date') }}</label>
-                    <input v-model="editTask.startDate" type="date" class="form-control" required>
-                  </div>
-                  <div class="mb-3">
                     <label class="form-label">{{ t('end_date') }}</label>
                     <input v-model="editTaskEndDate" type="date" class="form-control disabled" readonly>
                   </div>
@@ -578,7 +574,7 @@
                     <button
                       type="submit"
                       class="btn btn-primary"
-                      :disabled="isUpdating || !isEditDateValid"
+                      :disabled="isUpdating"
                     >
                       <span
                         v-if="isUpdating"
@@ -984,24 +980,8 @@ watch(
 
 const isDateValid = computed(() => !startDateError.value && !endDateError.value)
 
-// --- VALIDACIÓN DE FECHAS PARA EDICIÓN ---
-const editEndDateError = ref('')
-watch(
-  () => editTask.value.endDate,
-  (val): void => {
-    editEndDateError.value = ''
-    if (val) {
-      const today = new Date()
-      today.setHours(0, 0, 0, 0)
-      const end = new Date(val)
-      end.setHours(0, 0, 0, 0)
-      if (end < today) {
-        editEndDateError.value = 'La fecha de fin no puede ser anterior a hoy.'
-      }
-    }
-  }
-)
-const isEditDateValid = computed(() => !editEndDateError.value)
+// Eliminar referencias a validaciones de edición
+// Eliminar computed y watchers relacionados con isEditDateValid y editEndDateError
 
 // --- NUEVO: Estado para formato de hora ---
 const is24HourFormat = ref(true)
@@ -1362,10 +1342,9 @@ onMounted((): void => {
   if (createTaskModalRef.value) createTaskModal = new Modal(createTaskModalRef.value)
   if (editTaskModalRef.value) editTaskModal = new Modal(editTaskModalRef.value)
   if (deleteTaskModalRef.value) deleteTaskModal = new Modal(deleteTaskModalRef.value)
-  // Inicializar toast
-  const toastElement = document.querySelector('.toast')
-  if (toastElement) {
-    toastInstance = new Toast(toastElement)
+  // Inicializar toast correctamente usando el ref
+  if (liveToast.value) {
+    toastInstance = new Toast(liveToast.value)
   }
 })
 onUnmounted((): void => {
