@@ -103,3 +103,16 @@ export interface GetTaskByIdPort {
    */
   getTaskById(id: number): Promise<TaskEntity>;
 }
+
+export interface GetActualMinutesPort {
+  getActualMinutes(taskId: number): Promise<number>;
+}
+
+export interface UpdateActualMinutesPort {
+  updateActualMinutes(taskId: number, actualMinutes: number): Promise<void>;
+}
+
+export interface TaskPort {
+  getActualMinutes(taskId: number): Promise<number>;
+  updateActualMinutes(taskId: number, actualMinutes: number): Promise<void>;
+}

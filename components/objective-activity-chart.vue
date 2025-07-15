@@ -4,13 +4,13 @@
       <label class="me-2 text-white">Escala:</label>
       <select
         v-model="selectedScale"
-        class="form-select form-select-sm w-auto"
+        class="select-scale"
         @change="$emit('update:scale', selectedScale)"
       >
-        <option value="hour">Hora</option>
-        <option value="day">Día</option>
-        <option value="week">Semana</option>
-        <option value="month">Mes</option>
+        <option value="hour">{{ $t('scale_hour') }}</option>
+        <option value="day">{{ $t('scale_day') }}</option>
+        <option value="week">{{ $t('scale_week') }}</option>
+        <option value="month">{{ $t('scale_month') }}</option>
       </select>
     </div>
     <Line :data="chartData" :options="chartOptions" />

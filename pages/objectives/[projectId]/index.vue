@@ -1,6 +1,7 @@
 <template>
   <div>
     <NuxtLayout>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
       <Navbar @logout="handleLogout" />
       <hr>
       <div class="dashboard-wrapper container">
@@ -18,7 +19,8 @@
 
         <div class="card mb-3">
           <div class="card-body">
-            <div class="row">
+            <div class="row align-items-start">
+              <!-- Columna izquierda: Detalles del proyecto -->
               <div class="col-12 col-md-6">
                 <h5 class="card-title">{{ t('project_details') }}</h5>
                 <p class="card-text mb-1">
@@ -37,9 +39,10 @@
                   {{ t('category') }}:
                   {{ project?.categoryId ? getCategoryName(project.categoryId) : 'N/A' }}
                 </p>
-                <div class="d-flex gap-2 mt-3">
+                <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
                   <button
-                    class="btn btn-success btn-sm"
+                    class="btn btn-success btn-sm flex-grow-1 flex-md-grow-0"
+                    style="min-width: 140px;"
                     :disabled="isSyncingAsana"
                     @click="syncProjectWithAsana"
                   >
@@ -51,103 +54,178 @@
                     <i class="bi bi-link-45deg me-1" /> {{ t('link_with_asana') }}
                   </button>
                   <button
-                    class="btn btn-info btn-sm"
+                    class="btn btn-info btn-sm flex-grow-1 flex-md-grow-0"
+                    style="min-width: 140px;"
                     :disabled="Number(project?.webhookOn) === 1 || isCreatingWebhook"
                     @click="openAsanaWebhookModal"
                   >
                     <span v-if="isCreatingWebhook" class="spinner-border spinner-border-sm me-2" role="status" />
                     <i class="bi bi-bell" /> {{ t('asana_monitoring') }}
                   </button>
-                  <div v-if="project !== null" class="align-self-center ms-2">
-                    <div class="form-check form-switch">
-                      <input
-                        id="btn-autoSync-toggle"
-                        v-model="autoSyncValueProxy"
-                        class="form-check-input"
-                        type="checkbox"
-                        :disabled="isUpdatingAutoSync"
-                      >
-                      <label class="form-check-label" for="btn-autoSync-toggle">
-                        <span v-if="isUpdatingAutoSync" class="spinner-border spinner-border-sm me-2" role="status" />
-                        AutoSync
-                      </label>
-                    </div>
+                </div>
+                <div class="mt-3 mb-2">
+                  <div class="form-check form-switch">
+                    <input
+                      id="btn-autoSync-toggle"
+                      v-model="autoSyncValueProxy"
+                      class="form-check-input"
+                      type="checkbox"
+                      :disabled="isUpdatingAutoSync"
+                    >
+                    <label class="form-check-label" for="btn-autoSync-toggle">
+                      <span v-if="isUpdatingAutoSync" class="spinner-border spinner-border-sm me-2" role="status" />
+                      AutoSync
+                    </label>
                   </div>
                 </div>
               </div>
-              <div
-                class="col-12 col-md-6 d-flex flex-column justify-content-start align-items-stretch"
-              >
-                <ObjectiveActivityChart
-                  :objectives="objectivesForChart"
-                  :logs="activityLogs"
-                  :scale="chartScale"
-                  @update:scale="(val) => (chartScale = val as ScaleType)"
-                />
-              </div>
-            </div>
-            <div v-if="isAnalysis" class="mt-4 d-flex flex-column align-items-end">
-              <div
-                class="progress w-50 mb-2"
-                role="progressbar"
-                aria-label="Animated striped example"
-                aria-valuenow="0"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                style="height: 1px; min-width: 200px"
-              >
-                <div
-                  class="progress-bar progress-bar-striped progress-bar-animated bg-info"
-                  style="width: 100%"
-                />
-              </div>
-              <div
-                class="progress w-50"
-                role="progressbar"
-                aria-label="Animated striped example"
-                aria-valuenow="0"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                style="height: 20px; min-width: 200px"
-              >
-                <div
-                  class="progress-bar progress-bar-striped progress-bar-animated bg-info"
-                  style="width: 100%"
-                />
-              </div>
-              <div class="text-end mt-2 text-info fw-bold w-50">{{ t('in_analysis_phase') }}</div>
-            </div>
-            <div v-else class="mt-4 d-flex flex-column align-items-end">
-              <div
-                class="progress w-50 mb-2"
-                role="progressbar"
-                aria-label="Progreso del proyecto (delgado)"
-                :aria-valuenow="progressPercent"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                style="height: 1px; min-width: 200px"
-              >
-                <div class="progress-bar bg-success" :style="`width: ${progressPercent}%`" />
-              </div>
-              <div
-                class="progress w-50"
-                role="progressbar"
-                aria-label="Progreso del proyecto"
-                :aria-valuenow="progressPercent"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                style="height: 20px; min-width: 200px; position: relative"
-              >
-                <div
-                  class="progress-bar bg-success d-flex align-items-center justify-content-end pe-3"
-                  :style="`width: ${progressPercent}%;`"
-                >
-                  <span
-                    v-if="progressPercent > 5"
-                    class="fw-bold text-black"
-                    style="position: absolute; right: 10px"
-                  >
-                    {{ t('progress') }} {{ progressPercent }}%</span>
+              <!-- Columna derecha: Switch + visualización -->
+              <div class="col-12 col-md-6">
+                <div class="d-flex justify-content-end mb-0">
+                  <div class="btn-group" role="group">
+                    <button
+                      class="btn btn-switcher"
+                      :class="{ active: showChart }"
+                      @click="showChart = true"
+                    >
+                      <i class="bi bi-activity" /> {{ t('asana_activity') }}
+                    </button>
+                    <button
+                      class="btn btn-switcher"
+                      :class="{ active: !showChart }"
+                      @click="showChart = false"
+                    >
+                      <i class="bi bi-list-task" /> {{ t('project_progress_switch') }}
+                    </button>
+                  </div>
+                </div>
+                <div v-if="showChart">
+                  <ObjectiveActivityChart
+                    :objectives="objectivesForChart"
+                    :logs="activityLogs"
+                    :scale="chartScale"
+                    @update:scale="(val) => (chartScale = val as ScaleType)"
+                  />
+                </div>
+                <div v-else>
+                  <div class="card project-progress-card">
+                    <div class="card-header  text-white">
+                      <h5 class="card-title mb-2">
+                        <i class="bi bi-activity" /> {{ t('project_progress') }}
+                      </h5>
+                    </div>
+                    <div class="card-body">
+                      <div class="mb-3">
+                        <label class="form-label fw-bold">{{ t('approx_implementation_date') }}</label>
+                        <div class="d-flex align-items-center gap-2 form-label fw-bold">
+                          <span>{{ approxImplementationDate || 'N/A' }}</span>
+                          <button 
+                            :disabled="isLoadingTasks"
+                            class="btn btn-outline-secondary btn-sm"
+                            :title="t('refresh_task_status')"
+                            @click="fetchAllTasksForObjectives"
+                          >
+                            <i class="bi bi-arrow-clockwise" :class="{ 'spin-animated': isLoadingTasks }" />
+                          </button>
+                        </div>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">
+                          <i class="fas fa-tasks" /> {{ t('general_progress') }}
+                        </label>
+                        <div v-if="isAnalysis" class="alert alert-info text-center fw-bold">
+                          <i class="fas fa-info-circle me-2" /> En fase de análisis
+                        </div>
+                        <div v-else>
+                          <div
+                            class="progress"
+                            role="progressbar"
+                            aria-label="Progreso general"
+                            :aria-valuenow="progressPercent"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            style="height: 10px"
+                          >
+                            <div class="progress-bar bg-success" :style="`width: ${progressPercent}%`" />
+                          </div>
+                          <small class="text-muted"> {{ t('progress') }} {{ progressPercent }}%</small>
+                        </div>
+                      </div>
+                      <div class="mb-3 position-relative">
+                        <label class="form-label">
+                          <i class="fas fa-layer-group" /> {{ t('segment_progress') }}
+                        </label>
+                        <div class="d-flex flex-wrap gap-2 mb-2 align-items-center justify-content-center">
+                          <span class="badge bg-success fs-6 flex-shrink-0 badge-fixed-width">
+                            <i class="fas fa-check-circle me-1" /> {{ t('tasks_completed') }}: {{ allTasks.filter(t => t.status === 'done').length }}
+                          </span>
+                          <span class="badge bg-secondary fs-6 flex-shrink-0 badge-fixed-width">
+                            <i class="fas fa-hourglass-half me-1" /> {{ t('tasks_pending') }}: {{ allTasks.filter(t => t.status !== 'done').length }}
+                          </span>
+                        </div>
+                        <!-- Icono de advertencia a la derecha de la barra -->
+                        <i
+                          v-if="showAlert"
+                          class="fas fa-exclamation-triangle text-warning blink-animated alert-side"
+                          :title="t('exceeded_time_alert')"
+                        />
+                        <div class="progress-stacked" style="position: relative;">
+                          <div
+                            class="progress"
+                            role="progressbar"
+                            aria-label="Completado"
+                            :aria-valuenow="percentCompleted"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            :style="`width: ${percentCompleted}%`"
+                          >
+                            <div class="progress-bar bg-success" />
+                          </div>
+                          <div
+                            class="progress"
+                            role="progressbar"
+                            aria-label="Problemas"
+                            :aria-valuenow="percentProblems"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            :style="`width: ${percentProblems}%`"
+                          >
+                            <div class="progress-bar bg-danger" />
+                          </div>
+                          <div
+                            class="progress"
+                            role="progressbar"
+                            aria-label="Pendiente"
+                            :aria-valuenow="percentPending"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            :style="`width: ${percentPending}%`"
+                          >
+                            <div class="progress-bar bg-secondary" />
+                          </div>
+                        </div>
+                        <!-- Icono de advertencia a la derecha de la barra -->
+                        <i
+                          v-if="showAlert"
+                          class="fas fa-exclamation-triangle text-warning blink-animated alert-side"
+                          :title="t('exceeded_time_alert')"
+                        />
+                        <div class="mt-2">
+                          <small class="text-success">
+                            <i class="fas fa-check-circle" /> {{ t('current_time') }}: {{ completedHours }} h
+                          </small>
+                          <br>
+                          <small class="text-danger">
+                            <i class="fas fa-times-circle" /> {{ t('exceeded_time') }}: {{ problemsHours }} h
+                          </small>
+                          <br>
+                          <small class="text-muted">
+                            <i class="fas fa-circle" /> {{ t('remaining_time') }}: {{ pendingHours }} h
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -492,6 +570,7 @@ import { getAsanaLogs } from '@/src/features/projects/infrastructure/repositorie
 import type { AsanaLog } from '@/src/features/projects/infrastructure/repositories/get-asana-logs.repository'
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import { ProjectsPageController } from '@/pages/projects/projects-page.controller'
+import { format } from 'date-fns'
 
 const route = useRoute()
 const router = useRouter()
@@ -905,6 +984,8 @@ const objectivesForChart = computed(() =>
   }))
 )
 
+const showChart = ref(true) // true: muestra la gráfica, false: muestra la card de progreso
+
 const openAsanaWebhookModal = (): void => {
   if (asanaWebhookModal.value) asanaWebhookModal.value.show()
 }
@@ -932,6 +1013,60 @@ const createAsanaWebhook = async (): Promise<void> => {
   }
 }
 
+const totalAssigned = computed(() =>
+  allTasks.value.reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
+)
+const totalSlack = computed(() =>
+  allTasks.value.reduce((sum, t) => sum + (Number(t.slackByDevelopmentLevel) || 0), 0)
+)
+const totalMax = computed(() => totalAssigned.value + totalSlack.value)
+
+const totalCompleted = computed(() =>
+  allTasks.value.reduce((sum, t) => sum + (Number(t.actualMinutes) || 0), 0)
+)
+
+const totalProblems = computed(() =>
+  allTasks.value.reduce((sum, t) => {
+    const assigned = Number(t.assignedActualMinutes) || 0
+    const actual = Number(t.actualMinutes) || 0
+    return sum + (actual > assigned ? actual - assigned : 0)
+  }, 0)
+)
+
+const percentCompleted = computed(() =>
+  totalMax.value > 0 ? Math.min((totalCompleted.value / totalMax.value) * 100, 100) : 0
+)
+const percentProblems = computed(() =>
+  totalMax.value > 0 ? Math.min((totalProblems.value / totalMax.value) * 100, 100) : 0
+)
+const percentPending = computed(() =>
+  100 - percentCompleted.value - percentProblems.value
+)
+
+const showAlert = computed(() => totalProblems.value + totalCompleted.value > totalMax.value)
+
+// Cálculos de horas (en vez de minutos)
+const completedHours = computed(() => (totalCompleted.value / 60).toFixed(1))
+const problemsHours = computed(() => (totalProblems.value / 60).toFixed(1))
+const pendingHours = computed(() => ((totalMax.value - totalCompleted.value - totalProblems.value) / 60 > 0 ? (totalMax.value - totalCompleted.value - totalProblems.value) / 60 : 0).toFixed(1))
+
+// Fecha Aproximada de Implementación
+const approxImplementationDate = computed(() => {
+  if (!allTasks.value.length) return null
+  // Buscar la tarea con el endDate más alto
+  const tasksWithEndDate = allTasks.value.filter(t => t.endDate)
+  if (!tasksWithEndDate.length) return null
+  const maxEndTask = tasksWithEndDate.reduce((max, t) => {
+    return new Date(t.endDate as string) > new Date(max.endDate as string) ? t : max
+  }, tasksWithEndDate[0])
+  const endDate = new Date(maxEndTask.endDate as string)
+  // Sumar el slack de implementación (en minutos) y convertir a días
+  const slackMinutes = Number(maxEndTask.slackByDevelopmentLevel) || 0
+  const slackMs = slackMinutes * 60 * 1000
+  const approxDate = new Date(endDate.getTime() + slackMs)
+  return format(approxDate, 'dd/MM/yyyy')
+})
+
 defineExpose({
   openCreateModal,
   saveNewObjective,
@@ -952,4 +1087,81 @@ defineExpose({
 
 <style lang="scss" scoped>
 @import '../objectives-page.style.scss';
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.blink-animated {
+  animation: blink 1s infinite;
+}
+
+.alert-outside {
+  position: absolute;
+  left: 50%;
+  top: -28px;
+  transform: translateX(-50%);
+  font-size: 1.5rem;
+  z-index: 3;
+}
+
+// Nuevo estilo para el icono al lado derecho de la barra
+.alert-side {
+  position: absolute;
+  right: -32px;
+  top: 30%;
+  transform: translateY(-60%);
+  font-size: 1.5rem;
+  z-index: 3;
+}
+
+// Animación para el icono de recarga
+.spin-animated {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.project-progress-card {
+  transition: none !important;
+}
+.project-progress-card:hover {
+  transform: none !important;
+}
+
+.badge-fixed-width {
+  min-width: 120px;
+  text-align: center;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.autosync-switcher {
+  min-width: 120px;
+}
+
+@media (max-width: 600px) {
+  .autosync-switcher {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .dashboard-wrapper .d-flex.flex-wrap > * {
+    flex-basis: 100% !important;
+    min-width: 0 !important;
+    margin-bottom: 0.5rem;
+  }
+  .dashboard-wrapper .form-check.form-switch {
+    margin-top: 1.2rem;
+  }
+  .badge-fixed-width {
+    min-width: 48vw;
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+  }
+}
 </style>

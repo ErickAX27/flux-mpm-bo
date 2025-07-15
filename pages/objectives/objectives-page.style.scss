@@ -80,6 +80,10 @@
     }
   }
 
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+
   .pagination {
     margin-top: 2rem;
 
@@ -109,7 +113,7 @@
 
   .toast {
     background-color: #2c3e50;
-    color: white;
+    color: #fff;
     border-radius: var(--border-radius);
     box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
     z-index: 10000;
@@ -154,4 +158,48 @@
 
 label {
   color: var(--text-color) !important;
+}
+
+.btn-outline-primary {
+  color: #fff;
+  border-color: #fc6c4c;
+}
+
+// Switcher de visualización
+.btn-switcher {
+  border-radius: 20px !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(252 108 76 / 8%);
+  border: 2px solid #fc6c4c !important;
+  color: #fc6c4c !important;
+  background: transparent !important;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.btn-switcher.active,
+.btn-switcher:active,
+.btn-switcher:focus {
+  background: #fc6c4c !important;
+  color: #fff !important;
+  border-color: #fc6c4c !important;
+  box-shadow: 0 2px 8px rgb(252 108 76 / 18%);
+}
+
+// Selector de escalas
+.select-scale {
+  border-radius: 12px;
+  border: 2px solid #fc6c4c;
+  padding: 4px 16px;
+  color: #fc6c4c;
+  font-weight: 600;
+  background: #fff;
+  transition: border 0.2s;
+}
+
+.select-scale:focus {
+  border-color: #fc6c4c;
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(252 108 76 / 15%);
 }

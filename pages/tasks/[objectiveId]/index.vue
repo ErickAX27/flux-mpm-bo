@@ -167,6 +167,14 @@
                   <button class="btn btn-outline-danger btn-sm" @click="openDeleteModal(task)">
                     <i class="bi bi-trash" /> {{ t('delete') }}
                   </button>
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    :disabled="isActive"
+                    :title="$t('start_timer')"
+                    @click="startTaskTimer(String(task.id), task.taskTitle || '')"
+                  >
+                    <i class="bi bi-stopwatch" /> {{ $t('start_timer') }}
+                  </button>
                 </div>
               </div>
             </div>
@@ -658,6 +666,7 @@ import type { CategoryEntity } from '@/src/features/categories/domain/entities/c
 import { GetProjectByIdController } from '@/src/features/projects/infrastructure/controllers/get-project-by-id.controller'
 import type { ProjectEntity } from '@/src/features/projects/domain/entities/project.entity'
 import { DateTime } from 'luxon'
+import { useTaskTimer } from '@/composables/use-task-timer'
 
 const route = useRoute()
 const router = useRouter()
@@ -1329,6 +1338,17 @@ const getDevelopmentCategoryName = (id: number | null): string => {
   const cat = developmentCategories.value.find((c) => c.id === id)
   return cat ? cat.name : '-'
 }
+
+const { startTaskTimer, isActive, timerMessage } = useTaskTimer()
+
+watch(timerMessage, (msg) => {
+  if (msg) {
+    let toastMsg = msg
+    if (msg.includes('Ya hay un cronómetro activo')) toastMsg = t('timer_active')
+    if (msg.includes('Cronómetro iniciado para')) toastMsg = t('timer_started')
+    showToast(toastMsg, 'bg-success')
+  }
+})
 
 onMounted((): void => {
   fetchObjectiveDetails()
