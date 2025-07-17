@@ -269,5 +269,18 @@
   "resume": "Reanudar",
   "start_timer": "Iniciar cronómetro",
   "timer_active": "Ya hay un cronómetro activo.",
-  "timer_started": "Cronómetro iniciado."
+  "timer_started": "Cronómetro iniciado.",
+  "invite_user": "Invitar usuario",
+  "invite_user_placeholder": "Correo electrónico del usuario a invitar",
+  "invite_user_success": "Invitación enviada correctamente",
+  "invite_user_error": "Usuario ya registrado en el sistema",
+  "edit_email": "Editar correo",
+  "edit_email_success": "Correo actualizado correctamente",
+  "edit_email_error": "Error al actualizar el correo",
+  "new_password": "Nueva contraseña",
+  "confirm_password": "Confirmar contraseña",
+  "passwords_do_not_match": "Las contraseñas no coinciden",
+  "password_update_success": "Contraseña actualizada correctamente",
+  "password_update_error": "Error al actualizar la contraseña",
+  "user_profile": "Perfil de usuario"
 }

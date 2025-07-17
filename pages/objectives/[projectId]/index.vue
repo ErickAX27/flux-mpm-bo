@@ -134,7 +134,7 @@
                           <i class="fas fa-tasks" /> {{ t('general_progress') }}
                         </label>
                         <div v-if="isAnalysis" class="alert alert-info text-center fw-bold">
-                          <i class="fas fa-info-circle me-2" /> En fase de análisis
+                          <i class="fas fa-info-circle me-2" /> {{ t('in_analysis_phase') }}
                         </div>
                         <div v-else>
                           <div
@@ -571,6 +571,7 @@ import type { AsanaLog } from '@/src/features/projects/infrastructure/repositori
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import { ProjectsPageController } from '@/pages/projects/projects-page.controller'
 import { format } from 'date-fns'
+import { DateTime } from 'luxon'
 
 const route = useRoute()
 const router = useRouter()
@@ -1053,18 +1054,56 @@ const pendingHours = computed(() => ((totalMax.value - totalCompleted.value - to
 // Fecha Aproximada de Implementación
 const approxImplementationDate = computed(() => {
   if (!allTasks.value.length) return null
-  // Buscar la tarea con el endDate más alto
-  const tasksWithEndDate = allTasks.value.filter(t => t.endDate)
-  if (!tasksWithEndDate.length) return null
-  const maxEndTask = tasksWithEndDate.reduce((max, t) => {
-    return new Date(t.endDate as string) > new Date(max.endDate as string) ? t : max
-  }, tasksWithEndDate[0])
-  const endDate = new Date(maxEndTask.endDate as string)
-  // Sumar el slack de implementación (en minutos) y convertir a días
-  const slackMinutes = Number(maxEndTask.slackByDevelopmentLevel) || 0
-  const slackMs = slackMinutes * 60 * 1000
-  const approxDate = new Date(endDate.getTime() + slackMs)
-  return format(approxDate, 'dd/MM/yyyy')
+  // Buscar la tarea con el startDate más bajo
+  const tasksWithStartDate = allTasks.value.filter(t => t.startDate)
+  if (!tasksWithStartDate.length) return null
+  // Encontrar la fecha de inicio más baja
+  const minStartTask = tasksWithStartDate.reduce((min, t) => {
+    return new Date(t.startDate as string) < new Date(min.startDate as string) ? t : min
+  }, tasksWithStartDate[0])
+  let current = DateTime.fromISO(minStartTask.startDate as string)
+  // Si la hora de inicio es antes de las 9, poner a las 9
+  if (current.hour < 9) current = current.set({ hour: 9, minute: 0 })
+  // Si la hora de inicio es después de las 14, saltar al siguiente día hábil a las 9
+  if (current.hour >= 14) {
+    do {
+      current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+    } while (current.weekday > 5)
+  }
+  // Sumar las horas totales disponibles (totalMax en horas), incluyendo horas excedidas (problemsHours)
+  let totalMinutes = Number(totalMax.value)
+  const extraMinutes = Number(totalProblems.value)
+  if (extraMinutes > 0) {
+    totalMinutes += extraMinutes
+  }
+  let remaining = totalMinutes / 60 // Convertir minutos a horas
+  while (remaining > 0) {
+    // Saltar fines de semana
+    if (current.weekday > 5) {
+      current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+      continue
+    }
+    // Calcular horas disponibles en el día (de 9 a 14)
+    const endOfWork = current.set({ hour: 14, minute: 0 })
+    const available = endOfWork.diff(current, 'hours').hours
+    if (available <= 0) {
+      current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+      continue
+    }
+    const toAdd = Math.min(available, remaining)
+    current = current.plus({ hours: toAdd })
+    remaining -= toAdd
+    // Si llegamos a las 14:00, saltar al siguiente día hábil a las 9
+    if (current.hour >= 14) {
+      current = current.set({ hour: 14, minute: 0 })
+      if (remaining > 0) {
+        do {
+          current = current.plus({ days: 1 }).set({ hour: 9, minute: 0 })
+        } while (current.weekday > 5)
+      }
+    }
+  }
+  return format(new Date(current.toISO()!), 'dd/MM/yyyy')
 })
 
 defineExpose({

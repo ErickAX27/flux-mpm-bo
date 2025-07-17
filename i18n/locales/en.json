@@ -267,5 +267,18 @@
   "resume": "Resume",
   "start_timer": "Start timer",
   "timer_active": "A timer is already active.",
-  "timer_started": "Timer started."
+  "timer_started": "Timer started.",
+  "invite_user": "Invite user",
+  "invite_user_placeholder": "Email of the user to invite",
+  "invite_user_success": "Invitation sent successfully",
+  "invite_user_error": "User already registered in the system",
+  "edit_email": "Edit email",
+  "edit_email_success": "Email updated successfully",
+  "edit_email_error": "Error updating email",
+  "new_password": "New password",
+  "confirm_password": "Confirm password",
+  "passwords_do_not_match": "Passwords do not match",
+  "password_update_success": "Password updated successfully",
+  "password_update_error": "Error updating password",
+  "user_profile": "User Profile"
 }

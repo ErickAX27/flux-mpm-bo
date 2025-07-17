@@ -231,6 +231,12 @@
             </li>
             <li><hr class="dropdown-divider"></li>
             <li>
+              <button class="dropdown-item profile-drop" @click="openInviteUserModal">
+                {{ t('invite_user') }}
+              </button>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
               <button class="dropdown-item text-danger" @click="handleLogout">
                 {{ t('logout') }}
               </button>
@@ -282,15 +288,11 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Perfil de Usuario</h5>
+          <h5 class="modal-title">{{ t('user_profile') }}</h5>
           <button type="button" class="btn-close" aria-label="Close" @click="closeProfileModal" />
         </div>
         <div class="modal-body">
-          <div
-            v-if="loadingPerson"
-            class="d-flex justify-content-center align-items-center"
-            style="min-height: 200px"
-          >
+          <div v-if="loadingPerson" class="d-flex justify-content-center align-items-center" style="min-height: 200px">
             <div class="spinner-border text-primary" role="status">
               <span class="visually-hidden">Cargando...</span>
             </div>
@@ -309,13 +311,92 @@
               </p>
               <p class="mb-0">{{ t('phone') }}: {{ person.phone || 'No disponible' }}</p>
             </div>
+            <!-- Sección para editar email propio -->
+            <form
+              class="mb-3"
+              @submit.prevent="handleEditEmail"
+            >
+              <label class="form-label">{{ t('edit_email') }}</label>
+              <div class="input-group">
+                <input
+                  v-model="editEmail"
+                  type="email"
+                  class="form-control"
+                  :placeholder="t('email')"
+                  required
+                >
+                <button class="btn btn-primary" :disabled="isEditingEmail">{{ t('save') }}</button>
+              </div>
+            </form>
+            <!-- Sección para cambiar contraseña -->
+            <form
+              class="mb-3"
+              @submit.prevent="handleEditPassword"
+            >
+              <label class="form-label">{{ t('new_password') }}</label>
+              <div class="input-group mb-2">
+                <input
+                  v-model="newPassword"
+                  type="password"
+                  class="form-control"
+                  :placeholder="t('new_password')"
+                  required
+                >
+              </div>
+              <label class="form-label">{{ t('confirm_password') }}</label>
+              <div class="input-group mb-2">
+                <input
+                  v-model="confirmPassword"
+                  type="password"
+                  class="form-control"
+                  :placeholder="t('confirm_password')"
+                  required
+                >
+              </div>
+              <button class="btn btn-primary w-100" :disabled="isEditingPassword">{{ t('save') }}</button>
+            </form>
           </div>
           <div v-else class="alert alert-danger">No se pudo cargar la información del perfil</div>
+          <hr>
         </div>
       </div>
     </div>
   </div>
-  <div v-if="showProfileModal" class="modal-backdrop fade show" />
+  <!-- Modal para invitar usuario -->
+  <div
+    class="modal fade"
+    :class="{ show: showInviteUserModal }"
+    tabindex="-1"
+    :style="{ display: showInviteUserModal ? 'block' : 'none' }"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ t('invite_user') }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" @click="closeInviteUserModal" />
+        </div>
+        <div class="modal-body">
+          <form
+            class="mb-3"
+            @submit.prevent="handleInviteUser"
+          >
+            <label class="form-label">{{ t('invite_user') }}</label>
+            <div class="input-group">
+              <input
+                v-model="inviteEmail"
+                type="email"
+                class="form-control"
+                :placeholder="t('invite_user_placeholder')"
+                required
+              >
+              <button class="btn btn-success" :disabled="isInvitingUser">{{ t('invite_user') }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div v-if="showProfileModal || showInviteUserModal" class="modal-backdrop fade show" />
   <div class="toast-container position-fixed bottom-0 end-0 p-3">
     <div
       ref="liveToast"
@@ -348,6 +429,7 @@ import { navigateTo } from '#app'
 import { ReadWorkspaceController } from '@/src/features/workspaces/infrastructure/controllers/read-workspace.controller'
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import { Toast } from 'bootstrap'
+import type { AxiosError } from 'axios'
 
 defineOptions({})
 
@@ -397,6 +479,7 @@ watch(showProfileModal, (newValue: boolean) => {
   if (newValue && personId.value) {
     loadingPerson.value = true
     fetchPerson()
+    editEmail.value = email.value // Inicializa el input de edición con el email actual
   }
 })
 
@@ -619,6 +702,77 @@ const confirmDeleteWorkspace = async (): Promise<void> => {
     showToast(t('workspace_delete_error'), 'bg-danger')
   } finally {
     isDeletingWorkspaceId.value = null
+  }
+}
+
+const inviteEmail = ref('')
+const isInvitingUser = ref(false)
+const editEmail = ref('')
+const isEditingEmail = ref(false)
+
+function isAxiosError(error: unknown): error is AxiosError {
+  return typeof error === 'object' && error !== null && 'isAxiosError' in error
+}
+
+const handleInviteUser = async (): Promise<void> => {
+  if (!inviteEmail.value) return
+  isInvitingUser.value = true
+  try {
+    const usersApi = createAxiosInstance('users')
+    await usersApi.post('/invite', { email: inviteEmail.value })
+    showToast(t('invite_user_success'), 'bg-success')
+    inviteEmail.value = ''
+  } catch (error: unknown) {
+    if (isAxiosError(error) && error.response?.status === 400) {
+      showToast(t('invite_user_error'), 'bg-danger')
+    } else {
+      showToast(t('operation_failed'), 'bg-danger')
+    }
+  } finally {
+    isInvitingUser.value = false
+  }
+}
+
+const handleEditEmail = async (): Promise<void> => {
+  if (!editEmail.value || editEmail.value === email.value) return
+  isEditingEmail.value = true
+  try {
+    const usersApi = createAxiosInstance('users')
+    await usersApi.put(`/${personId.value}`, { email: editEmail.value })
+    showToast(t('edit_email_success'), 'bg-success')
+    email.value = editEmail.value
+  } catch {
+    showToast(t('edit_email_error'), 'bg-danger')
+  } finally {
+    isEditingEmail.value = false
+  }
+}
+
+const showInviteUserModal = ref(false)
+const openInviteUserModal = (): void => { showInviteUserModal.value = true }
+const closeInviteUserModal = (): void => { showInviteUserModal.value = false; inviteEmail.value = '' }
+
+const newPassword = ref('')
+const confirmPassword = ref('')
+const isEditingPassword = ref(false)
+
+const handleEditPassword = async (): Promise<void> => {
+  if (!newPassword.value || !confirmPassword.value) return
+  if (newPassword.value !== confirmPassword.value) {
+    showToast(t('passwords_do_not_match'), 'bg-danger')
+    return
+  }
+  isEditingPassword.value = true
+  try {
+    const usersApi = createAxiosInstance('users')
+    await usersApi.put(`/${personId.value}`, { password: newPassword.value })
+    showToast(t('password_update_success'), 'bg-success')
+    newPassword.value = ''
+    confirmPassword.value = ''
+  } catch {
+    showToast(t('password_update_error'), 'bg-danger')
+  } finally {
+    isEditingPassword.value = false
   }
 }
 </script>
