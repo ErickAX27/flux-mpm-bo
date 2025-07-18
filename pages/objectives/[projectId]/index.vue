@@ -137,6 +137,12 @@
                           <i class="fas fa-info-circle me-2" /> {{ t('in_analysis_phase') }}
                         </div>
                         <div v-else>
+                          <div class="timeline-progress-wrapper mb-1">
+                            <div class="timeline-progress-bar">
+                              <div class="timeline-progress-bar-fill" :style="`width: ${timelinePercent}%`" />
+                              <div class="timeline-progress-dot" :style="`left: calc(${timelinePercent}% - 7px)`" />
+                            </div>
+                          </div>
                           <div
                             class="progress"
                             role="progressbar"
@@ -222,6 +228,42 @@
                           <small class="text-muted">
                             <i class="fas fa-circle" /> {{ t('remaining_time') }}: {{ pendingHours }} h
                           </small>
+                          <div
+                            v-if="showTimeAlert || lateTasks.length > 0"
+                            class="icon-group-alert ms-auto mb-1"
+                          >
+                            <div class="d-flex align-items-center justify-content-end w-100" style="width: 34px; height: 34px; gap: 8px; border-width: 2px;">
+                              <span v-if="showTimeAlert" class="timeline-alert-icon group-icon" :title="t('below_estimated_hours_alert')" style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-clock" />
+                              </span>
+                              <div
+                                v-show="lateTasks.length > 0"
+                                class="btn btn-outline-danger btn-sm rounded-circle p-0 late-tasks-indicator-btn group-icon"
+                                :class="{ 'active': lateTasks.length > 0 }"
+                                style="width: 34px; height: 34px; position: relative; background:none; border-width: 2px;"
+                                @mouseenter="showLatePopup = true"
+                                @mouseleave="showLatePopup = false"
+                              >
+                                <i class="bi bi-calendar2-x-fill" style="font-size: 1.2rem;" />
+                                <span v-if="lateTasks.length > 0" class="late-count">{{ lateTasks.length }}</span>
+                                <div v-if="showLatePopup" class="late-tasks-popup">
+                                  <template v-if="lateTasks.length > 0">
+                                    <div class="popup-title">{{ t('late_tasks') }} :</div>
+                                    <ul>
+                                      <li v-for="task in lateTasks" :key="task.id">
+                                        <strong>{{ task.taskTitle }}</strong>
+                                        <br>
+                                        <small>{{t('objective')}} :{{ getObjectiveName(task.objectiveId) }}</small>
+                                      </li>
+                                    </ul>
+                                  </template>
+                                  <template v-else>
+                                    <div class="popup-title">{{t('on_time')}}</div>
+                                  </template>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -967,12 +1009,22 @@ watch(project, () => {
 
 const progressPercent = computed(() => {
   if (!allTasks.value.length) return 0
+  // Porcentaje por complejidad (como antes)
   const totalWeight = allTasks.value.reduce((sum, t) => sum + (Number(t.complexityGrade) || 1), 0)
   const doneWeight = allTasks.value
     .filter((t) => t.status === 'done')
     .reduce((sum, t) => sum + (Number(t.complexityGrade) || 1), 0)
-  if (totalWeight === 0) return 0
-  return Math.round((doneWeight / totalWeight) * 100)
+  const percentByComplexity = totalWeight === 0 ? 0 : (doneWeight / totalWeight) * 100
+
+  // Porcentaje por horas asignadas completadas
+  const totalAssignedAll = allTasks.value.reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
+  const totalAssignedDone = allTasks.value
+    .filter((t) => t.status === 'done')
+    .reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
+  const percentByAssigned = totalAssignedAll === 0 ? 0 : (totalAssignedDone / totalAssignedAll) * 100
+
+  // Promedio de ambos porcentajes
+  return Math.round((percentByComplexity + percentByAssigned) / 2)
 })
 
 const isAnalysis = computed(() => objectives.value.length === 0 || allTasks.value.length === 0)
@@ -1106,6 +1158,56 @@ const approxImplementationDate = computed(() => {
   return format(new Date(current.toISO()!), 'dd/MM/yyyy')
 })
 
+// --- Indicador de tareas atrasadas ---
+const showLatePopup = ref(false)
+
+const lateTasks = computed(() => {
+  const now = new Date()
+  return allTasks.value.filter(
+    (t) => t.status !== 'done' && t.endDate && new Date(t.endDate) < now
+  )
+})
+
+const getObjectiveName = (objectiveId: number): string => {
+  const obj = objectives.value.find(o => o.id === objectiveId)
+  return obj ? obj.name : 'Sin objetivo'
+}
+
+// --- NUEVO: Cálculo de avance temporal y lógica de alerta ---
+// Fecha de inicio más baja
+const minStartDate = computed(() => {
+  const tasksWithStartDate = allTasks.value.filter(t => t.startDate)
+  if (!tasksWithStartDate.length) return null
+  return tasksWithStartDate.reduce((min, t) => {
+    return new Date(t.startDate as string) < new Date(min.startDate as string) ? t : min
+  }, tasksWithStartDate[0]).startDate
+})
+
+// Fecha de implementación aproximada (ya existe: approxImplementationDate)
+
+// Porcentaje temporal esperado (dónde debería ir el "punto" hoy)
+const timelinePercent = computed(() => {
+  if (!minStartDate.value || !approxImplementationDate.value) return 0
+  const start = new Date(minStartDate.value)
+  const end = new Date(approxImplementationDate.value.split('/').reverse().join('-')) // dd/MM/yyyy a yyyy-MM-dd
+  const now = new Date()
+  if (now <= start) return 0
+  if (now >= end) return 100
+  const total = end.getTime() - start.getTime()
+  const current = now.getTime() - start.getTime()
+  return Math.min(100, Math.max(0, (current / total) * 100))
+})
+
+// Porcentaje real de horas acumuladas respecto a las asignadas (todas las tareas, no solo 'done')
+const percentCompletedByHours = computed(() => {
+  const totalAssignedAll = allTasks.value.reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
+  const totalAccumulated = allTasks.value.reduce((sum, t) => sum + (Number(t.actualMinutes) || 0), 0)
+  return totalAssignedAll === 0 ? 0 : (totalAccumulated / totalAssignedAll) * 100
+})
+
+// Mostrar icono de alerta si el avance real está por debajo del esperado
+const showTimeAlert = computed(() => percentCompletedByHours.value + 1 < timelinePercent.value)
+
 defineExpose({
   openCreateModal,
   saveNewObjective,
@@ -1126,81 +1228,4 @@ defineExpose({
 
 <style lang="scss" scoped>
 @import '../objectives-page.style.scss';
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.blink-animated {
-  animation: blink 1s infinite;
-}
-
-.alert-outside {
-  position: absolute;
-  left: 50%;
-  top: -28px;
-  transform: translateX(-50%);
-  font-size: 1.5rem;
-  z-index: 3;
-}
-
-// Nuevo estilo para el icono al lado derecho de la barra
-.alert-side {
-  position: absolute;
-  right: -32px;
-  top: 30%;
-  transform: translateY(-60%);
-  font-size: 1.5rem;
-  z-index: 3;
-}
-
-// Animación para el icono de recarga
-.spin-animated {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  100% { transform: rotate(360deg); }
-}
-
-.project-progress-card {
-  transition: none !important;
-}
-.project-progress-card:hover {
-  transform: none !important;
-}
-
-.badge-fixed-width {
-  min-width: 120px;
-  text-align: center;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.autosync-switcher {
-  min-width: 120px;
-}
-
-@media (max-width: 600px) {
-  .autosync-switcher {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-  }
-  .dashboard-wrapper .d-flex.flex-wrap > * {
-    flex-basis: 100% !important;
-    min-width: 0 !important;
-    margin-bottom: 0.5rem;
-  }
-  .dashboard-wrapper .form-check.form-switch {
-    margin-top: 1.2rem;
-  }
-  .badge-fixed-width {
-    min-width: 48vw;
-    font-size: 1rem;
-    margin-bottom: 0.3rem;
-  }
-}
 </style>

@@ -282,5 +282,9 @@
   "passwords_do_not_match": "Las contraseñas no coinciden",
   "password_update_success": "Contraseña actualizada correctamente",
   "password_update_error": "Error al actualizar la contraseña",
-  "user_profile": "Perfil de usuario"
+  "user_profile": "Perfil de usuario",
+  "late_tasks": "Tareas Atrasadas",
+  "objective": "Objetivo",
+  "on_time": "A tiempo",
+  "below_estimated_hours_alert": "El tiempo real es menor que el tiempo estimado."
 }

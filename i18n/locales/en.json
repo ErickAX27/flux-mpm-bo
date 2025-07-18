@@ -280,5 +280,9 @@
   "passwords_do_not_match": "Passwords do not match",
   "password_update_success": "Password updated successfully",
   "password_update_error": "Error updating password",
-  "user_profile": "User Profile"
+  "user_profile": "User Profile",
+  "late_tasks": "Late tasks",
+  "objective": "Objective",
+  "on_time":" On time",
+  "below_estimated_hours_alert": "The actual time is below the estimated time."
 }
