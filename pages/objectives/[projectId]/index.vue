@@ -218,15 +218,15 @@
                         />
                         <div class="mt-2">
                           <small class="text-success">
-                            <i class="fas fa-check-circle" /> {{ t('current_time') }}: {{ completedHours }} h
+                            <i class="fas fa-check-circle" /> {{ t('current_time') }}: {{ completedTimeFormatted }}
                           </small>
                           <br>
                           <small class="text-danger">
-                            <i class="fas fa-times-circle" /> {{ t('exceeded_time') }}: {{ problemsHours }} h
+                            <i class="fas fa-times-circle" /> {{ t('exceeded_time') }}: {{ problemsTimeFormatted }}
                           </small>
                           <br>
                           <small class="text-muted">
-                            <i class="fas fa-circle" /> {{ t('remaining_time') }}: {{ pendingHours }} h
+                            <i class="fas fa-circle" /> {{ t('remaining_time') }}: {{ pendingTimeFormatted }}
                           </small>
                           <div
                             v-if="showTimeAlert || lateTasks.length > 0"
@@ -1016,11 +1016,28 @@ const progressPercent = computed(() => {
     .reduce((sum, t) => sum + (Number(t.complexityGrade) || 1), 0)
   const percentByComplexity = totalWeight === 0 ? 0 : (doneWeight / totalWeight) * 100
 
-  // Porcentaje por horas asignadas completadas
+  // Porcentaje por horas asignadas completadas (con validación de fechas)
   const totalAssignedAll = allTasks.value.reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
   const totalAssignedDone = allTasks.value
     .filter((t) => t.status === 'done')
-    .reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
+    .reduce((sum, t) => {
+      const actual = Number(t.actualMinutes) || 0
+      const assigned = Number(t.assignedActualMinutes) || 0
+      
+      // Si la tarea tiene updatedAt y endDate, validar si se completó antes de la fecha límite
+      if (t.updatedAt && t.endDate) {
+        const updatedAt = new Date(t.updatedAt)
+        const endDate = new Date(t.endDate)
+        
+        // Si se completó antes de la fecha límite, solo contar las horas asignadas
+        if (updatedAt < endDate) {
+          return sum + Math.min(actual, assigned)
+        }
+      }
+      
+      // Si no hay validación de fechas o se completó después, contar todas las horas reales
+      return sum + actual
+    }, 0)
   const percentByAssigned = totalAssignedAll === 0 ? 0 : (totalAssignedDone / totalAssignedAll) * 100
 
   // Promedio de ambos porcentajes
@@ -1074,14 +1091,50 @@ const totalSlack = computed(() =>
 )
 const totalMax = computed(() => totalAssigned.value + totalSlack.value)
 
+// Total de horas completadas considerando validación de fechas
+// Si una tarea se completó antes de su fecha límite (updatedAt < endDate),
+// solo se cuentan las horas asignadas, no las excedidas
 const totalCompleted = computed(() =>
-  allTasks.value.reduce((sum, t) => sum + (Number(t.actualMinutes) || 0), 0)
+  allTasks.value.reduce((sum, t) => {
+    const actual = Number(t.actualMinutes) || 0
+    const assigned = Number(t.assignedActualMinutes) || 0
+    
+    // Si la tarea tiene updatedAt y endDate, validar si se completó antes de la fecha límite
+    if (t.updatedAt && t.endDate) {
+      const updatedAt = new Date(t.updatedAt)
+      const endDate = new Date(t.endDate)
+      
+      // Si se completó antes de la fecha límite, solo contar las horas asignadas
+      if (updatedAt < endDate) {
+        return sum + Math.min(actual, assigned)
+      }
+    }
+    
+    // Si no hay validación de fechas o se completó después, contar todas las horas reales
+    return sum + actual
+  }, 0)
 )
 
+// Total de horas excedidas considerando validación de fechas
+// Si una tarea se completó antes de su fecha límite (updatedAt < endDate),
+// no se cuentan como horas excedidas aunque hayan tomado más tiempo
 const totalProblems = computed(() =>
   allTasks.value.reduce((sum, t) => {
     const assigned = Number(t.assignedActualMinutes) || 0
     const actual = Number(t.actualMinutes) || 0
+    
+    // Si la tarea tiene updatedAt y endDate, validar si se completó antes de la fecha límite
+    if (t.updatedAt && t.endDate) {
+      const updatedAt = new Date(t.updatedAt)
+      const endDate = new Date(t.endDate)
+      
+      // Si se completó antes de la fecha límite, no contar horas excedidas
+      if (updatedAt < endDate) {
+        return sum + 0 // No hay problemas si se completó a tiempo
+      }
+    }
+    
+    // Si no hay validación de fechas o se completó después, contar las horas excedidas
     return sum + (actual > assigned ? actual - assigned : 0)
   }, 0)
 )
@@ -1098,10 +1151,45 @@ const percentPending = computed(() =>
 
 const showAlert = computed(() => totalProblems.value + totalCompleted.value > totalMax.value)
 
-// Cálculos de horas (en vez de minutos)
-const completedHours = computed(() => (totalCompleted.value / 60).toFixed(1))
-const problemsHours = computed(() => (totalProblems.value / 60).toFixed(1))
-const pendingHours = computed(() => ((totalMax.value - totalCompleted.value - totalProblems.value) / 60 > 0 ? (totalMax.value - totalCompleted.value - totalProblems.value) / 60 : 0).toFixed(1))
+
+
+// Función para convertir minutos a formato días, horas y minutos
+// Formato: "Xd Yh Zm (X.Yh)" donde X=días laborales, Y=horas, Z=minutos, y X.Yh=horas totales
+// Considera 5 horas por día laboral (9:00 - 14:00)
+const formatTimeToDHM = (totalMinutes: number): string => {
+  const hoursPerDay = 5 // 5 horas por día laboral
+  const totalHours = totalMinutes / 60
+  const days = Math.floor(totalHours / hoursPerDay)
+  const remainingHours = Math.floor(totalHours % hoursPerDay)
+  const remainingMinutes = Math.floor(totalMinutes % 60)
+  
+  const parts: string[] = []
+  
+  if (days > 0) {
+    parts.push(`${days}d`)
+  }
+  if (remainingHours > 0) {
+    parts.push(`${remainingHours}h`)
+  }
+  if (remainingMinutes > 0) {
+    parts.push(`${remainingMinutes}m`)
+  }
+  
+  // Si no hay tiempo, mostrar 0m
+  if (parts.length === 0) {
+    return '0m (0.0h)'
+  }
+  
+  const naturalFormat = parts.join(' ')
+  const hoursFormat = `(${totalHours.toFixed(1)}h)`
+  
+  return `${naturalFormat} ${hoursFormat}`
+}
+
+// Cálculos de tiempo en formato días, horas y minutos
+const completedTimeFormatted = computed(() => formatTimeToDHM(totalCompleted.value))
+const problemsTimeFormatted = computed(() => formatTimeToDHM(totalProblems.value))
+const pendingTimeFormatted = computed(() => formatTimeToDHM(totalMax.value - totalCompleted.value - totalProblems.value))
 
 // Fecha Aproximada de Implementación
 const approxImplementationDate = computed(() => {
@@ -1198,15 +1286,47 @@ const timelinePercent = computed(() => {
   return Math.min(100, Math.max(0, (current / total) * 100))
 })
 
-// Porcentaje real de horas acumuladas respecto a las asignadas (todas las tareas, no solo 'done')
-const percentCompletedByHours = computed(() => {
-  const totalAssignedAll = allTasks.value.reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
-  const totalAccumulated = allTasks.value.reduce((sum, t) => sum + (Number(t.actualMinutes) || 0), 0)
-  return totalAssignedAll === 0 ? 0 : (totalAccumulated / totalAssignedAll) * 100
+// Total de tiempo optimista de todas las tareas (umbral de referencia)
+// Este valor representa el tiempo mínimo esperado si todo sale perfectamente
+const totalOptimisticTime = computed(() => {
+  return allTasks.value.reduce((sum, t) => {
+    const optimistic = Number(t.estimatedOptimisticMinutes) || 0
+    return sum + optimistic
+  }, 0)
 })
 
-// Mostrar icono de alerta si el avance real está por debajo del esperado
-const showTimeAlert = computed(() => percentCompletedByHours.value + 1 < timelinePercent.value)
+// Total de tiempo real acumulado (considerando validación de fechas)
+// Este valor representa el tiempo real invertido en todas las tareas
+const totalRealTimeAccumulated = computed(() => {
+  return allTasks.value.reduce((sum, t) => {
+    const actual = Number(t.actualMinutes) || 0
+    const assigned = Number(t.assignedActualMinutes) || 0
+    
+    // Si la tarea tiene updatedAt y endDate, validar si se completó antes de la fecha límite
+    if (t.updatedAt && t.endDate) {
+      const updatedAt = new Date(t.updatedAt)
+      const endDate = new Date(t.endDate)
+      
+      // Si se completó antes de la fecha límite, solo contar las horas asignadas
+      if (updatedAt < endDate) {
+        return sum + Math.min(actual, assigned)
+      }
+    }
+    
+    // Si no hay validación de fechas o se completó después, contar todas las horas reales
+    return sum + actual
+  }, 0)
+})
+
+// Mostrar icono de alerta si el tiempo real acumulado está por debajo del umbral optimista
+// El indicador amarillo se enciende cuando el progreso está por debajo del escenario optimista
+const showTimeAlert = computed(() => {
+  // Solo mostrar alerta si hay tiempo optimista definido
+  if (totalOptimisticTime.value === 0) return false
+  
+  // El indicador se enciende si el tiempo real está por debajo del optimista
+  return totalRealTimeAccumulated.value < totalOptimisticTime.value
+})
 
 defineExpose({
   openCreateModal,

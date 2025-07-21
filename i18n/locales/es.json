@@ -286,5 +286,5 @@
   "late_tasks": "Tareas Atrasadas",
   "objective": "Objetivo",
   "on_time": "A tiempo",
-  "below_estimated_hours_alert": "El tiempo real es menor que el tiempo estimado."
+  "below_estimated_hours_alert": "El tiempo trabajado es por debajo del optimista."
 }

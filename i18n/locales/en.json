@@ -284,5 +284,5 @@
   "late_tasks": "Late tasks",
   "objective": "Objective",
   "on_time":" On time",
-  "below_estimated_hours_alert": "The actual time is below the estimated time."
+  "below_estimated_hours_alert": "The time worked is below the optimist"
 }
