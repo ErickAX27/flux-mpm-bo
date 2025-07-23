@@ -286,5 +286,9 @@
   "late_tasks": "Tareas Atrasadas",
   "objective": "Objetivo",
   "on_time": "A tiempo",
-  "below_estimated_hours_alert": "El tiempo trabajado es por debajo del optimista."
+  "below_estimated_hours_alert": "El tiempo trabajado es por debajo del optimista.",
+  "not_available": "N/D",
+  "task_details": "Detalles de la tarea",
+  "task_delivery_calendar": "Calendario de Tareas",
+  "search_task_by_title": "Buscar tarea por título..."
 }

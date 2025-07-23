@@ -284,5 +284,13 @@
   "late_tasks": "Late tasks",
   "objective": "Objective",
   "on_time":" On time",
-  "below_estimated_hours_alert": "The time worked is below the optimist"
+  "below_estimated_hours_alert": "The time worked is below the optimist",
+  "not_available": "N/A",
+  "analysis": "Analysis",
+  "active": "Active",
+  "finished": "Finished",
+  "cancelled": "Cancelled",
+  "task_details": "Task Details",
+  "task_delivery_calendar": "Task Calendar",
+  "search_task_by_title": "Buscar tarea por título..."
 }

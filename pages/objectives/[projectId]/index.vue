@@ -30,14 +30,14 @@
                   {{ t('project_description') }}: {{ project?.description }}
                 </p>
                 <p class="card-text mb-1">{{ t('project_code') }}: {{ project?.code }}</p>
-                <p class="card-text mb-1">{{ t('project_status') }}: {{ project?.status }}</p>
+                <p class="card-text mb-1">{{ t('project_status') }}: {{ t(project?.status ? project?.status.toLowerCase() : 'not_available') }}</p>
                 <p class="card-text mb-1">
                   {{ t('project_manager') }}:
-                  {{ project?.personId ? getPersonName(project.personId) : 'N/A' }}
+                  {{ project?.personId ? getPersonName(project.personId) : t('not_available') }}
                 </p>
                 <p class="card-text mb-1">
                   {{ t('category') }}:
-                  {{ project?.categoryId ? getCategoryName(project.categoryId) : 'N/A' }}
+                  {{ project?.categoryId ? getProjectCategoryName(project.categoryId) : t('not_available') }}
                 </p>
                 <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
                   <button
@@ -118,7 +118,17 @@
                       <div class="mb-3">
                         <label class="form-label fw-bold">{{ t('approx_implementation_date') }}</label>
                         <div class="d-flex align-items-center gap-2 form-label fw-bold">
-                          <span>{{ approxImplementationDate || 'N/A' }}</span>
+                          <span v-if="approxImplementationDate">
+                            <button
+                              class="btn btn-outline-success btn-sm fw-bold d-flex align-items-center"
+                              style="font-size: 1.1rem;"
+                              @click="openCalendarModal"
+                            >
+                              {{ approxImplementationDate }}
+                              <i class="bi bi-calendar ms-2" />
+                            </button>
+                          </span>
+                          <span v-else>{{ t('not_available') }}</span>
                           <button 
                             :disabled="isLoadingTasks"
                             class="btn btn-outline-secondary btn-sm"
@@ -564,6 +574,150 @@
           </div>
         </div>
 
+        <!-- Modal de Calendario de Entregas de Tareas -->
+        <div
+          id="calendarModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="calendarModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <div class="modal-header bg-primary text-white">
+                <h5 id="calendarModalLabel" class="modal-title">
+                  {{ t('task_delivery_calendar') }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" />
+              </div>
+              <div class="modal-body">
+                <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+                  <input
+                    v-model="calendarSearch"
+                    type="text"
+                    class="form-control"
+                    style="max-width: 250px;"
+                    :placeholder="t('search_task_by_title')"
+                  >
+                  <select v-model="calendarMonth" class="form-select" style="width: 120px;">
+                    <option v-for="(m, idx) in months" :key="idx" :value="idx">{{ m }}</option>
+                  </select>
+                  <select v-model="calendarYear" class="form-select" style="width: 100px;">
+                    <option v-for="y in calendarYears" :key="y" :value="y">{{ y }}</option>
+                  </select>
+                  <button type="button" class="btn btn-outline-secondary ms-auto" data-bs-dismiss="modal">
+                    {{ t('close') }}
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered calendar-table w-100">
+                    <thead class="table-light">
+                      <tr>
+                        <th v-for="d in weekDays" :key="d" class="text-center">{{ d }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="week in calendarMatrix" :key="week[0]?.date">
+                        <td
+                          v-for="day in week"
+                          :key="day.date"
+                          class="calendar-cell position-relative"
+                          :class="{
+                            'bg-light': !day.day,
+                            'today': day.isToday,
+                            'has-tasks': day.tasks.length > 0
+                          }"
+                          :style="day.tasks.length ? 'height:auto; min-height:70px; vertical-align:top; word-break:break-word; white-space:normal;' : ''"
+                        >
+                          <div class="calendar-day-number">{{ day.day }}</div>
+                          <div v-if="day.tasks.length" class="calendar-tasks-list">
+                            <div
+                              v-for="task in day.tasks"
+                              :key="task.id"
+                              class="calendar-task-item"
+                              @click="showTaskDetails(day.tasks, day.date)"
+                            >
+                              <i
+                                v-if="task.status === 'done'"
+                                class="bi bi-check-circle-fill text-success"
+                              />
+                              <i
+                                v-else-if="isTaskLate(task)"
+                                class="bi bi-exclamation-circle-fill text-danger"
+                              />
+                              <i
+                                v-else
+                                class="bi bi-clock-fill text-warning"
+                              />
+                              <span class="task-title">{{ task.taskTitle }}</span>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal de Detalles de Tarea(s) -->
+        <div
+          id="taskDetailsModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="taskDetailsModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header bg-info text-white">
+                <h5 id="taskDetailsModalLabel" class="modal-title">
+                  {{ t('task_details') }} - {{ formatDate(selectedDayDate) }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" />
+              </div>
+              <div class="modal-body">
+                <div v-if="selectedTasksForDay.length">
+                  <div v-for="task in selectedTasksForDay" :key="task.id" class="task-details-card mb-3">
+                    <div class="task-header d-flex justify-content-between align-items-center mb-2">
+                      <h6 class="mb-0">{{ task.taskTitle }}</h6>
+                      <span 
+                        class="badge"
+                        :class="{
+                          'bg-success': task.status === 'done',
+                          'bg-danger': isTaskLate(task),
+                          'bg-primary': !isTaskLate(task) && task.status !== 'done'
+                        }"
+                      >
+                        {{ getTaskStatus(task) }}
+                      </span>
+                    </div>
+                    <div class="task-body">
+                      <p class="mb-2"><strong>{{ t('description') }}:</strong> {{ task.description || t('not_available') }}</p>
+                      <p class="mb-2"><strong>{{ t('task_code') }}:</strong> {{ task.taskCode || t('not_available') }}</p>
+                      <div class="developer-info">
+                        <p class="mb-1">
+                          <i class="bi bi-person-fill me-1" />
+                          <strong>{{ t('developer') }}:</strong> {{ getDeveloperInfo(task.developerId ?? -1).name }}
+                        </p>
+                        <p class="mb-1">
+                          <i class="bi bi-code-square me-1" />
+                          <strong>{{ t('development_category') }}:</strong> {{ getDevelopmentCategoryName(task.developmentLevel ?? -1) }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div v-else>
+                  <p>{{ t('no_tasks_for_this_day') }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Toast Container -->
         <div class="toast-container position-fixed bottom-0 end-0 p-3">
           <div
@@ -615,9 +769,178 @@ import { ProjectsPageController } from '@/pages/projects/projects-page.controlle
 import { format } from 'date-fns'
 import { DateTime } from 'luxon'
 
+// Interfaces para los tipos
+interface Developer {
+  id: number
+  personId: number
+  developmentCategoryId: number
+  asanaAccountGid: string
+  gitlabId: string
+  workspaceId: number
+  deletedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+interface DevelopmentCategory {
+  id: number
+  name: string
+  description: string
+  slackPercentage: number
+  deletedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+// Reemplazar interface por type para TaskWithDetails
+type TaskWithDetails = TaskEntity & {
+  developerId?: number;
+  description?: string;
+  code?: string;
+};
+
+const { t } = useI18n()
+
+// Estados con tipos correctos
+const developers = ref<Developer[]>([])
+const developmentCategories = ref<DevelopmentCategory[]>([])
+const calendarModal = ref<Modal | null>(null)
+const taskDetailsModal = ref<Modal | null>(null)
+const calendarSearch = ref('')
+const calendarMonth = ref(new Date().getMonth())
+const calendarYear = ref(new Date().getFullYear())
+const selectedTasksForDay = ref<TaskWithDetails[]>([])
+const selectedDayDate = ref('')
+
+// Funciones con tipos de retorno
+const fetchDevelopers = async (): Promise<void> => {
+  try {
+    const axios = createAxiosInstance('developers')
+    const response = await axios.get('')
+    developers.value = response.data
+  } catch (error) {
+    console.error('Error fetching developers:', error)
+  }
+}
+
+const fetchDevelopmentCategories = async (): Promise<void> => {
+  try {
+    const axios = createAxiosInstance('development-categories')
+    const response = await axios.get('')
+    developmentCategories.value = response.data
+  } catch (error) {
+    console.error('Error fetching development categories:', error)
+  }
+}
+
+const getDeveloperInfo = (taskDeveloperId: number): { name: string; category: string } => {
+  const developer = developers.value.find(d => d.id === taskDeveloperId)
+  if (!developer) return { name: 'N/A', category: 'N/A' }
+  
+  const person = people.value.find(p => p.id === developer.personId)
+  const category = developmentCategories.value.find(c => c.id === developer.developmentCategoryId)
+  
+  return {
+    name: person ? `${person.firstName} ${person.lastName}` : 'N/A',
+    category: category ? category.name : 'N/A'
+  }
+}
+
+const isTaskLate = (task: TaskWithDetails): boolean => {
+  if (task.status === 'done') return false
+  if (!task.endDate) return false
+  return new Date(task.endDate) < new Date()
+}
+
+const getTaskStatus = (task: TaskWithDetails): string => {
+  if (task.status === 'done') return 'Completada'
+  if (isTaskLate(task)) return 'Atrasada'
+  return 'En progreso'
+}
+
+const openCalendarModal = (): void => {
+  if (!calendarModal.value) {
+    const el = document.getElementById('calendarModal')
+    if (el) calendarModal.value = new Modal(el)
+  }
+  if (calendarModal.value) calendarModal.value.show()
+}
+
+const showTaskDetails = (tasks: TaskWithDetails[], date: string): void => {
+  selectedTasksForDay.value = tasks
+  selectedDayDate.value = date
+  if (!taskDetailsModal.value) {
+    const el = document.getElementById('taskDetailsModal')
+    if (el) taskDetailsModal.value = new Modal(el)
+  }
+  if (taskDetailsModal.value) taskDetailsModal.value.show()
+}
+
+const formatDate = (date: string): string => {
+  if (!date) return 'N/A'
+  try {
+    return format(new Date(date), 'dd/MM/yyyy')
+  } catch {
+    return date
+  }
+}
+
+const calendarMatrix = computed(() => {
+  // Filtrar tareas por título si hay búsqueda
+  const filteredTasks = allTasks.value.filter(task => {
+    if (!calendarSearch.value.trim()) return true
+    return (task.taskTitle || '').toLowerCase().includes(calendarSearch.value.toLowerCase())
+  })
+  // Agrupar tareas por fecha de entrega (endDate)
+  const tasksByDate: Record<string, TaskWithDetails[]> = {}
+  for (const task of filteredTasks) {
+    if (!task.endDate) continue
+    const dateStr = format(new Date(task.endDate), 'yyyy-MM-dd')
+    if (!tasksByDate[dateStr]) tasksByDate[dateStr] = []
+    tasksByDate[dateStr].push(task as TaskWithDetails)
+  }
+  // Generar matriz del mes actual
+  const year = calendarYear.value
+  const month = calendarMonth.value
+  const firstDay = new Date(year, month, 1)
+  const lastDay = new Date(year, month + 1, 0)
+  const matrix = []
+  let week = []
+  // Rellenar días vacíos al inicio
+  for (let i = 0; i < firstDay.getDay(); i++) {
+    week.push({ day: '', date: '', isToday: false, tasks: [] })
+  }
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    const dateObj = new Date(year, month, d)
+    const dateStr = format(dateObj, 'yyyy-MM-dd')
+    week.push({
+      day: d,
+      date: dateStr,
+      isToday: dateObj.toDateString() === new Date().toDateString(),
+      tasks: tasksByDate[dateStr] || []
+    })
+    if (week.length === 7) {
+      matrix.push(week)
+      week = []
+    }
+  }
+  // Rellenar días vacíos al final
+  if (week.length) {
+    while (week.length < 7) week.push({ day: '', date: '', isToday: false, tasks: [] })
+    matrix.push(week)
+  }
+  return matrix
+})
+
+const months = [
+  t('january'), t('february'), t('march'), t('april'), t('may'), t('june'),
+  t('july'), t('august'), t('september'), t('october'), t('november'), t('december')
+]
+const weekDays = [t('sun'), t('mon'), t('tue'), t('wed'), t('thu'), t('fri'), t('sat')]
+const calendarYears = Array.from({ length: 6 }, (unused, i) => new Date().getFullYear() - 2 + i)
+
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
 
 const objectivesPageController = new ObjectivesPageController()
 const logoutController = new LogoutController()
@@ -761,9 +1084,14 @@ const getPersonName = (personId: number): string => {
   return person ? `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` : 'N/A'
 }
 
-const getCategoryName = (categoryId: number): string => {
+const getProjectCategoryName = (categoryId: number): string => {
   const category = categories.value.find((c) => String(c.id) === String(categoryId))
   return category ? category.categoryName : 'N/A'
+}
+
+const getDevelopmentCategoryName = (developmentCategoryId: number): string => {
+  const category = developmentCategories.value.find(c => c.id === developmentCategoryId)
+  return category ? category.name : 'N/A'
 }
 
 const fetchObjectives = async (): Promise<void> => {
@@ -958,6 +1286,10 @@ async function fetchAllTasksForObjectives(): Promise<void> {
 
 watch(objectives, () => {
   fetchAllTasksForObjectives()
+  // Log de depuración para ver tareas cada vez que cambian los objetivos
+  setTimeout(() => {
+    console.error('--- DEPURACIÓN (watch objectives): allTasks ---', allTasks.value)
+  }, 1000)
 })
 
 const fetchAsanaLogs = async (): Promise<void> => {
@@ -975,6 +1307,16 @@ onMounted(() => {
   fetchPeople()
   fetchCategories()
   fetchAsanaLogs()
+  fetchDevelopers()
+  fetchDevelopmentCategories()
+
+  // Logs de depuración para revisar los datos obtenidos
+  setTimeout(() => {
+    console.error('--- DEPURACIÓN: allTasks ---', allTasks.value)
+    console.error('--- DEPURACIÓN: developers ---', developers.value)
+    console.error('--- DEPURACIÓN: people ---', people.value)
+    console.error('--- DEPURACIÓN: developmentCategories ---', developmentCategories.value)
+  }, 2000)
 
   // Inicializar modales
   const createModalElement = document.getElementById('createObjectiveModal')
@@ -1009,39 +1351,22 @@ watch(project, () => {
 
 const progressPercent = computed(() => {
   if (!allTasks.value.length) return 0
-  // Porcentaje por complejidad (como antes)
+  // Porcentaje por complejidad (igual que antes)
   const totalWeight = allTasks.value.reduce((sum, t) => sum + (Number(t.complexityGrade) || 1), 0)
   const doneWeight = allTasks.value
     .filter((t) => t.status === 'done')
     .reduce((sum, t) => sum + (Number(t.complexityGrade) || 1), 0)
   const percentByComplexity = totalWeight === 0 ? 0 : (doneWeight / totalWeight) * 100
 
-  // Porcentaje por horas asignadas completadas (con validación de fechas)
-  const totalAssignedAll = allTasks.value.reduce((sum, t) => sum + (Number(t.assignedActualMinutes) || 0), 0)
-  const totalAssignedDone = allTasks.value
+  // Porcentaje por minutos estimados completados
+  const totalEstimated = allTasks.value.reduce((sum, t) => sum + (Number(t.estimatedMinutes) || 0), 0)
+  const doneEstimated = allTasks.value
     .filter((t) => t.status === 'done')
-    .reduce((sum, t) => {
-      const actual = Number(t.actualMinutes) || 0
-      const assigned = Number(t.assignedActualMinutes) || 0
-      
-      // Si la tarea tiene updatedAt y endDate, validar si se completó antes de la fecha límite
-      if (t.updatedAt && t.endDate) {
-        const updatedAt = new Date(t.updatedAt)
-        const endDate = new Date(t.endDate)
-        
-        // Si se completó antes de la fecha límite, solo contar las horas asignadas
-        if (updatedAt < endDate) {
-          return sum + Math.min(actual, assigned)
-        }
-      }
-      
-      // Si no hay validación de fechas o se completó después, contar todas las horas reales
-      return sum + actual
-    }, 0)
-  const percentByAssigned = totalAssignedAll === 0 ? 0 : (totalAssignedDone / totalAssignedAll) * 100
+    .reduce((sum, t) => sum + (Number(t.estimatedMinutes) || 0), 0)
+  const percentByEstimated = totalEstimated === 0 ? 0 : (doneEstimated / totalEstimated) * 100
 
   // Promedio de ambos porcentajes
-  return Math.round((percentByComplexity + percentByAssigned) / 2)
+  return Math.round((percentByComplexity + percentByEstimated) / 2)
 })
 
 const isAnalysis = computed(() => objectives.value.length === 0 || allTasks.value.length === 0)
