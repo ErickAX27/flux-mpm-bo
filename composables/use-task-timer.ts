@@ -152,6 +152,19 @@ async function closeTaskTimer(): Promise<void> {
   resetTimer()
 }
 
+/**
+ * Si hay un timer activo, lo pausa, guarda y lo elimina. Devuelve true si lo hizo, false si no había timer.
+ */
+export async function pauseAndSaveAndResetTimerIfActive(): Promise<boolean> {
+  if (timerState.value && timerState.value.running) {
+    pauseTaskTimer()
+    await saveTaskMinutes()
+    resetTimer()
+    return true
+  }
+  return false
+}
+
 function toggleMinimized(): void {
   minimized.value = !minimized.value
 }

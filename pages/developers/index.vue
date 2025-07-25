@@ -201,6 +201,7 @@
                               type="date"
                               class="form-control"
                               required
+                              :max="maxBirthdate"
                             >
                           </div>
                           <button
@@ -319,15 +320,110 @@
                       </option>
                     </select>
                   </div>
-                  <button type="submit" class="btn btn-primary" :disabled="isUpdating">
-                    <span
-                      v-if="isUpdating"
-                      class="spinner-border spinner-border-sm me-2"
-                      role="status"
+                  <div class="d-flex gap-2 mb-3">
+                    <button type="submit" class="btn btn-primary flex-fill" :disabled="isUpdating">
+                      <span
+                        v-if="isUpdating"
+                        class="spinner-border spinner-border-sm me-2"
+                        role="status"
+                      >
+                        <span class="visually-hidden">Loading...</span>
+                      </span>
+                      {{ isUpdating ? t('saving') : t('save_changes') }}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary flex-fill" @click="openEditPersonModal">
+                      <i class="bi bi-person-lines-fill" /> {{ t('edit_personal_info') }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal para editar información personal del desarrollador -->
+        <div
+          id="editPersonModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="editPersonModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="editPersonModalLabel" class="modal-title">{{ t('edit_personal_info') }}</h5>
+                <button type="button" class="btn-close" @click="closeEditPersonModal" />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="saveEditedPerson">
+                  <div class="mb-2">
+                    <label class="form-label">{{ t('first_name') }}</label>
+                    <input
+                      v-model="editPersonForm.firstName"
+                      type="text"
+                      class="form-control"
+                      required
                     >
-                      <span class="visually-hidden">Loading...</span>
-                    </span>
-                    {{ isUpdating ? t('saving') : t('save_changes') }}
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ t('last_name') }}</label>
+                    <input
+                      v-model="editPersonForm.lastName"
+                      type="text"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ t('second_last_name') }}</label>
+                    <input
+                      v-model="editPersonForm.secondLastName"
+                      type="text"
+                      class="form-control"
+                    >
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">CURP</label>
+                    <input
+                      v-model="editPersonForm.curp"
+                      type="text"
+                      class="form-control"
+                      maxlength="18"
+                    >
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">RFC</label>
+                    <input
+                      v-model="editPersonForm.rfc"
+                      type="text"
+                      class="form-control"
+                      maxlength="13"
+                    >
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ t('phone') }}</label>
+                    <input
+                      v-model="editPersonForm.phone"
+                      type="text"
+                      class="form-control"
+                      maxlength="10"
+                      required
+                    >
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ t('personal_email') }}</label>
+                    <input
+                      v-model="editPersonForm.personalEmail"
+                      type="email"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <!-- El campo de fecha de nacimiento se elimina del modal de edición -->
+                  <button class="btn btn-primary w-100" :disabled="isEditingPerson">
+                    <span v-if="isEditingPerson" class="spinner-border spinner-border-sm me-2" role="status" />
+                    {{ isEditingPerson ? t('saving') : t('save_changes') }}
                   </button>
                 </form>
               </div>
@@ -484,6 +580,7 @@ import type { DeveloperEntity } from '@/src/features/developers/domain/entities/
 import type { Person } from '@/src/features/auth/infrastructure/repositories/person.repository'
 import type { DevelopmentCategoryEntity } from '@/src/features/developers/domain/entities/development-category.entity'
 import { PersonRepository } from '@/src/features/auth/infrastructure/repositories/person.repository'
+import { format } from 'date-fns'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -884,6 +981,68 @@ const unsyncDeveloper = async (developerId: number): Promise<void> => {
   }
 }
 
+// Estado y lógica para editar persona
+const editPersonForm = ref({
+  firstName: '',
+  lastName: '',
+  secondLastName: '',
+  curp: '',
+  rfc: '',
+  phone: '',
+  personalEmail: '',
+  birthdate: ''
+})
+// Fecha máxima para nacimiento (hace 18 años)
+const maxBirthdate = format(new Date(new Date().setFullYear(new Date().getFullYear() - 18)), 'yyyy-MM-dd')
+
+const isEditingPerson = ref(false)
+let editPersonModal: Modal | null = null
+
+const openEditPersonModal = async (): Promise<void> => {
+  // Cargar datos de la persona asociada al developer en edición
+  if (!editedDeveloper.value.personId) return
+  try {
+    const person = await personRepository.getPersonById(editedDeveloper.value.personId)
+    if (person) {
+      editPersonForm.value = {
+        firstName: person.firstName || '',
+        lastName: person.lastName || '',
+        secondLastName: person.secondLastName || '',
+        curp: person.curp || '',
+        rfc: person.rfc || '',
+        phone: person.phone || '',
+        personalEmail: person.personalEmail || '',
+        birthdate: person.birthdate ? person.birthdate.slice(0, 10) : ''
+      }
+      if (editPersonModal) editPersonModal.show()
+    }
+  } catch (error) {
+    console.error('Error loading personal info:', error)
+    showToast(t('error_loading_people'), 'bg-danger')
+  }
+}
+const closeEditPersonModal = (): void => {
+  if (editPersonModal) editPersonModal.hide()
+}
+const saveEditedPerson = async (): Promise<void> => {
+  if (!editedDeveloper.value.personId) return
+  isEditingPerson.value = true
+  try {
+    await personRepository.updatePerson(editedDeveloper.value.personId, {
+      ...editPersonForm.value
+    })
+    showToast(t('personal_info_update_success'), 'bg-success')
+    closeEditPersonModal()
+    fetchPeople()
+    fetchDevelopers()
+  } catch (error) {
+    console.error('Error updating personal info:', error)
+    showToast(t('personal_info_update_error'), 'bg-danger')
+  } finally {
+    isEditingPerson.value = false
+  }
+}
+
 onMounted(() => {
   fetchDevelopers()
   fetchPeople()
@@ -913,6 +1072,11 @@ onMounted(() => {
   // Inicializar toast correctamente usando el ref
   if (liveToast.value) {
     toastInstance = new Toast(liveToast.value)
+  }
+
+  const editPersonModalElement = document.getElementById('editPersonModal')
+  if (editPersonModalElement) {
+    editPersonModal = new Modal(editPersonModalElement)
   }
 })
 </script>

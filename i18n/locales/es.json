@@ -290,5 +290,14 @@
   "not_available": "N/D",
   "task_details": "Detalles de la tarea",
   "task_delivery_calendar": "Calendario de Tareas",
-  "search_task_by_title": "Buscar tarea por título..."
+  "search_task_by_title": "Buscar tarea por título...",
+  "edit_personal_info": "Editar información personal",
+  "personal_info_update_success": "Información personal actualizada correctamente",
+  "personal_info_update_error": "Error al actualizar la información personal",
+  "current_password": "Contraseña actual",
+  "invalid_current_password": "Contraseña actual inválida",
+  "personal_information": "Información personal",
+  "birthdate_min_age_error": "Debes tener al menos 18 años.",
+  "birthdate_invalid": "Fecha de nacimiento inválida.",
+  "timer_active_logout_confirm": "Tienes un cronómetro activo. ¿Deseas pausarlo y guardar el tiempo antes de cerrar sesión?"
 }

@@ -85,4 +85,19 @@ export class PersonRepository {
       throw error
     }
   }
+
+  /**
+   * Actualiza una persona por su ID
+   * @param {number} id - ID de la persona a actualizar
+   * @param {Partial<Person>} data - Datos a actualizar
+   * @returns {Promise<Person>} Promesa que se resuelve con la persona actualizada
+   */
+  async updatePerson(id: number, data: Partial<Person>): Promise<Person> {
+    try {
+      const response = await api.put(`/${id}`, data)
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  }
 }

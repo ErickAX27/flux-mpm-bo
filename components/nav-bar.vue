@@ -298,27 +298,61 @@
             </div>
           </div>
           <div v-else-if="person">
-            <div class="mb-3">
-              <h6 class="fw">{{ t('full_name') }}</h6>
-              <p class="mb-0">
-                {{ `${person.firstName} ${person.lastName} ${person.secondLastName || ''}` }}
-              </p>
-            </div>
-            <div class="mb-3">
-              <h6 class="fw">{{ t('contact_information') }}</h6>
-              <p class="mb-1">
-                {{ t('personal_email') }}: {{ person.personalEmail || 'No disponible' }}
-              </p>
-              <p class="mb-0">{{ t('phone') }}: {{ person.phone || 'No disponible' }}</p>
-            </div>
-            <!-- Sección para editar email propio -->
-            <form
-              class="mb-3"
-              @submit.prevent="handleEditEmail"
-            >
+            <form class="mb-3" @submit.prevent="handleEditPersonalInfo">
+              <h6 class="fw">{{ t('personal_information') }}</h6>
+              <div class="mb-2">
+                <label class="form-label">{{ t('first_name') }}</label>
+                <input 
+                  v-model="editFirstName"
+                  type="text"
+                  class="form-control"
+                  :placeholder="t('first_name')"
+                  required
+                >
+              </div>
+              <div class="mb-2">
+                <label class="form-label">{{ t('last_name') }}</label>
+                <input 
+                  v-model="editLastName"
+                  type="text"
+                  class="form-control"
+                  :placeholder="t('last_name')"
+                  required
+                >
+              </div>
+              <div class="mb-2">
+                <label class="form-label">{{ t('second_last_name') }}</label>
+                <input 
+                  v-model="editSecondLastName"
+                  type="text"
+                  class="form-control"
+                  :placeholder="t('second_last_name')"
+                >
+              </div>
+              <div class="mb-2">
+                <label class="form-label">{{ t('personal_email') }}</label>
+                <input 
+                  v-model="editPersonalEmail"
+                  type="email"
+                  class="form-control"
+                  :placeholder="t('personal_email')"
+                >
+              </div>
+              <div class="mb-2">
+                <label class="form-label">{{ t('phone') }}</label>
+                <input 
+                  v-model="editPhone"
+                  type="tel"
+                  class="form-control"
+                  :placeholder="t('phone')"
+                >
+              </div>
+              <button class="btn btn-primary w-100" :disabled="isEditingPersonalInfo">{{ t('save') }}</button>
+            </form>
+            <form class="mb-3" @submit.prevent="handleEditEmail">
               <label class="form-label">{{ t('edit_email') }}</label>
               <div class="input-group">
-                <input
+                <input 
                   v-model="editEmail"
                   type="email"
                   class="form-control"
@@ -328,14 +362,20 @@
                 <button class="btn btn-primary" :disabled="isEditingEmail">{{ t('save') }}</button>
               </div>
             </form>
-            <!-- Sección para cambiar contraseña -->
-            <form
-              class="mb-3"
-              @submit.prevent="handleEditPassword"
-            >
+            <form class="mb-3" @submit.prevent="handleEditPassword">
+              <label class="form-label">{{ t('current_password') }}</label>
+              <div class="input-group mb-2">
+                <input 
+                  v-model="currentPassword"
+                  type="password"
+                  class="form-control"
+                  :placeholder="t('current_password')"
+                  required
+                >
+              </div>
               <label class="form-label">{{ t('new_password') }}</label>
               <div class="input-group mb-2">
-                <input
+                <input 
                   v-model="newPassword"
                   type="password"
                   class="form-control"
@@ -345,7 +385,7 @@
               </div>
               <label class="form-label">{{ t('confirm_password') }}</label>
               <div class="input-group mb-2">
-                <input
+                <input 
                   v-model="confirmPassword"
                   type="password"
                   class="form-control"
@@ -416,6 +456,7 @@
 <script setup lang="ts">
 import LanguageSwitcher from '@/components/language-switcher/language-switcher.vue'
 import { initTheme, toggleTheme, getCurrentTheme } from '@/src/shared/domain/styles/theme-switcher'
+import { pauseAndSaveAndResetTimerIfActive } from '@/composables/use-task-timer'
 import { useI18n } from 'vue-i18n'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { MeController } from '@/src/features/auth/infrastructure/controllers/me.controller'
@@ -430,6 +471,9 @@ import { ReadWorkspaceController } from '@/src/features/workspaces/infrastructur
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import { Toast } from 'bootstrap'
 import type { AxiosError } from 'axios'
+import axios from 'axios'
+const config = useRuntimeConfig()
+const baseURL = config.public.NUXT_BASE_API_URL
 
 defineOptions({})
 
@@ -444,6 +488,7 @@ const isMenuOpen = ref(false)
 
 const person = ref<Person | null>(null)
 const loadingPerson = ref(true)
+const personRepository = new PersonRepository()
 
 interface Workspace {
   id: number;
@@ -460,7 +505,6 @@ const workspaceController = new ReadWorkspaceController()
 
 const fetchPerson = async (): Promise<void> => {
   try {
-    const personRepository = new PersonRepository()
     const personData = await personRepository.getPersonById(personId.value)
     if (personData) {
       person.value = personData
@@ -478,8 +522,14 @@ const fetchPerson = async (): Promise<void> => {
 watch(showProfileModal, (newValue: boolean) => {
   if (newValue && personId.value) {
     loadingPerson.value = true
-    fetchPerson()
-    editEmail.value = email.value // Inicializa el input de edición con el email actual
+    fetchPerson().then(() => {
+      editFirstName.value = person.value?.firstName || ''
+      editLastName.value = person.value?.lastName || ''
+      editSecondLastName.value = person.value?.secondLastName || ''
+      editPersonalEmail.value = person.value?.personalEmail || ''
+      editPhone.value = person.value?.phone ? String(person.value.phone) : ''
+    })
+    editEmail.value = email.value
   }
 })
 
@@ -526,6 +576,13 @@ const closeProfileModal = (): void => {
 }
 
 const handleLogout = async (): Promise<void> => {
+  // Verificar si hay un timer activo
+  const timerActive = await pauseAndSaveAndResetTimerIfActive()
+  if (timerActive) {
+    const confirmed = window.confirm(t('timer_active_logout_confirm') || 'You have an active timer. Do you want to pause and save it before logging out?')
+    if (!confirmed) return
+    // Ya se pausó y guardó arriba
+  }
   try {
     await logoutController.logout()
     navigateTo('/login')
@@ -733,18 +790,70 @@ const handleInviteUser = async (): Promise<void> => {
   }
 }
 
+const handleEditPersonalInfo = async (): Promise<void> => {
+  isEditingPersonalInfo.value = true
+  try {
+    await personRepository.updatePerson(personId.value, {
+      firstName: editFirstName.value,
+      lastName: editLastName.value,
+      secondLastName: editSecondLastName.value,
+      personalEmail: editPersonalEmail.value,
+      phone: editPhone.value ? String(editPhone.value) : undefined
+    })
+    showToast(t('personal_info_update_success'), 'bg-success')
+    await fetchPerson()
+  } catch {
+    showToast(t('personal_info_update_error'), 'bg-danger')
+  } finally {
+    isEditingPersonalInfo.value = false
+  }
+}
+
 const handleEditEmail = async (): Promise<void> => {
   if (!editEmail.value || editEmail.value === email.value) return
   isEditingEmail.value = true
   try {
     const usersApi = createAxiosInstance('users')
-    await usersApi.put(`/${personId.value}`, { email: editEmail.value })
+    await usersApi.put(`/${personId.value}/update-email/`, { email: editEmail.value })
     showToast(t('edit_email_success'), 'bg-success')
     email.value = editEmail.value
   } catch {
     showToast(t('edit_email_error'), 'bg-danger')
   } finally {
     isEditingEmail.value = false
+  }
+}
+
+const currentPassword = ref('')
+
+const handleEditPassword = async (): Promise<void> => {
+  if (!currentPassword.value || !newPassword.value || !confirmPassword.value) return
+  if (newPassword.value !== confirmPassword.value) {
+    showToast(t('passwords_do_not_match'), 'bg-danger')
+    return
+  }
+  isEditingPassword.value = true
+  try {
+    // Validar contraseña original con login
+    await axios.post(`${baseURL}/auth/login`, {
+      email: email.value,
+      password: currentPassword.value
+    })
+    // Si es válida, actualizar contraseña
+    const usersApi = createAxiosInstance('users')
+    await usersApi.put(`/${personId.value}`, { password: newPassword.value })
+    showToast(t('password_update_success'), 'bg-success')
+    newPassword.value = ''
+    confirmPassword.value = ''
+    currentPassword.value = ''
+  } catch (error: unknown) {
+    if (isAxiosError(error) && error.response?.status === 401) {
+      showToast(t('invalid_current_password'), 'bg-danger')
+    } else {
+      showToast(t('password_update_error'), 'bg-danger')
+    }
+  } finally {
+    isEditingPassword.value = false
   }
 }
 
@@ -756,25 +865,13 @@ const newPassword = ref('')
 const confirmPassword = ref('')
 const isEditingPassword = ref(false)
 
-const handleEditPassword = async (): Promise<void> => {
-  if (!newPassword.value || !confirmPassword.value) return
-  if (newPassword.value !== confirmPassword.value) {
-    showToast(t('passwords_do_not_match'), 'bg-danger')
-    return
-  }
-  isEditingPassword.value = true
-  try {
-    const usersApi = createAxiosInstance('users')
-    await usersApi.put(`/${personId.value}`, { password: newPassword.value })
-    showToast(t('password_update_success'), 'bg-success')
-    newPassword.value = ''
-    confirmPassword.value = ''
-  } catch {
-    showToast(t('password_update_error'), 'bg-danger')
-  } finally {
-    isEditingPassword.value = false
-  }
-}
+const editFirstName = ref('')
+const editLastName = ref('')
+const editSecondLastName = ref('')
+const editPersonalEmail = ref('')
+const editPhone = ref('')
+const isEditingPersonalInfo = ref(false)
+
 </script>
 
 <style lang="scss">

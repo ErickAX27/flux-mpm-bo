@@ -292,5 +292,14 @@
   "cancelled": "Cancelled",
   "task_details": "Task Details",
   "task_delivery_calendar": "Task Calendar",
-  "search_task_by_title": "Buscar tarea por título..."
+  "search_task_by_title": "Buscar tarea por título...",
+  "edit_personal_info": "Edit personal information",
+  "personal_info_update_success": "Personal information updated successfully",
+  "personal_info_update_error": "Error updating personal information",
+  "current_password": "Current password",
+  "invalid_current_password": "Invalid current password",
+  "personal_information": "Personal Information",
+  "birthdate_min_age_error": "You must be at least 18 years old.",
+  "birthdate_invalid": "Invalid birthdate.",
+  "timer_active_logout_confirm": "You have an active timer. Do you want to pause and save it before logging out?"
 }
