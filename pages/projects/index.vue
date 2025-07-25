@@ -43,13 +43,13 @@
                     :src="proj.photo || '/missing.png'"
                     :alt="t('project_image')"
                     style="
-                      width: 64px;
-                      height: 64px;
-                      object-fit: cover;
-                      border-radius: 0.7rem;
-                      background: #f0f0f0;
-                      border: 1px solid #eee;
-                    "
+                    width: 64px;
+                    height: 64px;
+                    object-fit: contain;
+                    border-radius: 0.7rem;
+                    background: #f0f0f0;
+                    border: 1px solid #eee;
+                   "
                   >
                   <div class="flex-grow-1">
                     <h5 class="card-title mb-1">{{ proj.name }}</h5>
