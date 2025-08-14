@@ -181,6 +181,20 @@ const isDeletingWorkspaceGid = ref('')
 const projects = ref<ProjectEntity[]>([])
 const isLoadingProjects = ref(false)
 
+// Función para obtener el userId del localStorage
+function getUserId(): number {
+  const userData = localStorage.getItem('user')
+  if (userData) {
+    try {
+      const userObj = JSON.parse(userData)
+      return userObj?.id ? Number(userObj.id) : 0
+    } catch {
+      return 0
+    }
+  }
+  return 0
+}
+
 function isWorkspaceLinked(gid: string): boolean {
   return linkedWorkspaces.value.some(ws => String(ws.workspaceGid) === String(gid))
 }
@@ -189,7 +203,7 @@ async function fetchAsanaWorkspaces(): Promise<void> {
   isLoadingAsanaWorkspaces.value = true
   try {
     asanaWorkspaces.value = await controller.getAsanaWorkspaces()
-    linkedWorkspaces.value = await controller.getLinkedWorkspaces()
+    linkedWorkspaces.value = await controller.getLinkedWorkspaces(getUserId())
   } catch (error) {
     console.error('Error fetching Asana workspaces:', error)
     asanaWorkspaces.value = []
@@ -204,7 +218,7 @@ async function linkWorkspace(ws: { gid: string; name: string }): Promise<void> {
   isLinkingWorkspaceGid.value = ws.gid
   try {
     await controller.createWorkspace(ws.name, ws.gid)
-    linkedWorkspaces.value = await controller.getLinkedWorkspaces()
+    linkedWorkspaces.value = await controller.getLinkedWorkspaces(getUserId())
   } catch (error) {
     console.error('Error linking workspace:', error)
     // Aquí podrías mostrar un toast de error
@@ -219,7 +233,7 @@ async function deleteWorkspace(ws: { gid: string }): Promise<void> {
     const found = linkedWorkspaces.value.find(w => String(w.workspaceGid) === String(ws.gid))
     if (found) {
       await controller.deleteWorkspace(found.id)
-      linkedWorkspaces.value = await controller.getLinkedWorkspaces()
+      linkedWorkspaces.value = await controller.getLinkedWorkspaces(getUserId())
     }
   } catch (error) {
     console.error('Error deleting workspace:', error)

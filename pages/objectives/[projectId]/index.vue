@@ -793,7 +793,7 @@
             <div class="modal-content">
               <div class="modal-header bg-info text-white">
                 <h5 id="taskDetailsModalLabel" class="modal-title">
-                  {{ t('task_details') }} - {{ formatDate(selectedDayDate) }}
+                  {{ t('task_details') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" />
               </div>
@@ -1466,15 +1466,6 @@ const showTaskDetails = (tasks: TaskWithDetails[], date: string): void => {
     if (el) taskDetailsModal.value = new Modal(el)
   }
   if (taskDetailsModal.value) taskDetailsModal.value.show()
-}
-
-const formatDate = (date: string): string => {
-  if (!date) return 'N/A'
-  try {
-    return format(new Date(date), 'dd/MM/yyyy')
-  } catch {
-    return date
-  }
 }
 
 const calendarMatrix = computed(() => {

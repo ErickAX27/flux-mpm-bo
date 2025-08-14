@@ -472,5 +472,9 @@
   "no_projects_found": "No projects found",
   "error_loading_data": "Error loading data",
   "please_try_again": "Please try again",
-  "retry": "Retry"
+  "retry": "Retry",
+  "error_loading_objective_details": "Error loading data",
+  "timer_active_logout_title": "Timer active",
+  "timer_paused_auto_save": "Timer paused and saved",
+  "pause_and_logout": "Pause and logout"
 }

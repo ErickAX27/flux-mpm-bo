@@ -468,5 +468,9 @@
   "asana_not_connected": "Asana no conectado",
   "repository_will_be_created_in_preferred_group": "El repositorio se creará en el grupo preferido",
   "no_group_assigned": "No hay grupo asignado",
-  "group_not_found": "Grupo no encontrado"
+  "group_not_found": "Grupo no encontrado",
+  "error_loading_objective_details": "Error al cargar los datos",
+  "timer_active_logout_title": "Cronómetro activo",
+  "timer_paused_auto_save": "Cronómetro pausado y guardado",
+  "pause_and_logout": "Pausar y cerrar sesión"
 }

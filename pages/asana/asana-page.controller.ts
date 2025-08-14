@@ -25,9 +25,9 @@ export class AsanaPageController {
     }
   }
 
-  async getLinkedWorkspaces(): Promise<{ id: number; name: string; workspaceGid: string; description?: string }[]> {
+  async getLinkedWorkspaces(userId: number): Promise<{ id: number; name: string; workspaceGid: string; description?: string }[]> {
     try {
-      const res = await this.workspaceController.getWorkspaces() as Array<{ id: number; name: string; workspaceGid?: string; description?: string }>
+      const res = await this.workspaceController.getWorkspaces(userId) as Array<{ id: number; name: string; workspaceGid?: string; description?: string }>
       // Filtrar solo los que tienen workspaceGid
       return res.filter((ws) => !!ws.workspaceGid) as { id: number; name: string; workspaceGid: string; description?: string }[]
     } catch (error) {

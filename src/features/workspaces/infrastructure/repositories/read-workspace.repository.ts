@@ -23,10 +23,11 @@ interface ApiResponse {
 export class ReadWorkspaceRepository {
   /**
    * Obtiene todos los workspaces disponibles desde la API
-   * @returns {Promise<Array<{ id: number; name: string; description?: string }>>} Lista de workspaces
+   * @param {number} userId - ID del usuario para filtrar workspaces
+   * @returns {Promise<Array<{ id: number; name: string; description?: string }>>} Lista de workspaces del usuario
    */
-  async getWorkspaces(): Promise<Array<{ id: number; name: string; description?: string }>> {
-    const response = await api.get('')
+  async getWorkspaces(userId: number): Promise<Array<{ id: number; name: string; description?: string }>> {
+    const response = await api.get('', { params: { userId } })
     return response.data
   }
 

@@ -784,7 +784,7 @@ const toggleThemeHandler = (): void => {
 const fetchWorkspaces = async (): Promise<void> => {
   isLoadingWorkspaces.value = true
   try {
-    const response = await workspaceController.getWorkspaces()
+    const response = await workspaceController.getWorkspaces(personId.value)
     workspaces.value = response
     // Si no hay workspace seleccionado, seleccionar el primero
     const stored = localStorage.getItem('selectedWorkspaceId')

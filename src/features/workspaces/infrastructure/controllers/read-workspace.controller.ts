@@ -23,10 +23,11 @@ export class ReadWorkspaceController {
 
   /**
    * Obtiene todos los workspaces disponibles
+   * @param {number} userId - ID del usuario para filtrar workspaces
    * @returns {Promise<Array<{ id: number; name: string; description?: string }>>} Lista de workspaces
    */
-  async getWorkspaces(): Promise<Array<{ id: number; name: string; description?: string }>> {
-    return await this.repo.getWorkspaces()
+  async getWorkspaces(userId: number): Promise<Array<{ id: number; name: string; description?: string }>> {
+    return await this.repo.getWorkspaces(userId)
   }
 
   /**
