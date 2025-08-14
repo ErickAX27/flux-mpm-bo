@@ -55,34 +55,62 @@
                         }}</small>
                     </p>
                   </div>
-                  <div class="d-flex justify-content-between gap-2 mt-3">
-                    <button
-                      class="btn btn-outline-secondary btn-sm flex-fill"
-                      @click="openEditModal(dev)"
-                    >
-                      <i class="bi bi-pencil" />
-                    </button>
-                    <button
-                      class="btn btn-outline-danger btn-sm flex-fill"
-                      @click="openDeleteModal(dev)"
-                    >
-                      <i class="bi bi-trash" />
-                    </button>
-                    <button
-                      v-if="dev.asanaAccountGid"
-                      class="btn btn-outline-warning btn-sm flex-fill"
-                      @click="unsyncDeveloper(dev.id)"
-                    >
-                      <i class="bi bi-box-arrow-right" /> {{ t('unlink_asana_account') }}
-                    </button>
-                    <button
-                      v-else
-                      class="btn btn-outline-primary btn-sm flex-fill"
-                      :disabled="isVerifyingEmail || isGettingAsanaAccount"
-                      @click="handleAsanaButton(dev)"
-                    >
-                      <i class="bi bi-link" />
-                    </button>
+                  <div class="d-flex flex-column gap-2 mt-3">
+                    <!-- Botones principales -->
+                    <div class="d-flex gap-2">
+                      <button
+                        class="btn btn-outline-secondary btn-sm flex-fill"
+                        @click="openEditModal(dev)"
+                      >
+                        <i class="bi bi-pencil" />
+                      </button>
+                      <button
+                        class="btn btn-outline-danger btn-sm flex-fill"
+                        @click="openDeleteModal(dev)"
+                      >
+                        <i class="bi bi-trash" />
+                      </button>
+                    </div>
+                    
+                    <!-- Botones de integración -->
+                    <div class="d-flex gap-2">
+                      <!-- Botón de Asana -->
+                      <button
+                        v-if="dev.asanaAccountGid"
+                        class="btn btn-outline-warning btn-sm flex-fill"
+                        @click="unsyncDeveloper(dev.id)"
+                      >
+                        <i class="bi bi-box-arrow-right" />
+                        <span class="d-none d-sm-inline">{{ t('unlink_asana_account') }}</span>
+                        <span class="d-sm-none">{{ t('unlink') }}</span>
+                      </button>
+                      <button
+                        v-else
+                        class="btn btn-outline-primary btn-sm flex-fill"
+                        :disabled="isVerifyingEmail || isGettingAsanaAccount"
+                        @click="handleAsanaButton(dev)"
+                      >
+                        <i class="bi bi-link" />
+                        <span class="d-none d-sm-inline">{{ t('link_asana') }}</span>
+                        <span class="d-sm-none">{{ t('asana') }}</span>
+                      </button>
+                      
+                      <!-- Botón de GitLab -->
+                      <button
+                        class="btn btn-outline-info btn-sm flex-fill"
+                        :disabled="isLinkingGitLab === dev.id"
+                        @click="handleGitLabButton(dev)"
+                      >
+                        <span v-if="isLinkingGitLab === dev.id" class="spinner-border spinner-border-sm me-1" />
+                        <i class="bi bi-gitlab" />
+                        <span class="d-none d-sm-inline">
+                          {{ dev.gitlabUserId ? t('update_gitlab_link') : t('link_with_gitlab') }}
+                        </span>
+                        <span class="d-sm-none">
+                          {{ dev.gitlabUserId ? t('update') : t('gitlab') }}
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -598,7 +626,9 @@ const newDeveloper = ref<Omit<DeveloperEntity, 'id' | 'createdAt' | 'updatedAt' 
   personId: 0,
   asanaId: '',
   gitlabId: '',
-  developmentCategoryId: null
+  developmentCategoryId: null,
+  gitlabUserId: 0,
+  gitlabAvatar: ''
 })
 let createDeveloperModal: Modal | null = null
 
@@ -624,6 +654,9 @@ const isGettingAsanaAccount = ref(false)
 const selectedDeveloperForAsana = ref<DeveloperEntity | null>(null)
 const emailVerificationResult = ref<{ exists: boolean; message: string } | null>(null)
 let asanaAccountModal: Modal | null = null
+
+// Estados para GitLab
+const isLinkingGitLab = ref<number | null>(null)
 
 const personRepository = new PersonRepository()
 
@@ -705,6 +738,25 @@ const clearAsanaModalState = (): void => {
   isGettingAsanaAccount.value = false
   isLoadingWorkspaceUsers.value = false
   isAssigningGid.value = false
+}
+
+const handleGitLabButton = async (dev: DeveloperEntity): Promise<void> => {
+  try {
+    isLinkingGitLab.value = dev.id
+    await controller.linkDeveloperWithGitLab(dev.id)
+    await fetchDevelopers()
+    showToast(
+      dev.gitlabUserId 
+        ? t('gitlab_link_updated_success') 
+        : t('gitlab_link_created_success'), 
+      'bg-success'
+    )
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : t('error_linking_gitlab')
+    showToast(errorMessage, 'bg-danger')
+  } finally {
+    isLinkingGitLab.value = null
+  }
 }
 
 const showToast = (message: string, bgClass: string): void => {
@@ -846,7 +898,7 @@ const openCreateModal = (): void => {
     birthdate: ''
   }
   createdPerson.value = null
-  newDeveloper.value = { personId: 0, asanaId: '', gitlabId: '', developmentCategoryId: null }
+  newDeveloper.value = { personId: 0, asanaId: '', gitlabId: '', developmentCategoryId: null, gitlabUserId: 0, gitlabAvatar: '' }
   if (createDeveloperModal) {
     createDeveloperModal.show()
   }
@@ -874,7 +926,9 @@ const saveNewDeveloper = async (): Promise<void> => {
       personId: newDeveloper.value.personId,
       asanaId: newDeveloper.value.asanaId,
       gitlabId: newDeveloper.value.gitlabId,
-      developmentCategoryId: newDeveloper.value.developmentCategoryId
+      developmentCategoryId: newDeveloper.value.developmentCategoryId,
+      gitlabUserId: newDeveloper.value.gitlabUserId,
+      gitlabAvatar: newDeveloper.value.gitlabAvatar
     }
     await controller.createDeveloper(dataToCreate, workspaceIdNumber)
     if (createDeveloperModal) {
@@ -913,7 +967,9 @@ const saveEditedDeveloper = async (): Promise<void> => {
       const dataToSendToBackend = {
         asanaId: editedDeveloper.value.asanaId,
         gitlabId: editedDeveloper.value.gitlabId,
-        developmentCategoryId: editedDeveloper.value.developmentCategoryId
+        developmentCategoryId: editedDeveloper.value.developmentCategoryId,
+        gitlabUserId: editedDeveloper.value.gitlabUserId,
+        gitlabAvatar: editedDeveloper.value.gitlabAvatar
       }
       await controller.updateDeveloper(
         editedDeveloper.value.id,

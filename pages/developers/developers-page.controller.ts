@@ -188,4 +188,14 @@ export class DevelopersPageController {
   async unsyncDeveloper(developerId: number): Promise<void> {
     return await this.getAsanaAccountController.unsyncDeveloper(developerId)
   }
+
+  /**
+   * Vincula un desarrollador con GitLab
+   * @param {number} developerId ID del desarrollador a vincular
+   * @returns {Promise<void>} Resultado de la vinculación
+   */
+  async linkDeveloperWithGitLab(developerId: number): Promise<void> {
+    const api = createAxiosInstance('gitlab')
+    await api.post(`/link-developer/${developerId}`)
+  }
 }

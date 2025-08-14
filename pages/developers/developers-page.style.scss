@@ -213,3 +213,13 @@
 @media (width <= 900px) {
   // ... existing code ...
 }
+
+.btn-outline-info {
+  color: var(--text-color);
+  border-color: var(--text-color);
+
+  &:hover {
+    background-color: var(--text-color);
+    color: white;
+  }
+}
