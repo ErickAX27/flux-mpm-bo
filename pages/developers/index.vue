@@ -296,7 +296,7 @@
                     <input
                       id="editGitlabId"
                       v-model="editedDeveloper.gitlabId"
-                      type="email"
+                      type="text"
                       class="form-control"
                       required
                     >

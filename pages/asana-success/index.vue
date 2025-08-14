@@ -11,7 +11,7 @@
           >
           <h1 class="mb-4" style="color: #27ae60">{{ t('asana_link_success') }}</h1>
           <p class="lead mb-4">{{ t('link_success') }}</p>
-          <NuxtLink to="/dashboard" class="btn btn-primary">{{ t('back_to_dashboard') }}</NuxtLink>
+          <NuxtLink to="/asana" class="btn btn-primary">{{ t('back_to_control_pannel') }}</NuxtLink>
         </div>
       </div>
     </NuxtLayout>

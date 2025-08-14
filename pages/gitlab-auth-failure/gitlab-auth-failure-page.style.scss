@@ -1,0 +1,78 @@
+@import '~/src/shared/domain/styles/main';
+
+.dashboard-wrapper {
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg-color);
+  box-shadow: 2px 0 16px rgb(252 108 76 / 10%);
+  width: 99vw;
+  max-width: 2560px;
+  margin: 0 auto;
+
+  @media (width <= 991.98px) {
+    width: 98vw;
+    max-width: 100vw;
+    padding: 1rem 0.5rem;
+  }
+
+  @media (width <= 575.98px) {
+    width: 100vw;
+    max-width: 100vw;
+    padding: 0.5rem 0.2rem;
+  }
+}
+
+.dashboard-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 2100;
+  min-height: 64px;
+  box-sizing: border-box;
+  background: var(--bg-color-secondary);
+}
+
+.dashboard-content {
+  padding-top: 7rem;
+}
+
+.card {
+  background: var(--bg-card);
+  color: #2c3e50;
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  border: none;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.user-orange {
+  background-color: #fc6c4c !important;
+}
+
+.toast-orange {
+  background-color: #fc6c4c !important;
+}
+
+.card-title {
+  color: var(--text-color) !important;
+}
+
+.btn {
+  border-radius: var(--border-radius);
+}
+
+.btn-primary {
+  background-color: #fc6c4c !important;
+  border-color: #fc6c4c;
+}
+
+@media (width <= 600px) {
+  // ... existing code ...
+}
+
+@media (width <= 900px) {
+  // ... existing code ...
+}

@@ -22,6 +22,7 @@ export class ProjectEntity {
    * @param {string} [teamGid] - GID del team de Asana (opcional)
    * @param {number | null} [webhookOn] - Indica si el webhook está activo (opcional)
    * @param {number | null} [autoSync] - Indica si la sincronización automática está activada (opcional)
+   * @param {number | null} [preferredGroupId] - Indica el grupo preferido de GitLab (opcional)
    */
   constructor(
     public readonly id: number,
@@ -40,6 +41,7 @@ export class ProjectEntity {
     public readonly projectGid?: string,
     public readonly teamGid?: string,
     public webhookOn?: number | null,
-    public autoSync?: number | null
+    public autoSync?: number | null,
+    public preferredGroupId?: number | null
   ) {}
 }

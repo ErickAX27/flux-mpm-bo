@@ -6,6 +6,8 @@ export class DeveloperEntity {
   /**
    * Crea una nueva instancia de DeveloperEntity
    * @param {number} id - ID único del desarrollador
+   * @param {number} gitlabUserId - ID de GitLab del desarrollador
+   * @param {string} gitlabAvatar - Avatar de GitLab del desarrollador
    * @param {number} personId - ID de la persona asociada
    * @param {string} asanaId - ID de Asana del desarrollador
    * @param {string} gitlabId - ID de GitLab del desarrollador
@@ -18,6 +20,8 @@ export class DeveloperEntity {
    */
   constructor(
     public readonly id: number,
+    public gitlabUserId: number,
+    public gitlabAvatar: string,
     public personId: number,
     public asanaId: string,
     public gitlabId: string,

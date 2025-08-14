@@ -11,7 +11,7 @@
           >
           <h1 class="mb-4 text-danger" style="">{{ t('asana_link_error') }}</h1>
           <p class="lead mb-4 text-danger">{{ t('link_error') }}</p>
-          <NuxtLink to="/dashboard" class="btn btn-primary">{{ t('back_to_dashboard') }}</NuxtLink>
+          <NuxtLink to="/dashboard" class="btn btn-primary">{{ t('back_to_control_pannel') }}</NuxtLink>
         </div>
       </div>
     </NuxtLayout>

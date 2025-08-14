@@ -330,3 +330,78 @@
   background: #cdffed !important;
   font-weight: bold;
 }
+
+/* Estilos para ramas */
+.branches-list {
+  .branch-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: var(--bg-card-secondary);
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.btn-outline-data {
+  color: var(--text-color);
+  border-color: var(--text-color);
+
+  &:hover {
+    background-color: var(--bg-card-secondary);
+    border-color: var(--text-color);
+    color: var(--text-color);
+  }
+}
+
+/* Estilos para tarjetas de repositorios */
+.repository-branches-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+
+  .card-header {
+    background: var(--bg-card-secondary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 1rem;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+}
+
+/* Estilos para tabs de repositorios */
+.branches-container {
+  .nav-tabs {
+    border-bottom: 1px solid var(--border-color);
+
+    .nav-link {
+      color: var(--text-color);
+      border: 1px solid transparent;
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+
+      &:hover {
+        border-color: var(--border-color);
+        background-color: var(--bg-card-secondary);
+      }
+
+      &.active {
+        color: var(--text-color);
+        background-color: var(--bg-card);
+        border-color: var(--border-color) var(--border-color) transparent;
+      }
+    }
+  }
+
+  .card-header {
+    background: var(--bg-card-secondary);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .card-body {
+    background: var(--bg-card);
+  }
+}

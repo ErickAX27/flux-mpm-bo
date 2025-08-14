@@ -3,7 +3,14 @@ import { CreateTaskController } from '@/src/features/tasks/infrastructure/contro
 import { UpdateTaskController } from '@/src/features/tasks/infrastructure/controllers/update-task.controller'
 import { DeleteTaskController } from '@/src/features/tasks/infrastructure/controllers/delete-task.controller'
 import { GetTaskByIdController } from '@/src/features/tasks/infrastructure/controllers/get-task-by-id.controller'
+import { ReadBranchController } from '@/src/features/branches/infrastructure/controllers/read-branch.controller'
+import { CreateBranchController } from '@/src/features/branches/infrastructure/controllers/create-branch.controller'
+import { DeleteBranchController } from '@/src/features/branches/infrastructure/controllers/delete-branch.controller'
+import { SyncBranchesController } from '@/src/features/repositories/infrastructure/controllers/sync-branches.controller'
 import type { TaskEntity } from '@/src/features/tasks/domain/entities/task.entity'
+import type { BranchEntity } from '@/src/features/branches/domain/entities/branch.entity'
+import type { CreateBranchData } from '@/src/features/branches/domain/ports/branch.ports'
+import type { SyncBranchesResponse } from '@/src/features/repositories/domain/ports/repository.ports'
 import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 import type { AxiosInstance } from 'axios'
 
@@ -49,6 +56,10 @@ export class TasksPageController {
   private readonly updateController: UpdateTaskController
   private readonly deleteController: DeleteTaskController
   private readonly getTaskByIdController: GetTaskByIdController
+  private readonly readBranchController: ReadBranchController
+  private readonly createBranchController: CreateBranchController
+  private readonly deleteBranchController: DeleteBranchController
+  private readonly syncBranchesController: SyncBranchesController
 
   constructor() {
     this.readController = new ReadTaskController()
@@ -56,6 +67,10 @@ export class TasksPageController {
     this.updateController = new UpdateTaskController()
     this.deleteController = new DeleteTaskController()
     this.getTaskByIdController = new GetTaskByIdController()
+    this.readBranchController = new ReadBranchController()
+    this.createBranchController = new CreateBranchController()
+    this.deleteBranchController = new DeleteBranchController()
+    this.syncBranchesController = new SyncBranchesController()
   }
 
   /**
@@ -176,5 +191,50 @@ export class TasksPageController {
     const api: AxiosInstance = createAxiosInstance('developers')
     const response = await api.get('', { params: { workspaceId } })
     return response.data
+  }
+
+  /**
+   * Obtiene las ramas de una tarea
+   * @param {number} taskId ID de la tarea
+   * @returns {Promise<BranchEntity[]>} Lista de ramas
+   */
+  async getTaskBranches(taskId: number): Promise<BranchEntity[]> {
+    return await this.readBranchController.getBranches(undefined, taskId)
+  }
+
+  /**
+   * Obtiene las ramas de un repositorio
+   * @param {number} repositoryId ID del repositorio
+   * @returns {Promise<BranchEntity[]>} Lista de ramas
+   */
+  async getRepositoryBranches(repositoryId: number): Promise<BranchEntity[]> {
+    return await this.readBranchController.getBranches(repositoryId)
+  }
+
+  /**
+   * Crea una nueva rama
+   * @param {CreateBranchData} data Datos de la rama a crear
+   * @returns {Promise<BranchEntity>} Rama creada
+   */
+  async createBranch(data: CreateBranchData): Promise<BranchEntity> {
+    return await this.createBranchController.createBranch(data)
+  }
+
+  /**
+   * Elimina una rama por ID
+   * @param {number} id ID de la rama a eliminar
+   * @returns {Promise<void>}
+   */
+  async deleteBranch(id: number): Promise<void> {
+    await this.deleteBranchController.deleteBranch(id)
+  }
+
+  /**
+   * Sincroniza las ramas de un repositorio
+   * @param {number} repositoryId ID del repositorio
+   * @returns {Promise<SyncBranchesResponse>} Respuesta de sincronización
+   */
+  async syncRepositoryBranches(repositoryId: number): Promise<SyncBranchesResponse> {
+    return await this.syncBranchesController.syncBranches(repositoryId)
   }
 }

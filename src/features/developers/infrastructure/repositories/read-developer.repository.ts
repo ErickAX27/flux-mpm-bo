@@ -6,6 +6,8 @@ const api = createAxiosInstance('developers')
 
 interface DeveloperResponse {
   id: number;
+  gitlabUserId: number;
+  gitlabAvatar: string;
   personId: number;
   asanaId: string;
   gitlabId: string;
@@ -54,6 +56,8 @@ export class ReadDeveloperRepository implements ReadDeveloperPort {
       (dev) =>
         new DeveloperEntity(
           dev.id,
+          dev.gitlabUserId,
+          dev.gitlabAvatar,
           dev.personId,
           dev.asanaId,
           dev.gitlabId,

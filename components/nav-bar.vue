@@ -50,6 +50,36 @@
             <i class="bi bi-code-slash" /> {{ t('developers') }}
           </NuxtLink>
         </li>
+        <li class="nav-item">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/asana' }"
+            to="/asana"
+          >
+            <svg
+              width="2.8vh"
+              height="2.8vh"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              style="margin-right: 0.5rem; vertical-align: text-bottom;"
+              role="img"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <title>Asana</title>
+              <path :d="siAsana.path" />
+            </svg>
+            {{ t('asana') }}
+          </NuxtLink>
+        </li>
+        <li class="nav-item">
+          <NuxtLink
+            class="nav-link"
+            :class="{ active: route.path === '/gitlab' }"
+            to="/gitlab"
+          >
+            <i class="bi bi-gitlab" /> {{ t('gitlab') }}
+          </NuxtLink>
+        </li>
       </ul>
       <div class="d-flex align-items-center mt-3">
         <span class="me-2" style="font-size: 1rem"><i class="bi bi-box" /></span>
@@ -66,74 +96,8 @@
             {{ ws.name }}
           </option>
         </select>
-        <button class="btn btn-outline-warning btn-sm ms-2" @click="showWorkspaceModal = true">
-          <i class="bi bi-gear" />
-        </button>
       </div>
-      <!-- Modal de gestión de workspaces de Asana -->
-      <div v-if="showWorkspaceModal" class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.3)">
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title">{{ t('manage_asana_workspaces') }}</h5>
-              <button type="button" class="btn-close" @click="closeWorkspaceModal" />
-            </div>
-            <div class="modal-body">
-              <form @submit.prevent="handleCreateWorkspace">
-                <div class="mb-2">
-                  <label class="form-label">{{ t('add_workspace_from_asana') }}</label>
-                  <select v-model="selectedAsanaWorkspaceGid" class="form-select" required>
-                    <option value="" disabled>{{ t('select_asana_workspace_placeholder') }}</option>
-                    <option v-for="ws in asanaWorkspacesToAdd" :key="ws.gid" :value="ws.gid">
-                      {{ ws.name }} ({{ ws.gid }})
-                    </option>
-                  </select>
-                </div>
-                <button class="btn btn-primary w-100" :disabled="isCreatingWorkspace || !selectedAsanaWorkspaceGid">
-                  <span v-if="isCreatingWorkspace" class="spinner-border spinner-border-sm me-2" role="status" />
-                  {{ t('add_workspace') }}
-                </button>
-              </form>
-              <hr>
-              <h6>{{ t('registered_workspaces') }}</h6>
-              <ul class="list-group">
-                <li v-for="ws in workspaces" :key="ws.id" class="list-group-item d-flex justify-content-between align-items-center">
-                  <span>{{ ws.name }}</span>
-                  <button class="btn btn-danger btn-sm" :disabled="isDeletingWorkspaceId === ws.id" @click="openDeleteWorkspaceModal(ws)">
-                    <span v-if="isDeletingWorkspaceId === ws.id" class="spinner-border spinner-border-sm me-2" role="status" />
-                    {{ t('delete') }}
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- Modal de confirmación de eliminación de workspace -->
-      <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.3)">
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-              <h5 class="modal-title">{{ t('confirm_deletion') }}</h5>
-              <button type="button" class="btn-close btn-close-white" @click="showDeleteModal = false" />
-            </div>
-            <div class="modal-body">
-              {{ t('confirm_delete_workspace', { name: workspaceToDelete?.name }) }}
-            </div>
-            <div class="modal-footer">
-              <button class="btn btn-secondary" @click="showDeleteModal = false">{{ t('cancel') }}</button>
-              <button
-                class="btn btn-danger"
-                :disabled="isDeletingWorkspaceId === workspaceToDelete?.id"
-                @click="confirmDeleteWorkspace"
-              >
-                <span v-if="isDeletingWorkspaceId === workspaceToDelete?.id" class="spinner-border spinner-border-sm me-2" role="status" />
-                {{ t('delete') }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+
       <div class="dropdown user-dropdown d-flex align-items-center mt-3 d-lg-none">
         <span class="user-email me-2">{{ truncatedEmail }}</span>
         <button
@@ -144,7 +108,14 @@
           aria-expanded="false"
           aria-haspopup="true"
         >
-          <span class="user-initial">{{ userInitial }}</span>
+          <img 
+            v-if="userPhoto" 
+            :src="userPhoto" 
+            :alt="email"
+            class="user-photo"
+            @error="userPhoto = undefined"
+          >
+          <span v-else class="user-initial">{{ userInitial }}</span>
         </button>
         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownOffcanvas">
           <li>
@@ -209,6 +180,48 @@
         >
           <i class="bi bi-list" />
         </button>
+        
+        <!-- Iconos de vinculación -->
+        <div class="connection-status ms-2">
+          <!-- GitLab Status -->
+          <div 
+            v-if="showGitLabStatus" 
+            class="status-icon gitlab-status"
+            :class="{ 
+              'blink-green': gitLabConnected, 
+              'blink-red': !gitLabConnected,
+              'permanent-red': !gitLabConnected && gitLabStatusShown
+            }"
+            :title="gitLabConnected ? (t('gitlab_connected')) : (t('gitlab_not_connected'))"
+          >
+            <i class="bi bi-gitlab" />
+          </div>
+          
+          <!-- Asana Status -->
+          <div 
+            v-if="showAsanaStatus" 
+            class="status-icon asana-status"
+            :class="{ 
+              'blink-green': asanaConnected, 
+              'blink-red': !asanaConnected,
+              'permanent-red': !asanaConnected && asanaStatusShown
+            }"
+            :title="asanaConnected ? (t('asana_connected')) : (t('asana_not_connected'))"
+          >
+            <svg
+              width="2.8vh"
+              height="2.8vh"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              style="margin-right: 0.5rem; vertical-align: text-bottom;"
+              role="img"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <title>Asana</title>
+              <path :d="siAsana.path" />
+            </svg>
+          </div>
+        </div>
       </div>
       <div class="d-flex align-items-center ms-auto">
         <span class="user-email me-2 d-none d-lg-block">{{ truncatedEmail }}</span>
@@ -221,7 +234,14 @@
             aria-expanded="false"
             aria-haspopup="true"
           >
-            <span class="user-initial">{{ userInitial }}</span>
+            <img 
+              v-if="userPhoto" 
+              :src="userPhoto" 
+              :alt="email"
+              class="user-photo"
+              @error="userPhoto = undefined"
+            >
+            <span v-else class="user-initial">{{ userInitial }}</span>
           </button>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownNavbar">
             <li>
@@ -300,6 +320,38 @@
           <div v-else-if="person">
             <form class="mb-3" @submit.prevent="handleEditPersonalInfo">
               <h6 class="fw">{{ t('personal_information') }}</h6>
+              <div class="mb-3">
+                <label class="form-label">{{ t('profile_photo') || 'Foto de perfil' }}</label>
+                <div class="d-flex align-items-center gap-3">
+                  <img 
+                    v-if="userPhoto" 
+                    :src="userPhoto" 
+                    :alt="email"
+                    class="profile-photo-preview"
+                    @error="userPhoto = undefined"
+                  >
+                  <span v-else class="profile-photo-placeholder">{{ userInitial }}</span>
+                  <div class="flex-grow-1">
+                    <input 
+                      ref="userPhotoInput"
+                      type="file"
+                      class="form-control"
+                      accept="image/*"
+                      @change="handleUserPhotoChange"
+                    >
+                  </div>
+                </div>
+                <button 
+                  v-if="userPhotoFile"
+                  type="button" 
+                  class="btn btn-primary btn-sm mt-2"
+                  :disabled="isUploadingUserPhoto"
+                  @click="uploadUserPhoto"
+                >
+                  <span v-if="isUploadingUserPhoto" class="spinner-border spinner-border-sm me-2" role="status" />
+                  {{ isUploadingUserPhoto ? t('uploading') : t('upload_photo') }}
+                </button>
+              </div>
               <div class="mb-2">
                 <label class="form-label">{{ t('first_name') }}</label>
                 <input 
@@ -436,7 +488,35 @@
       </div>
     </div>
   </div>
-  <div v-if="showProfileModal || showInviteUserModal" class="modal-backdrop fade show" />
+  <!-- Modal de confirmación de logout con timer activo -->
+  <div
+    class="modal fade"
+    :class="{ show: showLogoutConfirmModal }"
+    tabindex="-1"
+    :style="{ display: showLogoutConfirmModal ? 'block' : 'none' }"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title">{{ t('timer_active_logout_title') || 'Timer Activo' }}</h5>
+          <button type="button" class="btn-close" aria-label="Close" @click="showLogoutConfirmModal = false" />
+        </div>
+        <div class="modal-body">
+          <p>{{ t('timer_active_logout_confirm') || 'You have an active timer running. Do you want to pause and save it before logging out?' }}</p>
+          <p class="text-muted small">{{ t('timer_paused_auto_save') || 'Note: Any paused timers will be automatically saved.' }}</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" @click="showLogoutConfirmModal = false">
+            {{ t('cancel') }}
+          </button>
+          <button class="btn btn-warning" @click="confirmLogoutWithTimer">
+            {{ t('pause_and_logout') || 'Pause and Logout' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div v-if="showProfileModal || showInviteUserModal || showLogoutConfirmModal" class="modal-backdrop fade show" />
   <div class="toast-container position-fixed bottom-0 end-0 p-3">
     <div
       ref="liveToast"
@@ -456,7 +536,7 @@
 <script setup lang="ts">
 import LanguageSwitcher from '@/components/language-switcher/language-switcher.vue'
 import { initTheme, toggleTheme, getCurrentTheme } from '@/src/shared/domain/styles/theme-switcher'
-import { pauseAndSaveAndResetTimerIfActive } from '@/composables/use-task-timer'
+import { pauseAndSaveAndResetTimerIfActive, saveAndResetTimerIfExists } from '@/composables/use-task-timer'
 import { useI18n } from 'vue-i18n'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { MeController } from '@/src/features/auth/infrastructure/controllers/me.controller'
@@ -472,6 +552,7 @@ import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.co
 import { Toast } from 'bootstrap'
 import type { AxiosError } from 'axios'
 import axios from 'axios'
+import { siAsana } from 'simple-icons/icons'
 const config = useRuntimeConfig()
 const baseURL = config.public.NUXT_BASE_API_URL
 
@@ -481,10 +562,19 @@ const { t } = useI18n()
 const meController = new MeController()
 const logoutController = new LogoutController()
 const email = ref('')
+const userPhoto = ref<string | undefined>(undefined)
 const route = useRoute()
 const showProfileModal = ref(false)
 const personId = ref<number>(0)
 const isMenuOpen = ref(false)
+
+// Variables para estado de conexiones
+const gitLabConnected = ref(false)
+const asanaConnected = ref(false)
+const showGitLabStatus = ref(false)
+const showAsanaStatus = ref(false)
+const gitLabStatusShown = ref(false)
+const asanaStatusShown = ref(false)
 
 const person = ref<Person | null>(null)
 const loadingPerson = ref(true)
@@ -543,7 +633,11 @@ onMounted(async () => {
     if (currentUser?.props?.user) {
       const user = currentUser.props.user
       email.value = user.email
+      userPhoto.value = user.photo as string | undefined
       personId.value = Number(user.personId) || 0
+      
+      // Verificar conexiones
+      checkConnections(user as { gitlabUserId?: string | number | undefined; userGid?: string | undefined })
     }
   } catch (error) {
     console.error('Error al obtener datos del usuario:', error)
@@ -579,16 +673,79 @@ const handleLogout = async (): Promise<void> => {
   // Verificar si hay un timer activo
   const timerActive = await pauseAndSaveAndResetTimerIfActive()
   if (timerActive) {
-    const confirmed = window.confirm(t('timer_active_logout_confirm') || 'You have an active timer. Do you want to pause and save it before logging out?')
-    if (!confirmed) return
-    // Ya se pausó y guardó arriba
+    showLogoutConfirmModal.value = true
+    return
   }
+  
+  // Verificar si hay un timer pausado y guardarlo automáticamente
+  const timerExists = await saveAndResetTimerIfExists()
+  if (timerExists) {
+    // No mostrar modal, solo guardar y continuar con logout
+    // Timer pausado guardado automáticamente antes del logout
+  }
+  
+  await performLogout()
+}
+
+const performLogout = async (): Promise<void> => {
   try {
     await logoutController.logout()
     navigateTo('/login')
   } catch (error) {
     console.error('Error during logout:', error)
     // Manejar error silenciosamente
+  }
+}
+
+const confirmLogoutWithTimer = async (): Promise<void> => {
+  showLogoutConfirmModal.value = false
+  
+  // Verificar si hay un timer pausado y guardarlo automáticamente
+  const timerExists = await saveAndResetTimerIfExists()
+  if (timerExists) {
+    // Timer pausado guardado automáticamente antes del logout
+  }
+  
+  await performLogout()
+}
+
+const handleUserPhotoChange = (event: Event): void => {
+  const target = event.target as HTMLInputElement
+  if (target.files && target.files[0]) {
+    userPhotoFile.value = target.files[0]
+  }
+}
+
+const uploadUserPhoto = async (): Promise<void> => {
+  if (!userPhotoFile.value || !personId.value) return
+  
+  isUploadingUserPhoto.value = true
+  try {
+    const formData = new FormData()
+    formData.append('photo', userPhotoFile.value)
+    formData.append('userId', personId.value.toString())
+    
+    const usersApi = createAxiosInstance('users')
+    const response = await usersApi.post('/photo', formData, {
+      headers: {
+        contentType: 'multipart/form-data'
+      }
+    })
+    
+    // Actualizar la foto del usuario
+    if (response.data.photo) {
+      userPhoto.value = response.data.photo
+    }
+    
+    showToast(t('photo_upload_success') || 'Foto subida exitosamente', 'bg-success')
+    userPhotoFile.value = null
+    if (userPhotoInput.value) {
+      userPhotoInput.value.value = ''
+    }
+  } catch {
+    showToast(t('photo_upload_error') || 'Error al subir la foto', 'bg-danger')
+  } finally {
+    isUploadingUserPhoto.value = false
   }
 }
 
@@ -656,24 +813,7 @@ const handleWorkspaceChange = (event: Event): void => {
   }
 }
 
-const showWorkspaceModal = ref(false)
-const asanaWorkspaces = ref<{ gid: string; name: string; resourceType: string }[]>([])
-const asanaWorkspacesToAdd = ref<{ gid: string; name: string; resourceType: string }[]>([])
-const selectedAsanaWorkspaceGid = ref('')
-const isLoadingAsanaWorkspaces = ref(false)
-const isCreatingWorkspace = ref(false)
-const isDeletingWorkspaceId = ref<number|null>(null)
-const workspaceToDelete = ref<{ id: number; name: string } | null>(null)
-const showDeleteModal = ref(false)
 
-const closeWorkspaceModal = (): void => {
-  showWorkspaceModal.value = false
-  selectedAsanaWorkspaceGid.value = ''
-  asanaWorkspaces.value = []
-  asanaWorkspacesToAdd.value = []
-}
-
-const asanaApi = createAxiosInstance('asana')
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
@@ -698,67 +838,6 @@ const showToast = (message: string, bgClass: string): void => {
     if (toastInstance) {
       toastInstance.show()
     }
-  }
-}
-
-const fetchAsanaWorkspaces = async (): Promise<void> => {
-  isLoadingAsanaWorkspaces.value = true
-  try {
-    const res = await asanaApi.get('/workspaces')
-    asanaWorkspaces.value = res.data.workspaces
-    // Filtrar los que ya están guardados
-    const existingGids = workspaces.value.map(ws => String(ws.workspaceGid))
-    asanaWorkspacesToAdd.value = asanaWorkspaces.value.filter(ws => !existingGids.includes(ws.gid))
-  } catch {
-    asanaWorkspaces.value = []
-    asanaWorkspacesToAdd.value = []
-    showToast(t('asana_workspaces_fetch_error'), 'bg-danger')
-  } finally {
-    isLoadingAsanaWorkspaces.value = false
-  }
-}
-
-watch(showWorkspaceModal, (val) => {
-  if (val) fetchAsanaWorkspaces()
-})
-
-const handleCreateWorkspace = async (): Promise<void> => {
-  if (!selectedAsanaWorkspaceGid.value) return
-  isCreatingWorkspace.value = true
-  try {
-    const ws = asanaWorkspacesToAdd.value.find(w => w.gid === selectedAsanaWorkspaceGid.value)
-    if (!ws) return
-    await workspaceController.createWorkspace(ws.name, ws.gid)
-    await fetchWorkspaces()
-    await fetchAsanaWorkspaces()
-    selectedAsanaWorkspaceGid.value = ''
-    showToast(t('workspace_added_success'), 'bg-success')
-  } catch {
-    showToast(t('workspace_add_error'), 'bg-danger')
-  } finally {
-    isCreatingWorkspace.value = false
-  }
-}
-
-const openDeleteWorkspaceModal = (ws: { id: number; name: string }): void => {
-  workspaceToDelete.value = ws
-  showDeleteModal.value = true
-}
-
-const confirmDeleteWorkspace = async (): Promise<void> => {
-  if (!workspaceToDelete.value) return
-  isDeletingWorkspaceId.value = workspaceToDelete.value.id
-  try {
-    await workspaceController.deleteWorkspace(workspaceToDelete.value.id)
-    await fetchWorkspaces()
-    await fetchAsanaWorkspaces()
-    showToast(t('workspace_deleted_success'), 'bg-success')
-    showDeleteModal.value = false
-    workspaceToDelete.value = null
-  } catch {
-    showToast(t('workspace_delete_error'), 'bg-danger')
-  } finally {
-    isDeletingWorkspaceId.value = null
   }
 }
 
@@ -858,6 +937,7 @@ const handleEditPassword = async (): Promise<void> => {
 }
 
 const showInviteUserModal = ref(false)
+const showLogoutConfirmModal = ref(false)
 const openInviteUserModal = (): void => { showInviteUserModal.value = true }
 const closeInviteUserModal = (): void => { showInviteUserModal.value = false; inviteEmail.value = '' }
 
@@ -871,6 +951,54 @@ const editSecondLastName = ref('')
 const editPersonalEmail = ref('')
 const editPhone = ref('')
 const isEditingPersonalInfo = ref(false)
+const userPhotoFile = ref<File | null>(null)
+const isUploadingUserPhoto = ref(false)
+const userPhotoInput = ref<HTMLInputElement | null>(null)
+
+// Función para verificar conexiones
+const checkConnections = (user: { gitlabUserId?: string | number; userGid?: string }): void => {
+  // Verificar GitLab
+  if (user.gitlabUserId && user.gitlabUserId !== undefined) {
+    gitLabConnected.value = true
+    showGitLabStatus.value = true
+    startGitLabAnimation()
+  } else {
+    gitLabConnected.value = false
+    showGitLabStatus.value = true
+    gitLabStatusShown.value = true
+  }
+  
+  // Verificar Asana
+  if (user.userGid && user.userGid !== undefined) {
+    asanaConnected.value = true
+    showAsanaStatus.value = true
+    startAsanaAnimation()
+  } else {
+    asanaConnected.value = false
+    showAsanaStatus.value = true
+    asanaStatusShown.value = true
+  }
+}
+
+// Función para animación de GitLab
+const startGitLabAnimation = (): void => {
+  if (gitLabConnected.value) {
+    // Parpadear 3 veces en verde y desaparecer
+    setTimeout(() => {
+      showGitLabStatus.value = false
+    }, 3000) // 3 segundos (3 parpadeos de 1 segundo cada uno)
+  }
+}
+
+// Función para animación de Asana
+const startAsanaAnimation = (): void => {
+  if (asanaConnected.value) {
+    // Parpadear 3 veces en verde y desaparecer
+    setTimeout(() => {
+      showAsanaStatus.value = false
+    }, 3000) // 3 segundos (3 parpadeos de 1 segundo cada uno)
+  }
+}
 
 </script>
 
@@ -975,11 +1103,95 @@ const isEditingPersonalInfo = ref(false)
   font-size: 1.2rem;
   border: none;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  padding: 0;
 }
 .user-initial {
   color: #fff;
   font-weight: bold;
   font-size: 1.2rem;
+}
+
+.user-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.profile-photo-preview {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+}
+
+.profile-photo-placeholder {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fc6c4c;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+}
+
+/* Estilos para iconos de estado de conexión */
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8vh;
+  height: 2.8vh;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.gitlab-status {
+  color: #fc6d26;
+}
+
+.asana-status {
+  color: #f06a6a;
+}
+
+/* Animaciones de parpadeo */
+@keyframes blink-green {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.1); }
+}
+
+@keyframes blink-red {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.1); }
+}
+
+.blink-green {
+  animation: blink-green 1s ease-in-out 3;
+  color: #28a745 !important;
+}
+
+.blink-red {
+  animation: blink-red 1s ease-in-out 3;
+  color: #dc3545 !important;
+}
+
+.permanent-red {
+  color: #dc3545 !important;
+  opacity: 0.8;
 }
 .logo-link {
   text-decoration: none;
@@ -1158,6 +1370,19 @@ const isEditingPersonalInfo = ref(false)
 li {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
+}
+
+/* SVG Icons in nav links */
+.nav-link svg {
+  transition: all 0.1s ease;
+}
+
+.nav-link:hover svg {
+  transform: scale(1.1);
+}
+
+.nav-link.active svg {
+  color: inherit;
 }
 
 </style>

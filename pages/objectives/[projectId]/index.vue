@@ -56,7 +56,7 @@
                   <button
                     class="btn btn-info btn-sm flex-grow-1 flex-md-grow-0"
                     style="min-width: 140px;"
-                    :disabled="Number(project?.webhookOn) === 1 || isCreatingWebhook"
+                    :disabled="Number(project?.webhookOn) === 1 || isCreatingWebhook || project?.projectGid === null || project?.projectGid === undefined"
                     @click="openAsanaWebhookModal"
                   >
                     <span v-if="isCreatingWebhook" class="spinner-border spinner-border-sm me-2" role="status" />
@@ -275,6 +275,125 @@
                             </div>
                           </div>
                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección de GitLab Repositorios -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-git" /> {{ t('gitlab_repositories') }}
+            </h5>
+          </div>
+          <div class="card-body">
+            <div v-if="project?.preferredGroupId === null || project?.preferredGroupId === undefined" class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle me-2" />
+              {{ t('project_not_dispatched') }}
+              <button 
+                class="btn btn-primary btn-sm ms-3"
+                :disabled="isDispatching"
+                @click="openDispatchModal"
+              >
+                <span v-if="isDispatching" class="spinner-border spinner-border-sm me-2" />
+                {{ t('dispatch_project') }}
+              </button>
+            </div>
+            
+            <div v-else>
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <span class="badge bg-success me-2">{{ t('dispatched') }}</span>
+                </div>
+                <div class="btn-group">
+                  <button 
+                    class="btn btn-outline-info btn-sm"
+                    @click="openCreateRepositoryModal"
+                  >
+                    <i class="bi bi-plus-circle" /> {{ t('create_repository') }}
+                  </button>
+                  <button 
+                    class="btn btn-outline-info btn-sm"
+                    @click="openImportRepositoryModal"
+                  >
+                    <i class="bi bi-download" /> {{ t('import_from_gitlab') }}
+                  </button>
+                </div>
+              </div>
+              
+              <div v-if="isLoadingRepositories" class="text-center my-4">
+                <span class="spinner-border text-primary" />
+              </div>
+              
+              <div v-else-if="repositories.length === 0" class="text-center my-4">
+                <p class="text-muted">{{ t('no_repositories_found') }}</p>
+              </div>
+              
+              <div v-else class="repositories-grid">
+                <div 
+                  v-for="repository in repositories" 
+                  :key="repository.id"
+                  class="repository-card"
+                >
+                  <div class="repository-header">
+                    <h6 class="repository-name">{{ repository.name }}</h6>
+                    <div class="repository-actions">
+                      <button 
+                        class="btn btn-sm btn-outline-success"
+                        :disabled="isSyncingBranches === repository.id"
+                        :title="t('sync_branches')"
+                        @click="syncBranches(repository.id)"
+                      >
+                        <span v-if="isSyncingBranches === repository.id" class="spinner-border spinner-border-sm me-1" />
+                        <i class="bi bi-arrow-repeat" />
+                      </button>
+                      <button 
+                        class="btn btn-sm btn-outline-secondary"
+                        :title="t('edit_repository')"
+                        @click="openEditRepositoryModal(repository)"
+                      >
+                        <i class="bi bi-pencil" />
+                      </button>
+                      <button 
+                        class="btn btn-sm btn-outline-danger"
+                        :title="t('delete_repository')"
+                        @click="openDeleteRepositoryModal(repository.id, repository.name)"
+                      >
+                        <i class="bi bi-trash" />
+                      </button>
+                    </div>
+                  </div>
+                  <div class="repository-content">
+                    <!-- Desarrolladores del repositorio -->
+                    <div class="repository-developers mt-2">
+                      <h6 class="developer-title">{{ t('developers') }}</h6>
+                      <div class="developers-list">
+                        <div 
+                          v-for="devRepo in getRepositoryDevelopers(repository.id)"
+                          :key="devRepo.id"
+                          class="developer-item"
+                          @click="showDeveloperDetails(devRepo)"
+                        >
+                          <img 
+                            :src="getDeveloperAvatar(devRepo.developerId)" 
+                            :alt="getDeveloperName(devRepo.developerId)"
+                            class="developer-avatar"
+                            @error="handleAvatarError"
+                          >
+                          <span class="developer-gitlab-id">{{ getDeveloperGitlabId(devRepo.developerId) }}</span>
+                        </div>
+                        <button 
+                          class="btn btn-sm btn-info add-developer-btn"
+                          :title="t('add_developer')"
+                          @click="openAddDeveloperModal(repository.id)"
+                        >
+                          <i class="bi bi-plus" />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -718,6 +837,466 @@
           </div>
         </div>
 
+        <!-- Dispatch Project Modal -->
+        <div
+          id="dispatchProjectModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="dispatchProjectModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header bg-primary text-white">
+                <h5 id="dispatchProjectModalLabel" class="modal-title">
+                  {{ t('dispatch_project') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close btn-close-white"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label for="dispatchGroupSelect" class="form-label">{{ t('select_gitlab_group') }}</label>
+                  <select 
+                    id="dispatchGroupSelect"
+                    v-model="selectedDispatchGroup"
+                    class="form-select"
+                    required
+                  >
+                    <option value="">{{ t('select_group') }}</option>
+                    <option 
+                      v-for="group in gitlabGroups" 
+                      :key="group.id" 
+                      :value="group.id"
+                    >
+                      {{ group.name }} ({{ group.path }})
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  :disabled="isDispatching || !selectedDispatchGroup"
+                  @click="confirmDispatch"
+                >
+                  <span
+                    v-if="isDispatching"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  {{ isDispatching ? t('dispatching') : t('dispatch') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create Repository Modal -->
+        <div
+          id="createRepositoryModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="createRepositoryModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="createRepositoryModalLabel" class="modal-title">
+                  {{ t('create_repository') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="createRepository">
+                  <div class="mb-3">
+                    <label for="repositoryName" class="form-label">{{ t('repository_name') }}</label>
+                    <input
+                      id="repositoryName"
+                      v-model="newRepository.name"
+                      type="text"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="repositoryDescription" class="form-label">{{ t('description') }}</label>
+                    <textarea
+                      id="repositoryDescription"
+                      v-model="newRepository.description"
+                      class="form-control"
+                      rows="3"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="repositoryGroup" class="form-label">{{ t('gitlab_group') }}</label>
+                    <input
+                      id="repositoryGroup"
+                      :value="getPreferredGroupName()"
+                      class="form-control"
+                      readonly
+                    >
+                    <small class="text-muted">{{ t('repository_will_be_created_in_preferred_group') }}</small>
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-info"
+                  :disabled="isCreatingRepository || !project?.preferredGroupId"
+                  @click="createRepository"
+                >
+                  <span
+                    v-if="isCreatingRepository"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  {{ isCreatingRepository ? t('creating') : t('create') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Import Repository Modal -->
+        <div
+          id="importRepositoryModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="importRepositoryModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="importRepositoryModalLabel" class="modal-title">
+                  {{ t('import_from_gitlab') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label for="importGroupSelect" class="form-label">{{ t('select_gitlab_group') }}</label>
+                  <select 
+                    id="importGroupSelect"
+                    v-model="selectedImportGroup"
+                    class="form-select"
+                    @change="loadGitLabRepositories"
+                  >
+                    <option value="">{{ t('select_group') }}</option>
+                    <option 
+                      v-for="group in gitlabGroups" 
+                      :key="group.id" 
+                      :value="group.id"
+                    >
+                      {{ group.name }} ({{ group.path }})
+                    </option>
+                  </select>
+                </div>
+                
+                <div v-if="isLoadingGitLabRepositories" class="text-center my-4">
+                  <span class="spinner-border text-primary" />
+                </div>
+                
+                <div v-else-if="gitlabRepositories.length > 0" class="gitlab-repositories-list">
+                  <h6>{{ t('available_repositories') }}</h6>
+                  <div class="list-group">
+                    <div 
+                      v-for="repo in availableGitLabRepositories" 
+                      :key="repo.id"
+                      class="list-group-item d-flex justify-content-between align-items-center"
+                    >
+                      <div>
+                        <h6 class="mb-1">{{ repo.name }}</h6>
+                        <p class="mb-1 text-muted">{{ repo.description }}</p>
+                        <small class="text-muted">{{ repo.webUrl }}</small>
+                      </div>
+                      <button 
+                        class="btn btn-sm btn-outline-primary"
+                        :disabled="isImportingRepository === repo.id"
+                        @click="importGitLabRepository(repo)"
+                      >
+                        <span v-if="isImportingRepository === repo.id" class="spinner-border spinner-border-sm me-1" />
+                        {{ t('import') }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div v-else-if="selectedImportGroup && !isLoadingGitLabRepositories" class="text-center my-4">
+                  <p class="text-muted">{{ t('no_repositories_available') }}</p>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('close') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Repository Modal -->
+        <div
+          id="editRepositoryModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="editRepositoryModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="editRepositoryModalLabel" class="modal-title">
+                  {{ t('edit_repository') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="updateRepository">
+                  <div class="mb-3">
+                    <label for="editRepositoryName" class="form-label">{{ t('repository_name') }}</label>
+                    <input
+                      id="editRepositoryName"
+                      v-model="editingRepository.name"
+                      type="text"
+                      class="form-control"
+                      required
+                    >
+                  </div>
+                  <div class="mb-3">
+                    <label for="editRepositoryDescription" class="form-label">{{ t('description') }}</label>
+                    <textarea
+                      id="editRepositoryDescription"
+                      v-model="editingRepository.description"
+                      class="form-control"
+                      rows="3"
+                    />
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  :disabled="isUpdatingRepository"
+                  @click="updateRepository"
+                >
+                  <span
+                    v-if="isUpdatingRepository"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  {{ isUpdatingRepository ? t('updating') : t('update') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Developer Modal -->
+        <div
+          id="addDeveloperModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="addDeveloperModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="addDeveloperModalLabel" class="modal-title">
+                  {{ t('add_developer') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="addDeveloperToRepository">
+                  <div class="mb-3">
+                    <label for="developerSelect" class="form-label">{{ t('select_developer') }}</label>
+                    <select 
+                      id="developerSelect"
+                      v-model="newDeveloperAssignment.developerId"
+                      class="form-select"
+                      required
+                    >
+                      <option value="">{{ t('select_developer') }}</option>
+                      <option 
+                        v-for="developer in availableDevelopers" 
+                        :key="developer.id" 
+                        :value="developer.id"
+                      >
+                        {{ developer.gitlabId }} - {{ getPersonName(developer.personId) }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="developerRole" class="form-label">{{ t('role') }}</label>
+                    <select 
+                      id="developerRole"
+                      v-model="newDeveloperAssignment.role"
+                      class="form-select"
+                      required
+                    >
+                      <option value="">{{ t('select_role') }}</option>
+                      <option value="guest">{{ t('guest') }}</option>
+                      <option value="planner">{{ t('planner') }}</option>
+                      <option value="reporter">{{ t('reporter') }}</option>
+                      <option value="developer">{{ t('developer') }}</option>
+                      <option value="maintainer">{{ t('maintainer') }}</option>
+                      <option value="owner">{{ t('owner') }}</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="expirationDate" class="form-label">{{ t('expiration_date') }} ({{ t('optional') }})</label>
+                    <input
+                      id="expirationDate"
+                      v-model="newDeveloperAssignment.expirationDate"
+                      type="date"
+                      class="form-control"
+                    >
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  :disabled="isAddingDeveloper"
+                  @click="addDeveloperToRepository"
+                >
+                  <span
+                    v-if="isAddingDeveloper"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  {{ isAddingDeveloper ? t('adding') : t('add') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Developer Details Modal -->
+        <div
+          id="developerDetailsModal"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="developerDetailsModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="developerDetailsModalLabel" class="modal-title">
+                  {{ t('developer_details') }}
+                </h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <div class="text-center mb-3">
+                  <img 
+                    :src="selectedDeveloperDetails?.gitlabAvatar || '/missing.png'" 
+                    :alt="selectedDeveloperDetails?.gitlabId"
+                    class="developer-avatar-large"
+                    @error="handleAvatarError"
+                  >
+                  <h6 class="mt-2">{{ selectedDeveloperDetails?.gitlabId }}</h6>
+                  <p class="text-muted">{{ getPersonName(selectedDeveloperDetails?.personId || 0) }}</p>
+                </div>
+                <div class="mb-3">
+                  <strong>{{ t('role') }}:</strong> {{ selectedDeveloperDetails?.role || t('not_assigned') }}
+                </div>
+                <div v-if="selectedDeveloperDetails?.expirationDate" class="mb-3">
+                  <strong>{{ t('expiration_date') }}:</strong> {{ selectedDeveloperDetails.expirationDate }}
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-danger" @click="removeDeveloperFromRepository">
+                  <i class="bi bi-trash me-2" />
+                  {{ t('remove_developer') }}
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('close') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal de confirmación de eliminación de repositorio -->
+        <div
+          class="modal fade"
+          :class="{ show: showDeleteRepositoryModal }"
+          tabindex="-1"
+          :style="{ display: showDeleteRepositoryModal ? 'block' : 'none' }"
+        >
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">{{ t('confirm_deletion') }}</h5>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close" @click="showDeleteRepositoryModal = false" />
+              </div>
+              <div class="modal-body">
+                <p>{{ t('confirm_delete_repository') }}</p>
+                <p v-if="repositoryToDelete" class="fw-bold">{{ repositoryToDelete.name }}</p>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" @click="showDeleteRepositoryModal = false">
+                  {{ t('cancel') }}
+                </button>
+                <button class="btn btn-danger" @click="confirmDeleteRepository">
+                  {{ t('delete') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Toast Container -->
         <div class="toast-container position-fixed bottom-0 end-0 p-3">
           <div
@@ -749,6 +1328,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Modal, Toast } from 'bootstrap'
 import { useI18n } from 'vue-i18n'
+import { RepositoriesPageController } from './repositories-page.controller'
 import { LogoutController } from '@/src/features/auth/infrastructure/controllers/logout.controller'
 import { ObjectivesPageController } from '../objectives-page.controller'
 import type { ProjectEntity } from '@/src/features/projects/domain/entities/project.entity'
@@ -768,6 +1348,9 @@ import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.co
 import { ProjectsPageController } from '@/pages/projects/projects-page.controller'
 import { format } from 'date-fns'
 import { DateTime } from 'luxon'
+import type { RepositoryEntity } from '@/src/features/repositories/domain/entities/repository.entity'
+import type { GitLabGroup } from '@/pages/gitlab/gitlab-page.controller'
+import type { GitLabRemoteRepository, DeveloperRepository } from '@/src/features/repositories/domain/ports/repository.ports'
 
 // Interfaces para los tipos
 interface Developer {
@@ -776,6 +1359,8 @@ interface Developer {
   developmentCategoryId: number
   asanaAccountGid: string
   gitlabId: string
+  gitlabUserId: string | null
+  gitlabAvatar: string | null
   workspaceId: number
   deletedAt: string | null
   createdAt: string
@@ -790,6 +1375,13 @@ interface DevelopmentCategory {
   deletedAt: string | null
   createdAt: string
   updatedAt: string
+}
+
+// Interfaz para DeveloperRepository con propiedades adicionales
+interface DeveloperRepositoryWithDetails extends DeveloperRepository {
+  gitlabId: string
+  gitlabAvatar: string
+  personId: number
 }
 
 // Reemplazar interface por type para TaskWithDetails
@@ -949,6 +1541,7 @@ const developersPageController = new DevelopersPageController()
 const readCategoryController = new ReadCategoryController()
 const readTaskController = new ReadTaskController()
 const projectsPageController = new ProjectsPageController()
+const repositoriesPageController = new RepositoriesPageController()
 
 const projectId = ref<number>(Number(route.params.projectId))
 const objectives = ref<ObjectiveEntity[]>([])
@@ -956,6 +1549,49 @@ const project = ref<ProjectEntity | null>(null)
 
 const people = ref<Person[]>([])
 const categories = ref<CategoryEntity[]>([])
+
+// Variables para repositorios
+const repositories = ref<RepositoryEntity[]>([])
+const isLoadingRepositories = ref(false)
+const gitlabGroups = ref<GitLabGroup[]>([])
+const isDispatching = ref(false)
+const selectedDispatchGroup = ref<number | null>(null)
+
+// Variables para crear repositorio
+const isCreatingRepository = ref(false)
+const newRepository = ref({
+  name: '',
+  description: '',
+  groupId: null as number | null
+})
+
+// Variables para importar repositorios
+const isImportingRepository = ref<number | null>(null)
+const selectedImportGroup = ref<number | null>(null)
+const gitlabRepositories = ref<GitLabRemoteRepository[]>([])
+const isLoadingGitLabRepositories = ref(false)
+
+// Variables para editar repositorio
+const isUpdatingRepository = ref(false)
+const editingRepository = ref({
+  id: 0,
+  name: '',
+  description: ''
+})
+
+// Variables para desarrolladores
+const repositoryDevelopers = ref<DeveloperRepository[]>([])
+const developerRepositories = ref<DeveloperRepository[]>([])
+const isAddingDeveloper = ref(false)
+const newDeveloperAssignment = ref({
+  developerId: null as number | null,
+  role: '',
+  expirationDate: ''
+})
+const selectedDeveloperDetails = ref<DeveloperRepositoryWithDetails | null>(null)
+
+// Variables para sincronizar ramas
+const isSyncingBranches = ref<number | null>(null)
 
 const page = ref(1)
 const limit = ref(6)
@@ -995,6 +1631,8 @@ const isDeleting = ref(false)
 const isSyncingAsana = ref(false)
 const isCreatingWebhook = ref(false)
 const isUpdatingAutoSync = ref(false)
+const showDeleteRepositoryModal = ref(false)
+const repositoryToDelete = ref<{ id: number; name: string } | null>(null)
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
@@ -1233,6 +1871,8 @@ const goBackToProjects = (): void => {
   router.push('/projects')
 }
 
+
+
 const handleLogout = async (): Promise<void> => {
   try {
     await logoutController.logout()
@@ -1301,52 +1941,35 @@ const fetchAsanaLogs = async (): Promise<void> => {
   }
 }
 
-onMounted(() => {
-  fetchProjectDetails()
-  fetchObjectives()
-  fetchPeople()
-  fetchCategories()
-  fetchAsanaLogs()
-  fetchDevelopers()
-  fetchDevelopmentCategories()
-
-  // Logs de depuración para revisar los datos obtenidos
-  setTimeout(() => {
-    console.error('--- DEPURACIÓN: allTasks ---', allTasks.value)
-    console.error('--- DEPURACIÓN: developers ---', developers.value)
-    console.error('--- DEPURACIÓN: people ---', people.value)
-    console.error('--- DEPURACIÓN: developmentCategories ---', developmentCategories.value)
-  }, 2000)
-
+onMounted(async () => {
+  await fetchProjectDetails()
+  await fetchPeople()
+  await fetchCategories()
+  await fetchObjectives()
+  await fetchAllTasksForObjectives()
+  await fetchDevelopers()
+  await fetchDevelopmentCategories()
+  await fetchGitLabGroups()
+  await fetchRepositoryDevelopers()
+  await fetchDeveloperRepositories()
+  
   // Inicializar modales
-  const createModalElement = document.getElementById('createObjectiveModal')
-  if (createModalElement) {
-    createObjectiveModal = new Modal(createModalElement)
-  }
-
-  const editModalElement = document.getElementById('editObjectiveModal')
-  if (editModalElement) {
-    editObjectiveModal = new Modal(editModalElement)
-  }
-
-  const deleteModalElement = document.getElementById('deleteObjectiveModal')
-  if (deleteModalElement) {
-    deleteObjectiveModal = new Modal(deleteModalElement)
-  }
-
-  // Inicializar toast correctamente usando el ref
+  createObjectiveModal = new Modal(document.getElementById('createObjectiveModal')!)
+  editObjectiveModal = new Modal(document.getElementById('editObjectiveModal')!)
+  deleteObjectiveModal = new Modal(document.getElementById('deleteObjectiveModal')!)
+  asanaWebhookModal.value = new Modal(document.getElementById('asanaWebhookModal')!)
+  
+  // Inicializar toast
   if (liveToast.value) {
     toastInstance = new Toast(liveToast.value)
-  }
-
-  const webhookModalElement = document.getElementById('asanaWebhookModal')
-  if (webhookModalElement) {
-    asanaWebhookModal.value = new Modal(webhookModalElement)
   }
 })
 
 watch(project, () => {
   fetchAsanaLogs()
+  if (project.value?.preferredGroupId !== null && project.value?.preferredGroupId !== undefined) {
+    fetchRepositories()
+  }
 })
 
 const progressPercent = computed(() => {
@@ -1584,6 +2207,389 @@ const lateTasks = computed(() => {
 const getObjectiveName = (objectiveId: number): string => {
   const obj = objectives.value.find(o => o.id === objectiveId)
   return obj ? obj.name : 'Sin objetivo'
+}
+
+// Funciones para repositorios
+const fetchRepositories = async (): Promise<void> => {
+  if (!project.value?.preferredGroupId) return
+  
+  isLoadingRepositories.value = true
+  try {
+    repositories.value = await repositoriesPageController.getRepositories(project.value.id)
+    // Cargar también los desarrolladores asignados a repositorios
+    await fetchDeveloperRepositories()
+  } catch (error) {
+    console.error('Error fetching repositories:', error)
+    repositories.value = []
+  } finally {
+    isLoadingRepositories.value = false
+  }
+}
+
+const fetchGitLabGroups = async (): Promise<void> => {
+  try {
+    const workspaceId = 1 // Obtener del localStorage si es necesario
+    gitlabGroups.value = await repositoriesPageController.getGitLabGroups(workspaceId)
+  } catch (error) {
+    console.error('Error fetching GitLab groups:', error)
+    gitlabGroups.value = []
+  }
+}
+
+const fetchRepositoryDevelopers = async (): Promise<void> => {
+  try {
+    repositoryDevelopers.value = await repositoriesPageController.getDeveloperRepositories()
+  } catch (error) {
+    console.error('Error fetching repository developers:', error)
+    repositoryDevelopers.value = []
+  }
+}
+
+const fetchDeveloperRepositories = async (): Promise<void> => {
+  try {
+    console.error('--- DEPURACIÓN: Llamando a fetchDeveloperRepositories ---')
+    developerRepositories.value = await repositoriesPageController.getDeveloperRepositories()
+    console.error('--- DEPURACIÓN: developerRepositories.value obtenido ---', developerRepositories.value)
+  } catch (error) {
+    console.error('Error fetching developer repositories:', error)
+    developerRepositories.value = []
+  }
+}
+
+// Funciones para despachar proyecto
+const openDispatchModal = (): void => {
+  selectedDispatchGroup.value = null
+  const dispatchModal = new Modal(document.getElementById('dispatchProjectModal')!)
+  dispatchModal.show()
+}
+
+const confirmDispatch = async (): Promise<void> => {
+  if (!project.value?.id || !selectedDispatchGroup.value) return
+  
+  isDispatching.value = true
+  try {
+    await repositoriesPageController.dispatchProject({
+      projectId: project.value.id,
+      groupId: selectedDispatchGroup.value
+    })
+    
+    // Recargar detalles del proyecto para obtener el preferredGroupId
+    await fetchProjectDetails()
+    
+    // Recargar repositorios
+    await fetchRepositories()
+    
+    showToast(t('project_dispatched_successfully'), 'bg-success')
+    
+    // Cerrar modal
+    const dispatchModal = Modal.getInstance(document.getElementById('dispatchProjectModal')!)
+    if (dispatchModal) dispatchModal.hide()
+  } catch (error) {
+    console.error('Error dispatching project:', error)
+    showToast(t('error_dispatching_project'), 'bg-danger')
+  } finally {
+    isDispatching.value = false
+  }
+}
+
+// Funciones para crear repositorio
+const openCreateRepositoryModal = (): void => {
+  newRepository.value = {
+    name: '',
+    description: '',
+    groupId: null
+  }
+  const createModal = new Modal(document.getElementById('createRepositoryModal')!)
+  createModal.show()
+}
+
+const createRepository = async (): Promise<void> => {
+  if (!project.value?.id || !project.value?.preferredGroupId) return
+  
+  isCreatingRepository.value = true
+  try {
+    await repositoriesPageController.createRepository({
+      name: newRepository.value.name,
+      description: newRepository.value.description,
+      projectId: project.value.id,
+      groupId: project.value.preferredGroupId
+    })
+    
+    await fetchRepositories()
+    showToast(t('repository_created_successfully'), 'bg-success')
+    
+    // Cerrar modal
+    const createModal = Modal.getInstance(document.getElementById('createRepositoryModal')!)
+    if (createModal) createModal.hide()
+  } catch (error) {
+    console.error('Error creating repository:', error)
+    showToast(t('error_creating_repository'), 'bg-danger')
+  } finally {
+    isCreatingRepository.value = false
+  }
+}
+
+// Funciones para importar repositorios
+const openImportRepositoryModal = (): void => {
+  selectedImportGroup.value = null
+  gitlabRepositories.value = []
+  const importModal = new Modal(document.getElementById('importRepositoryModal')!)
+  importModal.show()
+}
+
+const loadGitLabRepositories = async (): Promise<void> => {
+  if (!selectedImportGroup.value) return
+  
+  isLoadingGitLabRepositories.value = true
+  try {
+    // Obtener el grupo seleccionado para obtener su gitlabId
+    const selectedGroup = gitlabGroups.value.find(g => g.id === selectedImportGroup.value)
+    if (!selectedGroup) {
+      console.error('Selected group not found')
+      gitlabRepositories.value = []
+      return
+    }
+    
+    // Usar el gitlabId del grupo para obtener los repositorios
+    gitlabRepositories.value = await repositoriesPageController.getImportableRepositories(selectedGroup.gitlabId, project.value?.id || 0)
+  } catch (error) {
+    console.error('Error loading GitLab repositories:', error)
+    gitlabRepositories.value = []
+  } finally {
+    isLoadingGitLabRepositories.value = false
+  }
+}
+
+const availableGitLabRepositories = computed(() => {
+  return gitlabRepositories.value
+})
+
+const importGitLabRepository = async (repo: GitLabRemoteRepository): Promise<void> => {
+  if (!project.value?.id || !selectedImportGroup.value) return
+  
+  isImportingRepository.value = repo.id
+  try {
+    // Obtener el grupo seleccionado para obtener su ID interno
+    const selectedGroup = gitlabGroups.value.find(g => g.id === selectedImportGroup.value)
+    if (!selectedGroup) {
+      console.error('Selected group not found')
+      return
+    }
+    
+    await repositoriesPageController.createRepository({
+      name: repo.name,
+      description: repo.description || '',
+      projectId: project.value.id,
+      groupId: selectedGroup.id, // Usar el ID interno del grupo
+      gitlabId: repo.id,
+      url: repo.httpUrlToRepo
+    })
+    
+    await fetchRepositories()
+    showToast(t('repository_imported_successfully'), 'bg-success')
+  } catch (error) {
+    console.error('Error importing repository:', error)
+    showToast(t('error_importing_repository'), 'bg-danger')
+  } finally {
+    isImportingRepository.value = null
+  }
+}
+
+// Funciones para editar repositorio
+const openEditRepositoryModal = (repository: RepositoryEntity): void => {
+  editingRepository.value = {
+    id: repository.id,
+    name: repository.name,
+    description: repository.description
+  }
+  const editModal = new Modal(document.getElementById('editRepositoryModal')!)
+  editModal.show()
+}
+
+const updateRepository = async (): Promise<void> => {
+  if (!editingRepository.value.id) return
+  
+  isUpdatingRepository.value = true
+  try {
+    await repositoriesPageController.updateRepository(editingRepository.value.id, {
+      name: editingRepository.value.name,
+      description: editingRepository.value.description
+    })
+    
+    await fetchRepositories()
+    showToast(t('repository_updated_successfully'), 'bg-success')
+    
+    // Cerrar modal
+    const editModal = Modal.getInstance(document.getElementById('editRepositoryModal')!)
+    if (editModal) editModal.hide()
+  } catch (error) {
+    console.error('Error updating repository:', error)
+    showToast(t('error_updating_repository'), 'bg-danger')
+  } finally {
+    isUpdatingRepository.value = false
+  }
+}
+
+// Funciones para eliminar repositorio
+const openDeleteRepositoryModal = (repositoryId: number, repositoryName: string): void => {
+  repositoryToDelete.value = { id: repositoryId, name: repositoryName }
+  showDeleteRepositoryModal.value = true
+}
+
+const confirmDeleteRepository = async (): Promise<void> => {
+  if (!repositoryToDelete.value) return
+  
+  try {
+    await repositoriesPageController.deleteRepository(repositoryToDelete.value.id)
+    await fetchRepositories()
+    showToast(t('repository_deleted_successfully'), 'bg-success')
+    showDeleteRepositoryModal.value = false
+    repositoryToDelete.value = null
+  } catch (error) {
+    console.error('Error deleting repository:', error)
+    showToast(t('error_deleting_repository'), 'bg-danger')
+  }
+}
+
+// Funciones para sincronizar ramas
+const syncBranches = async (repositoryId: number): Promise<void> => {
+  isSyncingBranches.value = repositoryId
+  try {
+    const response = await repositoriesPageController.syncBranches(repositoryId)
+    showToast(`${response.message} - ${t('synced')}: ${response.data.synced}, ${t('created')}: ${response.data.created}, ${t('updated')}: ${response.data.updated}`, 'bg-success')
+  } catch (error: unknown) {
+    console.error('Error syncing branches:', error)
+    const apiError = error as { response?: { status: number } }
+    const status = apiError.response?.status
+    if (status === 400) {
+      showToast(t('warning_syncing_branches'), 'bg-warning')
+    } else if (status === 500) {
+      showToast(t('error_syncing_branches'), 'bg-danger')
+    } else {
+      showToast(t('error_syncing_branches'), 'bg-danger')
+    }
+  } finally {
+    isSyncingBranches.value = null
+  }
+}
+
+// Funciones para desarrolladores
+const getRepositoryDevelopers = (repositoryId: number): DeveloperRepository[] => {
+  console.error('--- DEPURACIÓN: developerRepositories.value ---', developerRepositories.value)
+  console.error('--- DEPURACIÓN: filtrando para repositoryId ---', repositoryId)
+  const filtered = developerRepositories.value.filter(dr => dr.repositoryId === repositoryId)
+  console.error('--- DEPURACIÓN: desarrolladores filtrados ---', filtered)
+  return filtered
+}
+
+const getDeveloperName = (developerId: number): string => {
+  const developer = developers.value.find(d => d.id === developerId)
+  if (!developer) return 'N/A'
+  
+  const person = people.value.find(p => p.id === developer.personId)
+  return person ? `${person.firstName} ${person.lastName}` : 'N/A'
+}
+
+const getDeveloperGitlabId = (developerId: number): string => {
+  const developer = developers.value.find(d => d.id === developerId)
+  return developer?.gitlabId || 'N/A'
+}
+
+const getDeveloperAvatar = (developerId: number): string => {
+  const developer = developers.value.find(d => d.id === developerId)
+  return developer?.gitlabAvatar || '/missing.png'
+}
+
+const getPreferredGroupName = (): string => {
+  if (!project.value?.preferredGroupId) return t('no_group_assigned')
+  const group = gitlabGroups.value.find(g => g.id === project.value?.preferredGroupId)
+  return group ? `${group.name} (${group.path})` : t('group_not_found')
+}
+
+const availableDevelopers = computed(() => {
+  console.error('--- DEPURACIÓN: developers.value ---', developers.value)
+  console.error('--- DEPURACIÓN: developers con gitlabId ---', developers.value.filter(developer => developer.gitlabId))
+  return developers.value.filter(developer => developer.gitlabId)
+})
+
+const openAddDeveloperModal = (repositoryId: number): void => {
+  console.error('--- DEPURACIÓN: Abriendo modal para repositoryId ---', repositoryId)
+  console.error('--- DEPURACIÓN: availableDevelopers ---', availableDevelopers.value)
+  console.error('--- DEPURACIÓN: developers.value ---', developers.value)
+  
+  newDeveloperAssignment.value = {
+    developerId: null,
+    role: '',
+    expirationDate: ''
+  }
+  // Guardar el repositoryId para usar en addDeveloperToRepository
+  ;(newDeveloperAssignment.value as { repositoryId?: number }).repositoryId = repositoryId
+  const addModal = new Modal(document.getElementById('addDeveloperModal')!)
+  addModal.show()
+}
+
+const addDeveloperToRepository = async (): Promise<void> => {
+  const repositoryId = (newDeveloperAssignment.value as { repositoryId?: number }).repositoryId
+  if (!repositoryId || !newDeveloperAssignment.value.developerId || !newDeveloperAssignment.value.role) return
+  
+  isAddingDeveloper.value = true
+  try {
+    await repositoriesPageController.addDeveloperToRepository(repositoryId, {
+      developerId: newDeveloperAssignment.value.developerId,
+      role: newDeveloperAssignment.value.role,
+      expirationDate: newDeveloperAssignment.value.expirationDate || undefined
+    })
+    
+    await fetchDeveloperRepositories()
+    showToast(t('developer_added_successfully'), 'bg-success')
+    
+    // Cerrar modal
+    const addModal = Modal.getInstance(document.getElementById('addDeveloperModal')!)
+    if (addModal) addModal.hide()
+  } catch (error) {
+    console.error('Error adding developer:', error)
+    showToast(t('error_adding_developer'), 'bg-danger')
+  } finally {
+    isAddingDeveloper.value = false
+  }
+}
+
+const showDeveloperDetails = (devRepo: DeveloperRepository): void => {
+  const developer = developers.value.find(d => d.id === devRepo.developerId)
+  selectedDeveloperDetails.value = {
+    ...devRepo,
+    gitlabId: developer?.gitlabId || '',
+    gitlabAvatar: developer?.gitlabAvatar || '/missing.png',
+    personId: developer?.personId || 0
+  } as DeveloperRepositoryWithDetails
+  const detailsModal = new Modal(document.getElementById('developerDetailsModal')!)
+  detailsModal.show()
+}
+
+const removeDeveloperFromRepository = async (): Promise<void> => {
+  if (!selectedDeveloperDetails.value) return
+  
+  try {
+    await repositoriesPageController.removeDeveloperFromRepository(
+      selectedDeveloperDetails.value.repositoryId,
+      selectedDeveloperDetails.value.developerId
+    )
+    
+    await fetchDeveloperRepositories()
+    showToast(t('developer_removed_successfully'), 'bg-success')
+    
+    // Cerrar modal
+    const detailsModal = Modal.getInstance(document.getElementById('developerDetailsModal')!)
+    if (detailsModal) detailsModal.hide()
+  } catch (error) {
+    console.error('Error removing developer:', error)
+    showToast(t('error_removing_developer'), 'bg-danger')
+  }
+}
+
+const handleAvatarError = (event: Event): void => {
+  const img = event.target as HTMLImageElement
+  img.src = '/missing.png'
 }
 
 // --- NUEVO: Cálculo de avance temporal y lógica de alerta ---

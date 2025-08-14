@@ -155,14 +155,28 @@
                   </div>
                   <div class="mb-3">
                     <label for="projectPhoto" class="form-label">{{
-                      t('project_photo_url')
+                      t('project_photo') || 'Foto del proyecto'
                     }}</label>
-                    <input
-                      id="projectPhoto"
-                      v-model="newProject.photo"
-                      type="url"
-                      class="form-control"
-                    >
+                    <div class="d-flex align-items-center gap-3">
+                      <img 
+                        v-if="newProjectPhotoPreview" 
+                        :src="newProjectPhotoPreview" 
+                        :alt="t('project_image')"
+                        class="project-photo-preview"
+                      >
+                      <span v-else class="project-photo-placeholder">
+                        <i class="bi bi-image" />
+                      </span>
+                      <div class="flex-grow-1">
+                        <input 
+                          ref="newProjectPhotoInput"
+                          type="file"
+                          class="form-control"
+                          accept="image/*"
+                          @change="handleNewProjectPhotoChange"
+                        >
+                      </div>
+                    </div>
                   </div>
                   <div class="mb-3">
                     <label for="projectStatus" class="form-label">{{ t('project_status') }}</label>
@@ -467,14 +481,28 @@
                   </div>
                   <div class="mb-3">
                     <label for="editProjectPhoto" class="form-label">{{
-                      t('project_photo_url')
+                      t('project_photo') || 'Foto del proyecto'
                     }}</label>
-                    <input
-                      id="editProjectPhoto"
-                      v-model="editedProject.photo"
-                      type="url"
-                      class="form-control"
-                    >
+                    <div class="d-flex align-items-center gap-3">
+                      <img 
+                        v-if="editProjectPhotoPreview" 
+                        :src="editProjectPhotoPreview" 
+                        :alt="t('project_image')"
+                        class="project-photo-preview"
+                      >
+                      <span v-else class="project-photo-placeholder">
+                        <i class="bi bi-image" />
+                      </span>
+                      <div class="flex-grow-1">
+                        <input 
+                          ref="editProjectPhotoInput"
+                          type="file"
+                          class="form-control"
+                          accept="image/*"
+                          @change="handleEditProjectPhotoChange"
+                        >
+                      </div>
+                    </div>
                   </div>
                   <div class="mb-3">
                     <label for="editProjectStatus" class="form-label">{{
@@ -595,6 +623,7 @@ import type { Person } from '@/src/features/auth/infrastructure/repositories/per
 import type { CategoryEntity } from '@/src/features/categories/domain/entities/category.entity'
 import type { AsanaProject } from '@/src/features/projects/infrastructure/repositories/get-asana-projects.repository'
 import type { AsanaTeam } from '@/src/features/projects/infrastructure/repositories/get-asana-teams.repository'
+import { createAxiosInstance } from '@/src/shared/infrastructure/config/axios.config'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -650,6 +679,15 @@ let deleteProjectModal: Modal | null = null
 const isCreating = ref(false)
 const isUpdating = ref(false)
 const isDeleting = ref(false)
+
+// Variables para manejo de fotos de proyecto
+const newProjectPhotoPreview = ref<string | null>(null)
+const editProjectPhotoPreview = ref<string | null>(null)
+const newProjectPhotoFile = ref<File | null>(null)
+const editProjectPhotoFile = ref<File | null>(null)
+const newProjectPhotoInput = ref<HTMLInputElement | null>(null)
+const editProjectPhotoInput = ref<HTMLInputElement | null>(null)
+const isUploadingProjectPhoto = ref(false)
 
 const liveToast = ref<HTMLElement | null>(null)
 let toastInstance: Toast | null = null
@@ -786,17 +824,37 @@ const saveNewProject = async (): Promise<void> => {
     isCreating.value = true
     const workspaceId = localStorage.getItem('selectedWorkspaceId')
     const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
-    // Incluir teamGid si está seleccionado
+    
+    // Crear proyecto sin foto primero
     const projectData = {
       ...newProject.value,
+      photo: '', // No incluir foto en la creación inicial
       teamGid: selectedAsanaTeam.value?.gid || undefined
     }
-    await controller.createProject(projectData, workspaceIdNumber)
+    
+    const createdProject = await controller.createProject(projectData, workspaceIdNumber)
+    
+    // Si hay foto seleccionada, subirla
+    if (newProjectPhotoFile.value && createdProject.id) {
+      const photoUrl = await uploadProjectPhoto(createdProject.id, newProjectPhotoFile.value)
+      if (photoUrl) {
+        // Actualizar el proyecto con la URL de la foto
+        await controller.updateProject(createdProject.id, { photo: photoUrl }, workspaceIdNumber)
+      }
+    }
+    
     if (createProjectModal) {
       createProjectModal.hide()
     }
     showToast(t('operation_successful'), 'bg-success')
     fetchProjects()
+    
+    // Limpiar variables de foto
+    newProjectPhotoFile.value = null
+    newProjectPhotoPreview.value = null
+    if (newProjectPhotoInput.value) {
+      newProjectPhotoInput.value.value = ''
+    }
   } catch (error: unknown) {
     const apiError = error as { response?: { status: number } }
     if (apiError.response?.status === 400 || apiError.response?.status === 422) {
@@ -840,6 +898,8 @@ const saveNewProjectFromAsana = async (): Promise<void> => {
 
 const openEditModal = (project: ProjectEntity): void => {
   editedProject.value = { ...project }
+  editProjectPhotoPreview.value = project.photo || null
+  editProjectPhotoFile.value = null
   if (editProjectModal) {
     editProjectModal.show()
   }
@@ -851,17 +911,33 @@ const saveEditedProject = async (): Promise<void> => {
     if (editedProject.value.id) {
       const workspaceId = localStorage.getItem('selectedWorkspaceId')
       const workspaceIdNumber = workspaceId ? parseInt(workspaceId, 10) : undefined
+      
+      // Si hay foto nueva seleccionada, subirla primero
+      let photoUrl = editedProject.value.photo
+      if (editProjectPhotoFile.value) {
+        photoUrl = await uploadProjectPhoto(editedProject.value.id, editProjectPhotoFile.value)
+      }
+      
       const dataToUpdate = {
         description: editedProject.value.description,
         status: editedProject.value.status,
-        photo: editedProject.value.photo
+        photo: photoUrl || editedProject.value.photo
       }
+      
       await controller.updateProject(editedProject.value.id, dataToUpdate, workspaceIdNumber)
+      
       if (editProjectModal) {
         editProjectModal.hide()
       }
       showToast(t('operation_successful'), 'bg-success')
       fetchProjects()
+      
+      // Limpiar variables de foto
+      editProjectPhotoFile.value = null
+      editProjectPhotoPreview.value = null
+      if (editProjectPhotoInput.value) {
+        editProjectPhotoInput.value.value = ''
+      }
     }
   } catch (error: unknown) {
     const apiError = error as { response?: { status: number } }
@@ -992,8 +1068,79 @@ watch(creationType, (newType) => {
     fetchAsanaProjects()
   }
 })
+
+// Funciones para manejo de fotos de proyecto
+const handleNewProjectPhotoChange = (event: Event): void => {
+  const target = event.target as HTMLInputElement
+  if (target.files && target.files[0]) {
+    newProjectPhotoFile.value = target.files[0]
+    const reader = new FileReader()
+    reader.onload = (e): void => {
+      newProjectPhotoPreview.value = e.target?.result as string
+    }
+    reader.readAsDataURL(target.files[0])
+  }
+}
+
+const handleEditProjectPhotoChange = (event: Event): void => {
+  const target = event.target as HTMLInputElement
+  if (target.files && target.files[0]) {
+    editProjectPhotoFile.value = target.files[0]
+    const reader = new FileReader()
+    reader.onload = (e): void => {
+      editProjectPhotoPreview.value = e.target?.result as string
+    }
+    reader.readAsDataURL(target.files[0])
+  }
+}
+
+const uploadProjectPhoto = async (projectId: number, photoFile: File): Promise<string | null> => {
+  if (!photoFile) return null
+  
+  isUploadingProjectPhoto.value = true
+  try {
+    const formData = new FormData()
+    formData.append('photo', photoFile)
+    formData.append('projectId', projectId.toString())
+    
+    const projectsApi = createAxiosInstance('projects')
+    const response = await projectsApi.post('/photo', formData, {
+      headers: {
+        contentType: 'multipart/form-data'
+      }
+    })
+    
+    return response.data.photo || null
+  } catch {
+    showToast(t('photo_upload_error') || 'Error al subir la foto', 'bg-danger')
+    return null
+  } finally {
+    isUploadingProjectPhoto.value = false
+  }
+}
 </script>
 
 <style lang="scss" scoped>
 @import './projects-page.style.scss';
+
+.project-photo-preview {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--border-color);
+}
+
+.project-photo-placeholder {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f0f0;
+  color: #666;
+  font-size: 1.5rem;
+  border-radius: 8px;
+  border: 2px solid var(--border-color);
+}
 </style>

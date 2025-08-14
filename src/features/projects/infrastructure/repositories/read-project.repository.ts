@@ -19,8 +19,9 @@ interface ProjectResponse {
   uuid: string;
   userId: number;
   projectGid?: string;
-  webhookOn?: number;
-  autoSync?: number;
+  webhookOn?: number | null;
+  autoSync?: number | null;
+  preferredGroupId?: number | null;
 }
 
 interface ProjectParams {
@@ -74,7 +75,8 @@ export class ReadProjectRepository implements ReadProjectPort {
           project.userId,
           project.projectGid,
           project.webhookOn,
-          project.autoSync
+          project.autoSync ?? null,
+          project.preferredGroupId ?? null
         )
     )
 

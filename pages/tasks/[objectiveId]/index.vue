@@ -70,7 +70,8 @@
                   <h4 class="mb-0">{{ task.taskTitle || t('untitled_task') }}</h4>
                   <span class="task-status" :class="task.status">{{ t(task.status) }}</span>
                 </div>
-                <div class="row g-2">
+                <!-- Vista de información de tarea -->
+                <div v-if="taskViewMode[task.id] !== 'branches'" class="row g-2">
                   <div class="col-md-6">
                     <strong>{{ t('task_description') }}:</strong> {{ task.description }}
                   </div>
@@ -78,7 +79,7 @@
                     <strong>{{ t('task_code') }}:</strong> {{ task.taskCode || '-' }}
                   </div>
                   <div class="col-md-3">
-                    <strong>{{ t('developer') }}:</strong> {{ getPersonName(task.developerId) }}
+                    <strong>{{ t('developer') }}:</strong> {{ getDeveloperName(task.developerId) }}
                   </div>
                   <div class="col-md-3">
                     <strong>{{ t('complexity_grade') }}:</strong> {{ task.complexityGrade }}
@@ -160,6 +161,98 @@
                       }}</small>
                   </div>
                 </div>
+
+                <!-- Vista de ramas -->
+                <div v-else class="row g-2">
+                  <div class="col-md-12">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h6 class="mb-0">{{ t('branches') }}</h6>
+                      <button 
+                        class="btn btn-primary btn-sm"
+                        :disabled="!task.taskCode"
+                        @click="openCreateBranchModal(task)"
+                      >
+                        <i class="bi bi-plus" /> {{ t('create_branch') }}
+                      </button>
+                    </div>
+                    
+                    <div v-if="isLoadingBranches[task.id]" class="text-center my-3">
+                      <span class="spinner-border spinner-border-sm" />
+                      <span class="ms-2">{{ t('loading_branches') }}</span>
+                    </div>
+                    
+                    <div v-else-if="groupedTaskBranches[task.id] && Object.keys(groupedTaskBranches[task.id]).length > 0" class="branches-container">
+                      <div class="card text-center">
+                        <div class="card-header">
+                          <ul class="nav nav-tabs card-header-tabs">
+                            <li 
+                              v-for="(branches, repoId) in groupedTaskBranches[task.id]" 
+                              :key="repoId"
+                              class="nav-item"
+                            >
+                              <a 
+                                class="nav-link"
+                                :class="{ active: activeRepositoryTab[task.id] === Number(repoId) }"
+                                href="#"
+                                @click.prevent="setActiveRepositoryTab(task.id, Number(repoId))"
+                              >
+                                {{ branches[0]?.repository?.name || 'N/A' }}
+                              </a>
+                            </li>
+                          </ul>
+                        </div>
+                        <div class="card-body">
+                          <div v-if="activeRepositoryTab[task.id]">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                              <h6 class="card-title mb-0">
+                                {{ t('repository_branches') }}: {{ getActiveRepositoryName(task.id) }}
+                              </h6>
+                              <button 
+                                class="btn btn-outline-data btn-sm"
+                                :disabled="isSyncingBranches[activeRepositoryTab[task.id]]"
+                                :title="t('sync_branches')"
+                                @click="syncRepositoryBranches(activeRepositoryTab[task.id], task.id)"
+                              >
+                                <span v-if="isSyncingBranches[activeRepositoryTab[task.id]]" class="spinner-border spinner-border-sm me-1" />
+                                <i v-else class="bi bi-arrow-clockwise" />
+                                {{ t('sync_branches') }}
+                              </button>
+                            </div>
+                            
+                            <div class="branches-list">
+                              <div 
+                                v-for="branch in getActiveRepositoryBranches(task.id)" 
+                                :key="branch.id"
+                                class="branch-item d-flex justify-content-between align-items-center p-2 border rounded mb-2"
+                              >
+                                <div>
+                                  <strong>{{ branch.name }}</strong>
+                                </div>
+                                <div class="d-flex gap-1">
+                                  <button 
+                                    class="btn btn-outline-danger btn-sm"
+                                    :title="t('delete_branch')"
+                                    @click="openDeleteBranchModal(branch, task.id)"
+                                  >
+                                    <i class="bi bi-trash" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div v-else class="text-center">
+                            <p class="text-muted">{{ t('select_repository') }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div v-else class="text-center my-3">
+                      <p class="text-muted">{{ t('no_branches_found') }}</p>
+                    </div>
+                  </div>
+                </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
                   <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(task)">
                     <i class="bi bi-pencil" /> {{ t('edit') }}
@@ -174,6 +267,13 @@
                     @click="startTaskTimer(String(task.id), task.taskTitle || '')"
                   >
                     <i class="bi bi-stopwatch" /> {{ $t('start_timer') }}
+                  </button>
+                  <button
+                    class="btn btn-outline-data btn-sm"
+                    :title="taskViewMode[task.id] === 'branches' ? t('show_task_info') : t('show_branches')"
+                    @click="toggleTaskView(task.id)"
+                  >
+                    <i class="bi bi-git" /> {{ taskViewMode[task.id] === 'branches' ? t('show_task_info') : t('show_branches') }}
                   </button>
                 </div>
               </div>
@@ -644,6 +744,137 @@
             </div>
           </div>
         </div>
+
+        <!-- Modal de Creación de Rama -->
+        <div
+          id="createBranchModal"
+          ref="createBranchModalRef"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="createBranchModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="createBranchModalLabel" class="modal-title">{{ t('create_branch') }}</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                  @click="closeCreateBranchModal"
+                />
+              </div>
+              <div class="modal-body">
+                <form @submit.prevent="handleCreateBranch">
+                  <div class="mb-3">
+                    <label class="form-label">{{ t('branch_name') }}</label>
+                    <input
+                      v-model="newBranch.name"
+                      type="text"
+                      class="form-control"
+                      :placeholder="selectedTaskForBranch?.taskCode || ''"
+                      readonly
+                    >
+                    <small class="text-muted">{{ t('branch_name_auto_generated') }}</small>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">{{ t('repository') }}</label>
+                    <select v-model="newBranch.repositoryId" class="form-select" required>
+                      <option value="" disabled>{{ t('select_repository') }}</option>
+                      <option
+                        v-for="repo in availableRepositories"
+                        :key="repo.id"
+                        :value="repo.id"
+                      >
+                        {{ repo.name }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">{{ t('base_branch') }}</label>
+                    <select v-model="newBranch.baseBranchId" class="form-select" required>
+                      <option value="" disabled>{{ t('select_base_branch') }}</option>
+                      <option
+                        v-for="branch in availableBaseBranches"
+                        :key="branch.id"
+                        :value="branch.id"
+                      >
+                        {{ branch.name }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="mt-4 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary" @click="closeCreateBranchModal">
+                      {{ t('cancel') }}
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      :disabled="isCreatingBranch"
+                    >
+                      <span
+                        v-if="isCreatingBranch"
+                        class="spinner-border spinner-border-sm me-2"
+                        role="status"
+                      />
+                      {{ t('create') }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal para eliminar rama -->
+        <div
+          id="deleteBranchModal"
+          ref="deleteBranchModalRef"
+          class="modal fade"
+          tabindex="-1"
+          aria-labelledby="deleteBranchModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="deleteBranchModalLabel" class="modal-title">{{ t('delete_branch') }}</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                />
+              </div>
+              <div class="modal-body">
+                <p>{{ t('confirm_delete_branch_message') }}</p>
+                <div class="alert alert-warning">
+                  <strong>{{ branchToDelete?.name }}</strong>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  {{ t('cancel') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  :disabled="isDeletingBranch"
+                  @click="confirmDeleteBranch"
+                >
+                  <span
+                    v-if="isDeletingBranch"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                  />
+                  {{ t('delete') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </NuxtLayout>
   </div>
@@ -699,6 +930,28 @@ const filteredAndSortedTasks = computed(() => {
   )
 })
 
+// Computed para agrupar ramas por repositorio
+const groupedTaskBranches = computed(() => {
+  const grouped: Record<number, Record<number, Array<{id: number, name: string, repository?: {id: number, name: string, gitlabId: number}}>>> = {}
+  
+  Object.keys(taskBranches.value).forEach(taskId => {
+    const taskIdNum = Number(taskId)
+    const branches = taskBranches.value[taskIdNum] || []
+    
+    grouped[taskIdNum] = {}
+    
+    branches.forEach(branch => {
+      const repoId = branch.repository?.id || 0
+      if (!grouped[taskIdNum][repoId]) {
+        grouped[taskIdNum][repoId] = []
+      }
+      grouped[taskIdNum][repoId].push(branch)
+    })
+  })
+  
+  return grouped
+})
+
 const formatMinutes = (minutes: number): string => {
   const hours = Math.floor(minutes / 60)
   const mins = minutes % 60
@@ -742,12 +995,12 @@ const syncProjectWithAsana = async (): Promise<void> => {
     const axios = createAxiosInstance('projects')
     const response = await axios.post(`/${project.value.id}/asana-sync`)
     if (response.status === 200) {
-      showToast('Sincronización con Asana exitosa', 'bg-success')
+      showToast(t('asana_sync_success'), 'bg-success')
     } else {
-      showToast('Error en la sincronización con Asana', 'bg-danger')
+      showToast(t('asana_sync_error'), 'bg-danger')
     }
   } catch (error) {
-    showToast('Error en la sincronización con Asana', 'bg-danger')
+    showToast(t('asana_sync_error'), 'bg-danger')
     console.error('Error syncing project with Asana:', error)
   }
 }
@@ -953,6 +1206,203 @@ const closeDeleteModal = (): void => {
   if (deleteTaskModal) deleteTaskModal.hide()
 }
 
+// Funciones para ramas
+const toggleTaskView = (taskId: number): void => {
+  if (taskViewMode.value[taskId] === 'branches') {
+    taskViewMode.value[taskId] = 'info'
+  } else {
+    taskViewMode.value[taskId] = 'branches'
+    loadTaskBranches(taskId)
+  }
+}
+
+const loadTaskBranches = async (taskId: number): Promise<void> => {
+  isLoadingBranches.value[taskId] = true
+  try {
+    const branches = await tasksPageController.getTaskBranches(taskId)
+    // Filtrar ramas main
+    const filteredBranches = branches.filter(branch => !branch.name.toLowerCase().includes('main'))
+    taskBranches.value[taskId] = filteredBranches
+    
+    // Establecer el primer repositorio como activo si no hay uno seleccionado
+    if (filteredBranches.length > 0 && !activeRepositoryTab.value[taskId]) {
+      const firstRepoId = filteredBranches[0]?.repository?.id
+      if (firstRepoId) {
+        activeRepositoryTab.value[taskId] = firstRepoId
+      }
+    }
+  } catch (error) {
+    console.error('Error loading task branches:', error)
+    taskBranches.value[taskId] = []
+  } finally {
+    isLoadingBranches.value[taskId] = false
+  }
+}
+
+const openCreateBranchModal = async (task: TaskEntity): Promise<void> => {
+  selectedTaskForBranch.value = task
+  newBranch.value.name = task.taskCode ?? ''
+  newBranch.value.taskId = task.id
+  newBranch.value.repositoryId = 0
+  newBranch.value.baseBranchId = 0
+  
+  // Cargar repositorios disponibles
+  await loadAvailableRepositories()
+  
+  // Auto-seleccionar el primer repositorio si solo hay uno
+  if (availableRepositories.value.length === 1) {
+    newBranch.value.repositoryId = availableRepositories.value[0].id
+  }
+  
+  if (createBranchModal) createBranchModal.show()
+}
+
+const closeCreateBranchModal = (): void => {
+  if (createBranchModal) createBranchModal.hide()
+  selectedTaskForBranch.value = null
+  newBranch.value = {
+    name: '',
+    isDefault: false,
+    isProtected: false,
+    repositoryId: 0,
+    taskId: 0,
+    baseBranchId: 0
+  }
+}
+
+const loadAvailableRepositories = async (): Promise<void> => {
+  try {
+    const api = createAxiosInstance('repositories')
+    const response = await api.get('', { 
+      params: { projectId: objective.value?.projectId } 
+    })
+    availableRepositories.value = response.data
+  } catch (error) {
+    console.error('Error loading repositories:', error)
+    availableRepositories.value = []
+  }
+}
+
+const loadAvailableBaseBranches = async (repositoryId: number): Promise<void> => {
+  try {
+    const branches = await tasksPageController.getRepositoryBranches(repositoryId)
+    availableBaseBranches.value = branches
+  } catch (error) {
+    console.error('Error loading base branches:', error)
+    availableBaseBranches.value = []
+  }
+}
+
+const handleCreateBranch = async (): Promise<void> => {
+  if (!newBranch.value.repositoryId || !newBranch.value.baseBranchId) {
+    showToast(t('validation_error'), 'bg-warning')
+    return
+  }
+  
+  isCreatingBranch.value = true
+  try {
+    await tasksPageController.createBranch(newBranch.value)
+    showToast(t('branch_created_successfully'), 'bg-success')
+    closeCreateBranchModal()
+
+    // Recargar ramas de la tarea
+    await loadTaskBranches(newBranch.value.taskId)
+
+  } catch (error: unknown) {
+    console.error('Error creating branch:', error)
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 500) {
+      showToast(t('error_creating_branch'), 'bg-danger')
+    } else if (apiError.response?.status === 400) {
+      showToast(t('error_creating_branch'), 'bg-warning')
+    } else {
+      showToast(t('error_creating_branch'), 'bg-warning')
+    }
+  } finally {
+    isCreatingBranch.value = false
+  }
+}
+
+
+
+const syncRepositoryBranches = async (repositoryId: number, taskId: number): Promise<void> => {
+  isSyncingBranches.value[repositoryId] = true
+  
+  try {
+    await tasksPageController.syncRepositoryBranches(repositoryId)
+    showToast(t('branches_synced_successfully'), 'bg-success')
+    
+    // Recargar ramas de la tarea
+    await loadTaskBranches(taskId)
+  } catch (error: unknown) {
+    console.error('Error syncing branches:', error)
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 500) {
+      showToast(t('error_syncing_branches'), 'bg-danger')
+    } else if (apiError.response?.status === 400) {
+      showToast(t('error_syncing_branches'), 'bg-warning')
+    } else {
+      showToast(t('error_syncing_branches'), 'bg-warning')
+    }
+  } finally {
+    isSyncingBranches.value[repositoryId] = false
+  }
+}
+
+const setActiveRepositoryTab = (taskId: number, repoId: number): void => {
+  activeRepositoryTab.value[taskId] = repoId
+}
+
+const getActiveRepositoryName = (taskId: number): string => {
+  const repoId = activeRepositoryTab.value[taskId]
+  if (!repoId) return ''
+  
+  const branches = groupedTaskBranches.value[taskId]?.[repoId] || []
+  return branches[0]?.repository?.name || 'N/A'
+}
+
+const getActiveRepositoryBranches = (taskId: number): Array<{id: number, name: string, repository?: {id: number, name: string, gitlabId: number}}> => {
+  const repoId = activeRepositoryTab.value[taskId]
+  if (!repoId) return []
+  
+  return groupedTaskBranches.value[taskId]?.[repoId] || []
+}
+
+const openDeleteBranchModal = (branch: {id: number, name: string, repository?: {id: number, name: string, gitlabId: number}}, taskId: number): void => {
+  branchToDelete.value = { id: branch.id, name: branch.name, taskId }
+  if (deleteBranchModal) deleteBranchModal.show()
+}
+
+const confirmDeleteBranch = async (): Promise<void> => {
+  if (!branchToDelete.value) return
+  
+  isDeletingBranch.value = true
+  try {
+    await tasksPageController.deleteBranch(branchToDelete.value.id)
+    showToast(t('branch_deleted_successfully'), 'bg-success')
+    
+    // Cerrar modal
+    if (deleteBranchModal) deleteBranchModal.hide()
+    
+    // Recargar ramas de la tarea
+    await loadTaskBranches(branchToDelete.value.taskId)
+    
+    branchToDelete.value = null
+  } catch (error: unknown) {
+    console.error('Error deleting branch:', error)
+    const apiError = error as { response?: { status: number } }
+    if (apiError.response?.status === 500) {
+      showToast(t('error_deleting_branch'), 'bg-danger')
+    } else if (apiError.response?.status === 400) {
+      showToast(t('error_deleting_branch'), 'bg-warning')
+    } else {
+      showToast(t('error_deleting_branch'), 'bg-warning')
+    }
+  } finally {
+    isDeletingBranch.value = false
+  }
+}
+
 // --- VALIDACIÓN DE FECHAS ---
 const today = new Date()
 today.setHours(0, 0, 0, 0)
@@ -1124,6 +1574,40 @@ const isCreating = ref(false)
 const isUpdating = ref(false)
 const isDeleting = ref(false)
 
+// Variables para ramas
+const taskViewMode = ref<Record<number, 'info' | 'branches'>>({})
+const taskBranches = ref<Record<number, Array<{id: number, name: string, repository?: {id: number, name: string, gitlabId: number}}>>>({})
+const isLoadingBranches = ref<Record<number, boolean>>({})
+const isSyncingBranches = ref<Record<number, boolean>>({})
+const isCreatingBranch = ref(false)
+const isDeletingBranch = ref(false)
+const activeRepositoryTab = ref<Record<number, number>>({})
+const branchToDelete = ref<{id: number, name: string, taskId: number} | null>(null)
+const newBranch = ref({
+  name: '',
+  isDefault: false,
+  isProtected: false,
+  repositoryId: 0,
+  taskId: 0,
+  baseBranchId: 0
+})
+const selectedTaskForBranch = ref<TaskEntity | null>(null)
+const availableRepositories = ref<Array<{id: number, name: string, gitlabId: number}>>([])
+const availableBaseBranches = ref<Array<{id: number, name: string}>>([])
+const createBranchModalRef = ref<HTMLElement | null>(null)
+let createBranchModal: Modal | null = null
+const deleteBranchModalRef = ref<HTMLElement | null>(null)
+let deleteBranchModal: Modal | null = null
+
+// Watch para cargar ramas base cuando se selecciona un repositorio
+watch(() => newBranch.value.repositoryId, async (newRepoId) => {
+  if (newRepoId) {
+    await loadAvailableBaseBranches(newRepoId)
+  } else {
+    availableBaseBranches.value = []
+  }
+})
+
 // --- CRUD ---
 const handleCreateTask = async (): Promise<void> => {
   if (!isDateValid.value) return
@@ -1183,10 +1667,12 @@ const handleCreateTask = async (): Promise<void> => {
     fetchTasks()
   } catch (error: unknown) {
     const apiError = error as { response?: { status: number } }
-    if (apiError.response?.status === 422) {
+    if (apiError.response?.status === 500) {
+      showToast(t('operation_failed'), 'bg-danger')
+    } else if (apiError.response?.status === 400 || apiError.response?.status === 422) {
       showToast(t('validation_error'), 'bg-warning')
     } else {
-      showToast(t('operation_failed'), 'bg-danger')
+      showToast(t('operation_failed'), 'bg-warning')
     }
   } finally {
     isCreating.value = false
@@ -1210,10 +1696,12 @@ const handleEditTask = async (): Promise<void> => {
     fetchTasks()
   } catch (error: unknown) {
     const apiError = error as { response?: { status: number } }
-    if (apiError.response?.status === 422) {
+    if (apiError.response?.status === 500) {
+      showToast(t('operation_failed'), 'bg-danger')
+    } else if (apiError.response?.status === 400 || apiError.response?.status === 422) {
       showToast(t('validation_error'), 'bg-warning')
     } else {
-      showToast(t('operation_failed'), 'bg-danger')
+      showToast(t('operation_failed'), 'bg-warning')
     }
   } finally {
     isUpdating.value = false
@@ -1233,10 +1721,12 @@ const handleDeleteTask = async (): Promise<void> => {
     fetchTasks()
   } catch (error: unknown) {
     const apiError = error as { response?: { status: number } }
-    if (apiError.response?.status === 422) {
+    if (apiError.response?.status === 500) {
+      showToast(t('operation_failed'), 'bg-danger')
+    } else if (apiError.response?.status === 400 || apiError.response?.status === 422) {
       showToast(t('validation_error'), 'bg-warning')
     } else {
-      showToast(t('operation_failed'), 'bg-danger')
+      showToast(t('operation_failed'), 'bg-warning')
     }
   } finally {
     isDeleting.value = false
@@ -1312,6 +1802,12 @@ function getPersonName(personId: number): string {
   return `${person.firstName} ${person.lastName} ${person.secondLastName || ''}`
 }
 
+function getDeveloperName(developerId: number): string {
+  const developer = developers.value.find((d) => d.id === developerId)
+  if (!developer) return ''
+  return getPersonName(developer.personId)
+}
+
 const onSearch = async (): Promise<void> => {
   page.value = 1
   await fetchTasks()
@@ -1362,6 +1858,8 @@ onMounted((): void => {
   if (createTaskModalRef.value) createTaskModal = new Modal(createTaskModalRef.value)
   if (editTaskModalRef.value) editTaskModal = new Modal(editTaskModalRef.value)
   if (deleteTaskModalRef.value) deleteTaskModal = new Modal(deleteTaskModalRef.value)
+  if (createBranchModalRef.value) createBranchModal = new Modal(createBranchModalRef.value)
+  if (deleteBranchModalRef.value) deleteBranchModal = new Modal(deleteBranchModalRef.value)
   // Inicializar toast correctamente usando el ref
   if (liveToast.value) {
     toastInstance = new Toast(liveToast.value)
@@ -1371,6 +1869,7 @@ onUnmounted((): void => {
   createTaskModal = null
   editTaskModal = null
   deleteTaskModal = null
+  createBranchModal = null
 })
 </script>
 

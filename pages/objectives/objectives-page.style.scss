@@ -650,3 +650,144 @@ label {
     margin-bottom: 0.3rem;
   }
 }
+
+// Estilos para repositorios de GitLab
+.repositories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.repository-card {
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  color: var(--text-color);
+  background: var(--bg-card);
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  }
+}
+
+.repository-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.repository-name {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.repository-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.repository-content {
+  .repository-description {
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .repository-info {
+    margin-bottom: 1rem;
+  }
+}
+
+.repository-developers {
+  .developer-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+  }
+
+  .developers-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .developer-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: var(--bg-color);
+    }
+  }
+
+  .developer-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .developer-gitlab-id {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .add-developer-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.developer-avatar-large {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gitlab-repositories-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+// Estilos para modales de repositorios
+.modal-dialog {
+  max-width: 600px;
+}
+
+.modal-lg .modal-dialog {
+  max-width: 800px;
+}
+
+.btn-info {
+  background-color: #17a2b8;
+  border-color: #17a2b8;
+  color: #fff;
+
+  &:hover {
+    background-color: #138496;
+    border-color: #117a8b;
+  }
+}
+
+// Estilos para el header de la sección de repositorios
+.card-header {
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-color);
+}
