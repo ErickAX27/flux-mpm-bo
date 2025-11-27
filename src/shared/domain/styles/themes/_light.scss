@@ -27,8 +27,8 @@
   --bg-card: #fff;
   --bg-card-secondary: #fff;
   --text-color: #005275;
-  --primary: #fc6c4c;
+  --primary: var(--color-primary, #fc6c4c);
   --secondary: #eee;
-  --border-color: #e0e0e0;
+  --border-color: var(--color-primary, #e0e0e0);
   --text-muted: #6c757d;
 }

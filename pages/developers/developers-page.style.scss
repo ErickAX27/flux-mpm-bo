@@ -4,13 +4,13 @@
 .modal-content {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 }
 
 .modal-header {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .modal-body {
@@ -21,7 +21,7 @@
 .form-control {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
 }
 
@@ -58,7 +58,7 @@
   /* Tarjeta de encabezado */
   .header-card {
     background: var(--bg-card-secondary);
-    border: 1px solid var(--border-color);
+    border: 1px solid #e0e0e0;
     border-radius: var(--border-radius);
     padding: 1rem;
     margin-bottom: 1rem;
@@ -67,7 +67,7 @@
   /* Contenedor de tarjetas */
   .cards-container {
     background: var(--bg-card-secondary);
-    border: 1px solid var(--border-color);
+    border: 1px solid #e0e0e0;
     border-radius: var(--border-radius);
     padding: 1rem;
     margin-bottom: 1rem;
@@ -76,7 +76,7 @@
   .card {
     background: var(--bg-card);
     color: var(--text-color);
-    border: 1px solid var(--border-color);
+    border: 1px solid #e0e0e0;
     border-radius: var(--border-radius);
     box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
     transition: transform 0.2s;
@@ -183,7 +183,7 @@
 }
 
 .btn-primary {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   border: none;
 
@@ -203,7 +203,7 @@
 #create-developer-modal .dropdown-menu {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 }
 
 @media (width <= 600px) {

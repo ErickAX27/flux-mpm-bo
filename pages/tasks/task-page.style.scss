@@ -39,7 +39,7 @@
 /* Tarjeta de encabezado */
 .header-card {
   background: var(--bg-card-secondary);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
   padding: 1rem;
   margin-bottom: 1rem;
@@ -52,7 +52,7 @@
   margin: 0;
   padding: 1rem 0;
   background: var(--bg-card-secondary);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
 }
 
@@ -70,7 +70,7 @@
   background: var(--bg-card);
   border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   transition: transform 0.2s;
   padding: 1.5rem 1.2rem;
   display: flex;
@@ -147,7 +147,7 @@
 }
 
 .btn-primary {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   border: none;
 
@@ -157,11 +157,11 @@
 }
 
 .btn-outline-info {
-  color: #fc6c4c;
-  border-color: #fc6c4c;
+  color: var(--primary);
+  border-color: var(--primary);
 
   &:hover {
-    background-color: #fc6c4c;
+    background-color: var(--primary);
     color: white;
   }
 }
@@ -170,7 +170,7 @@
 .modal-content {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
   box-shadow: 2px 0 16px rgb(252 108 76 / 10%);
   z-index: 9999;
@@ -179,7 +179,7 @@
 .modal-header {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .modal-body {
@@ -190,7 +190,7 @@
 .form-control {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
 }
 
@@ -240,7 +240,7 @@
     padding: 0.125rem 0.5rem;
     border-radius: 0.25rem;
     font-size: 0.75rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid #e0e0e0;
   }
 }
 
@@ -335,7 +335,7 @@
 .branches-list {
   .branch-item {
     background: var(--bg-card);
-    border: 1px solid var(--border-color);
+    border: 1px solid #e0e0e0;
     transition: all 0.2s ease;
 
     &:hover {
@@ -359,12 +359,12 @@
 /* Estilos para tarjetas de repositorios */
 .repository-branches-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
 
   .card-header {
     background: var(--bg-card-secondary);
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid #e0e0e0;
     padding: 0.75rem 1rem;
   }
 
@@ -376,7 +376,7 @@
 /* Estilos para tabs de repositorios */
 .branches-container {
   .nav-tabs {
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid #e0e0e0;
 
     .nav-link {
       color: var(--text-color);
@@ -384,21 +384,21 @@
       border-radius: var(--border-radius) var(--border-radius) 0 0;
 
       &:hover {
-        border-color: var(--border-color);
+        border-color: #e0e0e0;
         background-color: var(--bg-card-secondary);
       }
 
       &.active {
         color: var(--text-color);
         background-color: var(--bg-card);
-        border-color: var(--border-color) var(--border-color) transparent;
+        border-color: #e0e0e0 #e0e0e0 transparent;
       }
     }
   }
 
   .card-header {
     background: var(--bg-card-secondary);
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid #e0e0e0;
   }
 
   .card-body {

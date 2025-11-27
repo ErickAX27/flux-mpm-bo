@@ -1174,7 +1174,7 @@ onUnmounted((): Promise<void> => Promise.resolve().then(() => {
   padding: 0.75rem;
   background: var(--bg-card);
   border-radius: 0.5rem;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   margin-bottom: 1rem;
   
   .btn {
@@ -1212,7 +1212,7 @@ onUnmounted((): Promise<void> => Promise.resolve().then(() => {
 }
 
 .diagram-container {
-  border: solid 1px var(--border-color);
+  border: solid 1px #e0e0e0;
   min-height: 600px;
   height: 70vh; // Usar altura relativa al viewport
   max-height: 800px; // Altura máxima
@@ -1252,7 +1252,7 @@ onUnmounted((): Promise<void> => Promise.resolve().then(() => {
   }
   
   &::-webkit-scrollbar-thumb {
-    background: var(--border-color);
+    background: #e0e0e0;
     border-radius: 4px;
   
   &:hover {
@@ -1279,7 +1279,7 @@ onUnmounted((): Promise<void> => Promise.resolve().then(() => {
   padding: 1rem;
   background: var(--bg-card);
   border-radius: 0.5rem;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   margin-top: 1rem;
   
   h6 {
@@ -1297,7 +1297,7 @@ onUnmounted((): Promise<void> => Promise.resolve().then(() => {
   .form-control,
   .form-select {
     font-size: 0.875rem;
-    border-color: var(--border-color);
+    border-color: #e0e0e0;
     background-color: var(--bg-input);
     color: var(--text-color);
     
@@ -1378,13 +1378,13 @@ onUnmounted((): Promise<void> => Promise.resolve().then(() => {
 .modal-content {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 }
 
 .modal-header {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .modal-body {
@@ -1395,7 +1395,7 @@ onUnmounted((): Promise<void> => Promise.resolve().then(() => {
 .form-control {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
 }
 

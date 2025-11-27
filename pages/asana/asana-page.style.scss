@@ -5,7 +5,7 @@
   background: var(--bg-card);
   border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   padding: 1.5rem;
   margin: 0 auto 2rem;
   width: 95vw;
@@ -96,7 +96,7 @@
   background: var(--bg-card);
   border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   padding: 1.5rem;
   width: 100%;
   display: flex;
@@ -164,7 +164,7 @@
 .list-group-item {
   background: var(--bg-card);
   color: var(--text-color);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -213,7 +213,7 @@
 }
 
 .btn-primary {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   border: none;
 }

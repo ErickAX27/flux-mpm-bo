@@ -36,7 +36,7 @@
 /* Tarjeta de encabezado */
 .header-card {
   background: var(--bg-card-secondary);
-  border: 1px solid var(--border-color);
+  border: 1px solid;
   border-radius: var(--border-radius);
   padding: 1rem;
   margin-bottom: 1rem;
@@ -49,7 +49,7 @@
   margin: 0;
   padding: 1rem 0;
   background: var(--bg-card-secondary);
-  border: 1px solid var(--border-color);
+  border: 1px solid;
   border-radius: var(--border-radius);
 }
 
@@ -67,7 +67,7 @@
   background: var(--bg-card);
   border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   transition: transform 0.2s;
   padding: 1.5rem 1.2rem;
   display: flex;
@@ -144,7 +144,7 @@
 }
 
 .btn-primary {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   border: none;
 
@@ -154,11 +154,11 @@
 }
 
 .btn-outline-info {
-  color: #fc6c4c;
-  border-color: #fc6c4c;
+  color: var(--primary);
+  border-color: var(--primary);
 
   &:hover {
-    background-color: #fc6c4c;
+    background-color: var(--primary);
     color: white;
   }
 }
@@ -167,7 +167,7 @@
 .modal-content {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
   box-shadow: 2px 0 16px rgb(252 108 76 / 10%);
   z-index: 9999;
@@ -176,7 +176,7 @@
 .modal-header {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .modal-body {
@@ -187,7 +187,7 @@
 .form-control {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
 }
 
@@ -215,19 +215,19 @@
 
 /* Estilos para la funcionalidad de Asana */
 .btn-group .btn-check:checked + .btn {
-  background-color: #fc6c4c;
-  border-color: #fc6c4c;
+  background-color: var(--primary);
+  border-color: var(--primary);
   color: white;
 }
 
 .btn-group .btn-check:not(:checked) + .btn {
   background-color: transparent;
-  border-color: #fc6c4c;
-  color: #fc6c4c;
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .btn-group .btn-check:not(:checked) + .btn:hover {
-  background-color: #fc6c4c;
+  background-color: var(--primary);
   color: white;
 }
 

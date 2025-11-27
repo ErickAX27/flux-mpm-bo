@@ -46,7 +46,7 @@
                       >
                     </div>
                     <div class="ms-sm-3 mt-3 mt-sm-0">
-                      <h2 class="mb-1" style="color: #fc6c4c">
+                      <h2 class="mb-1" style="color: var(--primary)">
                         {{ t('welcome') }}, {{ user?.email || t('user') }}
                       </h2>
                       <p class="text-muted mb-0">{{ user?.email }}</p>

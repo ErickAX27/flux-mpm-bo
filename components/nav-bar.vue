@@ -161,6 +161,10 @@
               {{ currentTheme === 'light' ? 'Oscuro' : 'Claro' }}
             </button>
           </li>
+          <li><hr class="dropdown-divider"></li>
+          <li class="px-3 py-2">
+            <ColorPicker @color-change="handleColorChange" />
+          </li>
         </ul>
       </div>
     </div>
@@ -292,6 +296,10 @@
                 <i :class="currentTheme === 'light' ? 'bi bi-moon' : 'bi bi-sun'" />
                 {{ currentTheme === 'light' ? 'Oscuro' : 'Claro' }}
               </button>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li class="px-3 py-2">
+              <ColorPicker @color-change="handleColorChange" />
             </li>
           </ul>
         </div>
@@ -535,6 +543,7 @@
 
 <script setup lang="ts">
 import LanguageSwitcher from '@/components/language-switcher/language-switcher.vue'
+import ColorPicker from '@/components/color-picker/color-picker.vue'
 import { initTheme, toggleTheme, getCurrentTheme } from '@/src/shared/domain/styles/theme-switcher'
 import { pauseAndSaveAndResetTimerIfActive, saveAndResetTimerIfExists } from '@/composables/use-task-timer'
 import { useI18n } from 'vue-i18n'
@@ -779,6 +788,12 @@ onUnmounted(() => {
 const toggleThemeHandler = (): void => {
   toggleTheme()
   currentTheme.value = getCurrentTheme()
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const handleColorChange = (color: string): void => {
+  // El color ya se aplica automáticamente en el componente ColorPicker
+  // Aquí podríamos agregar lógica adicional si es necesario
 }
 
 const fetchWorkspaces = async (): Promise<void> => {
@@ -1097,7 +1112,7 @@ const startAsanaAnimation = (): void => {
 .user-btn {
   width: 2.8rem;
   height: 2.8rem;
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   font-weight: bold;
   font-size: 1.2rem;
@@ -1125,7 +1140,7 @@ const startAsanaAnimation = (): void => {
   height: 60px;
   object-fit: cover;
   border-radius: 50%;
-  border: 2px solid var(--border-color);
+  border: 2px solid #e0e0e0;
 }
 
 .profile-photo-placeholder {
@@ -1134,12 +1149,12 @@ const startAsanaAnimation = (): void => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   font-weight: bold;
   font-size: 1.5rem;
   border-radius: 50%;
-  border: 2px solid var(--border-color);
+  border: 2px solid #e0e0e0;
 }
 
 /* Estilos para iconos de estado de conexión */
@@ -1207,13 +1222,13 @@ const startAsanaAnimation = (): void => {
 .logo-text {
   font-size: 1.6rem;
   font-weight: bold;
-  color: #fc6c4c;
+  color: var(--primary);
   letter-spacing: 2px;
   font-family: 'Bungee', cursive;
   text-decoration: none;
 }
 .menu-btn {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   border: none;
   border-radius: var(--border-radius);
@@ -1230,17 +1245,17 @@ const startAsanaAnimation = (): void => {
 }
 .menu-btn:hover,
 .menu-btn:focus {
-  background: #ff7f50;
+  background: var(--primary);
   color: #fff;
   transform: translateY(-2px) scale(1.04);
 }
 .custom-navbar {
   background: var(--bg-card) !important;
-  border-bottom: 2px solid #fc6c4c;
+  border-bottom: 2px solid var(--primary);
   box-shadow: 0 2px 8px rgba(252, 108, 76, 0.05);
 }
 .nav-link {
-  color: #ff5500;
+  color: var(--primary);
   font-weight: 500;
   font-size: 1.1rem;
   border-radius: var(--border-radius);
@@ -1251,14 +1266,14 @@ const startAsanaAnimation = (): void => {
 }
 .nav-link.active,
 .nav-link.router-link-exact-active {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff !important;
   font-weight: bold;
   box-shadow: 0 2px 8px rgba(252, 108, 76, 0.1);
 }
 .nav-link:hover {
-  background: #ffe5de;
-  color: #fc6c4c;
+  background: var(--primary);
+  color: #fff !important;
 }
 .custom-offcanvas {
   background: var(--bg-card);
@@ -1269,7 +1284,7 @@ const startAsanaAnimation = (): void => {
   width: 20vw;
 }
 .custom-offcanvas .offcanvas-title {
-  color: #fc6c4c;
+  color: var(--primary);
   font-weight: bold;
   font-size: 1.3rem;
 }
@@ -1282,7 +1297,7 @@ const startAsanaAnimation = (): void => {
   border-radius: 8px;
 }
 .custom-offcanvas .nav-link.active {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff !important;
 }
 
@@ -1328,7 +1343,7 @@ const startAsanaAnimation = (): void => {
   border-radius: var(--border-radius);
   background: var(--bg-card);
   color: var(--text-color);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 }
 
 /* Modals adaptados a tema */
@@ -1339,12 +1354,12 @@ const startAsanaAnimation = (): void => {
 .modal-content {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 }
 .modal-header {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
 }
 .modal-body {
   background: var(--bg-card) !important;
@@ -1364,7 +1379,7 @@ const startAsanaAnimation = (): void => {
 }
 
 .bi-box {
-  color: #fc6c4c !important;
+  color: var(--primary) !important;
 }
 
 li {

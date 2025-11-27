@@ -2,7 +2,7 @@
 
 :root[data-theme='dark'] {
   // Colors
-  --color-primary: #fc6c4c;
+  --color-primary: var(--color-primary, #fc6c4c);
   --color-secondary: #232323;
   --color-accent: #ffb347;
 
@@ -15,7 +15,7 @@
   --bg-color-secondary: #232323;
 
   // Borders
-  --border-color: #fc6c4c;
+  --border-color: var(--color-primary, #fc6c4c);
   --border-standard: 1px solid var(--border-color);
   --border-radius: #{v.$border-radius};
 
@@ -28,8 +28,8 @@
   --bg-card: #23272f;
   --bg-card-secondary: #171b22;
   --text-color: #f5f5fa;
-  --primary: #fc6c4c;
+  --primary: var(--color-primary, #fc6c4c);
   --secondary: #23272f;
-  --border-color: #333;
+  --border-color: var(--color-primary, #333);
   --text-muted: #b0b0b0;
 }

@@ -4,7 +4,7 @@
 .modal-content {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 }
 
 .modal-header {
@@ -15,7 +15,7 @@
 .modal-body {
   background: var(--bg-card) !important;
   color: var(--text-color) !important;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
 }
 
@@ -41,7 +41,7 @@
     background: var(--bg-card);
     border-radius: var(--border-radius);
     box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-    border: 1px solid var(--border-color);
+    border: 1px solid #e0e0e0;
     transition: transform 0.2s;
     padding: 1.5rem 1rem;
     display: flex;
@@ -121,7 +121,7 @@
 }
 
 .btn-primary {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   border: none;
 
@@ -162,7 +162,7 @@ label {
 
 .btn-outline-primary {
   color: #fff;
-  border-color: #fc6c4c;
+  border-color: var(--primary);
 }
 
 // Switcher de visualización
@@ -170,8 +170,8 @@ label {
   border-radius: 20px !important;
   font-weight: 600;
   box-shadow: 0 2px 8px rgb(252 108 76 / 8%);
-  border: 2px solid #fc6c4c !important;
-  color: #fc6c4c !important;
+  border: 2px solid var(--primary) !important;
+  color: var(--primary) !important;
   background: transparent !important;
   transition:
     background 0.2s,
@@ -181,25 +181,25 @@ label {
 .btn-switcher.active,
 .btn-switcher:active,
 .btn-switcher:focus {
-  background: #fc6c4c !important;
+  background: var(--primary) !important;
   color: #fff !important;
-  border-color: #fc6c4c !important;
+  border-color: var(--primary) !important;
   box-shadow: 0 2px 8px rgb(252 108 76 / 18%);
 }
 
 // Selector de escalas
 .select-scale {
   border-radius: 12px;
-  border: 2px solid #fc6c4c;
+  border: 2px solid var(--primary);
   padding: 4px 16px;
-  color: #fc6c4c;
+  color: var(--primary);
   font-weight: 600;
   background: #fff;
   transition: border 0.2s;
 }
 
 .select-scale:focus {
-  border-color: #fc6c4c;
+  border-color: var(--primary);
   outline: none;
   box-shadow: 0 0 0 2px rgb(252 108 76 / 15%);
 }
@@ -474,7 +474,7 @@ label {
     font-weight: 600;
     text-align: center;
     background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
+    border: 1px solid #e0e0e0;
   }
 
   td {
@@ -485,7 +485,7 @@ label {
 .calendar-cell {
   height: 10vh;
   padding: 12px 8px;
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   vertical-align: top;
   background: var(--bg-card);
   transition: all 0.2s ease;
@@ -518,7 +518,7 @@ label {
   font-weight: 600;
   position: relative;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .calendar-tasks-list {
@@ -552,7 +552,7 @@ label {
   border-radius: 6px;
   cursor: pointer;
   background-color: rgb(255 255 255 / 70%);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   transition: all 0.2s ease;
   min-height: 40px;
   display: flex;
@@ -659,7 +659,7 @@ label {
 }
 
 .repository-card {
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: 0.5rem;
   padding: 1rem;
   color: var(--text-color);
@@ -788,6 +788,6 @@ label {
 // Estilos para el header de la sección de repositorios
 .card-header {
   background-color: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
   color: var(--text-color);
 }

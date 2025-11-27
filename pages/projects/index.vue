@@ -1128,7 +1128,7 @@ const uploadProjectPhoto = async (projectId: number, photoFile: File): Promise<s
   height: 60px;
   object-fit: cover;
   border-radius: 8px;
-  border: 2px solid var(--border-color);
+  border: 2px solid #e0e0e0;
 }
 
 .project-photo-placeholder {
@@ -1141,6 +1141,6 @@ const uploadProjectPhoto = async (projectId: number, photoFile: File): Promise<s
   color: #666;
   font-size: 1.5rem;
   border-radius: 8px;
-  border: 2px solid var(--border-color);
+  border: 2px solid #e0e0e0;
 }
 </style>

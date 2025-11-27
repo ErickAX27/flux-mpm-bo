@@ -45,11 +45,11 @@
 }
 
 .user-orange {
-  background-color: #fc6c4c !important;
+  background-color: var(--primary) !important;
 }
 
 .toast-orange {
-  background-color: #fc6c4c !important;
+  background-color: var(--primary) !important;
 }
 
 .card-title {
@@ -61,8 +61,8 @@
 }
 
 .btn-primary {
-  background-color: #fc6c4c !important;
-  border-color: #fc6c4c;
+  background-color: var(--primary) !important;
+  border-color: var(--primary);
 }
 
 @media (width <= 600px) {

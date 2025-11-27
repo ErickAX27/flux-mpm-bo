@@ -5,7 +5,7 @@
   background: var(--bg-card);
   border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   padding: 1.5rem;
   margin: 0 auto 2rem;
   width: 95vw;
@@ -100,7 +100,7 @@
   background: var(--bg-card);
   border-radius: var(--border-radius);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   padding: 1.5rem;
   width: 100%;
   display: flex;
@@ -174,7 +174,7 @@
 .list-group-item {
   background: var(--bg-card);
   color: var(--text-color);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -223,7 +223,7 @@
 }
 
 .btn-primary {
-  background: #fc6c4c;
+  background: var(--primary);
   color: #fff;
   border: none;
 }
@@ -262,19 +262,19 @@
 
 .progress-container {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: var(--border-radius);
   padding: 1rem;
   margin-bottom: 1rem;
 }
 
 .progress {
-  background: var(--border-color);
+  background: #e0e0e0;
   border-radius: 0.25rem;
 }
 
 .progress-bar {
-  background: #fc6c4c;
+  background: var(--primary);
   transition: width 0.3s ease;
 }
 
@@ -289,20 +289,20 @@
 }
 
 .group-node {
-  border-left: 2px solid var(--border-color);
+  border-left: 2px solid #e0e0e0;
   margin-left: 10px;
   padding-left: 10px;
 }
 
 .group-content {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
   border-radius: 0.25rem;
   margin-bottom: 0.5rem;
   transition: all 0.2s ease;
 
   &:hover {
-    background: var(--border-color);
+    background: #e0e0e0;
     transform: translateX(2px);
   }
 }
@@ -319,7 +319,7 @@
 
 .remote-group-item {
   padding: 0.75rem;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
   transition: background-color 0.2s ease;
 
   &:last-child {
@@ -327,7 +327,7 @@
   }
 
   &:hover {
-    background: var(--border-color);
+    background: #e0e0e0;
   }
 }
 
@@ -345,7 +345,7 @@
 .modal-content {
   background: var(--bg-card);
   color: var(--text-color);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 
   @media (width <= 575px) {
     padding: 0.5rem;
@@ -353,7 +353,7 @@
 }
 
 .modal-header {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e0e0e0;
 
   @media (width <= 575px) {
     padding: 0.75rem 0.5rem;
@@ -371,7 +371,7 @@
 }
 
 .modal-footer {
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid #e0e0e0;
 
   @media (width <= 575px) {
     padding: 0.75rem 0.5rem;
@@ -387,12 +387,12 @@
 .form-select {
   background: var(--bg-card);
   color: var(--text-color);
-  border: 1px solid var(--border-color);
+  border: 1px solid #e0e0e0;
 
   &:focus {
     background: var(--bg-card);
     color: var(--text-color);
-    border-color: #fc6c4c;
+    border-color: var(--primary);
     box-shadow: 0 0 0 0.2rem rgb(252 108 76 / 25%);
   }
 

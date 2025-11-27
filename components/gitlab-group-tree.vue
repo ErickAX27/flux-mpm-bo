@@ -76,7 +76,7 @@ const groupTreeNode = defineComponent({
         class: 'group-content d-flex justify-content-between align-items-center p-2',
         style: { 
           paddingLeft: `${props.level * 20}px`,
-          borderLeft: props.level > 0 ? '2px solid var(--border-color)' : 'none'
+          borderLeft: props.level > 0 ? '2px solid #e0e0e0' : 'none'
         }
       }, [
         h('div', { class: 'd-flex align-items-center' }, [
@@ -136,7 +136,7 @@ const groupTreeNode = defineComponent({
   .group-node {
     .group-content {
       background: var(--card-bg);
-      border: 1px solid var(--border-color);
+      border: 1px solid #e0e0e0;
       border-radius: 0.375rem;
       transition: all 0.2s ease;
       
